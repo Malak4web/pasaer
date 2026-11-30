@@ -305,6 +305,9 @@ jobs:
             if [ -f database/data/mahmoud_azhary_videos.json ]; then
               ${PHP_BIN} artisan videos:import database/data/mahmoud_azhary_videos.json --status=published || echo "::warning::Video import skipped/failed."
             fi
+            if [ -f database/data/mahmoud_azhary_posts.json ]; then
+              ${PHP_BIN} artisan posts:import database/data/mahmoud_azhary_posts.json --status=published || echo "::warning::Posts import skipped/failed."
+            fi
 
             # 7. Cache & optimize
             ${PHP_BIN} artisan optimize:clear
