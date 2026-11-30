@@ -185,6 +185,7 @@ class PublicController extends Controller
     {
         $q = Post::published()->with('topic')
             ->when($this->topicId($request), fn ($q, $v) => $q->where('topic_id', $v))
+            ->when($request->filled('q'), fn ($q) => $q->search((string) $request->q))
             ->latest('published_at');
 
         return $this->paginated($q->paginate(20));

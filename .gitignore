@@ -10,4 +10,5 @@ scripts/qr_login.html
 scripts/synced_audios.json
 scripts/synced_audios.xlsx
 scripts/youtube_videos_raw.json
+scripts/fb_posts_all.json
 telegram-audios.xlsx
