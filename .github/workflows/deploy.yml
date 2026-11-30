@@ -201,7 +201,16 @@ jobs:
           SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
         run: |
           mkdir -p ~/.ssh
-          ssh-keyscan -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts
+          chmod 700 ~/.ssh
+          for i in 1 2 3 4 5; do
+            if ssh-keyscan -T 15 -p "$SSH_PORT" -H "$SSH_HOST" >> ~/.ssh/known_hosts 2>/dev/null && [ -s ~/.ssh/known_hosts ]; then
+              echo "Hostinger SSH key added on attempt $i."
+              exit 0
+            fi
+            echo "ssh-keyscan attempt $i failed, retrying in 5s..."
+            sleep 5
+          done
+          echo "::warning::ssh-keyscan failed after 5 attempts; falling back to accept-new."
 
       - name: Deploy backend & public_html to Hostinger via rsync
         env:
@@ -215,10 +224,10 @@ jobs:
           BACKEND_PATH="${DOMAIN_ROOT}/backend"
           PUBLIC_PATH="${DOMAIN_ROOT}/public_html"
 
-          sshpass -e ssh -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "mkdir -p '${BACKEND_PATH}' '${PUBLIC_PATH}'"
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" "mkdir -p '${BACKEND_PATH}' '${PUBLIC_PATH}'"
 
           rsync -az --delete \
-            -e "sshpass -e ssh -p ${SSH_PORT}" \
+            -e "sshpass -e ssh -o StrictHostKeyChecking=accept-new -p ${SSH_PORT}" \
             --exclude='.env' \
             --exclude='storage/' \
             --exclude='public/storage' \
@@ -226,7 +235,7 @@ jobs:
             deploy/backend/ "${SSH_USER}@${SSH_HOST}:${BACKEND_PATH}/"
 
           rsync -az --delete \
-            -e "sshpass -e ssh -p ${SSH_PORT}" \
+            -e "sshpass -e ssh -o StrictHostKeyChecking=accept-new -p ${SSH_PORT}" \
             --exclude='.well-known/' \
             --exclude='cgi-bin/' \
             --exclude='storage' \
@@ -246,7 +255,7 @@ jobs:
           BACKEND_PATH="${DOMAIN_ROOT}/backend"
           PUBLIC_PATH="${DOMAIN_ROOT}/public_html"
 
-          sshpass -e ssh -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" \
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" \
             "APP_URL_VAL='https://${DOMAIN}' bash -s" <<EOF
             set -e
             cd "${BACKEND_PATH}"
