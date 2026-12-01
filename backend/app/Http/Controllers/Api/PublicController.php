@@ -186,9 +186,38 @@ class PublicController extends Controller
         $q = Post::published()->with('topic')
             ->when($this->topicId($request), fn ($q, $v) => $q->where('topic_id', $v))
             ->when($request->filled('q'), fn ($q) => $q->search((string) $request->q))
-            ->latest('published_at');
+            ->when($request->filled('year'), fn ($q) => $q->whereYear('published_at', (int) $request->year))
+            ->when($request->filled('month'), fn ($q) => $q->whereMonth('published_at', (int) $request->month))
+            ->when($request->filled('from'), fn ($q) => $q->whereDate('published_at', '>=', (string) $request->from))
+            ->when($request->filled('to'), fn ($q) => $q->whereDate('published_at', '<=', (string) $request->to));
 
-        return $this->paginated($q->paginate(20));
+        $q = $request->sort === 'oldest' ? $q->oldest('published_at') : $q->latest('published_at');
+
+        $payload = $this->paginated($q->paginate(20));
+
+        if ((int) $request->input('page', 1) === 1) {
+            $payload['topics'] = Topic::withCount(['posts as posts_count' => fn ($q) => $q->published()])
+                ->get()
+                ->filter(fn (Topic $t) => $t->posts_count > 0)
+                ->values()
+                ->map(fn (Topic $t) => [
+                    'slug' => $t->slug,
+                    'name' => $t->name,
+                    'icon' => $t->icon,
+                    'count' => (int) $t->posts_count,
+                ]);
+
+            $payload['years'] = Post::published()
+                ->whereNotNull('published_at')
+                ->pluck('published_at')
+                ->map(fn ($dt) => (int) $dt->format('Y'))
+                ->unique()
+                ->sortDesc()
+                ->values()
+                ->all();
+        }
+
+        return $payload;
     }
 
     public function post(int $id)

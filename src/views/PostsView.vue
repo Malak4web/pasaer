@@ -2,10 +2,17 @@
 import { ref, computed, watch } from 'vue'
 import { api } from '@/api'
 import { usePaged } from '@/composables/useFetch'
-import { relDate, toArDigits } from '@/utils/format'
+import { date as formatDate, toArDigits } from '@/utils/format'
 import TopicChips from '@/components/TopicChips.vue'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
+
+const MONTHS = [
+  { v: 1, label: 'يناير' }, { v: 2, label: 'فبراير' }, { v: 3, label: 'مارس' },
+  { v: 4, label: 'أبريل' }, { v: 5, label: 'مايو' }, { v: 6, label: 'يونيو' },
+  { v: 7, label: 'يوليو' }, { v: 8, label: 'أغسطس' }, { v: 9, label: 'سبتمبر' },
+  { v: 10, label: 'أكتوبر' }, { v: 11, label: 'نوفمبر' }, { v: 12, label: 'ديسمبر' },
+]
 
 const SAVED_KEY = 'basaer:posts:saved'
 function loadSaved() {
@@ -42,7 +49,16 @@ async function sharePost(post, e) {
 const topic = ref('')
 const search = ref('')
 const debouncedSearch = ref('')
+const year = ref('')
+const month = ref('')
+const fromDate = ref('')
+const toDate = ref('')
+const sort = ref('')
+const showRange = ref(false)
 const showSavedOnly = ref(false)
+
+const postTopics = ref(null)
+const postYears = ref([])
 
 let timer = null
 watch(search, (val) => {
@@ -50,18 +66,61 @@ watch(search, (val) => {
   timer = setTimeout(() => (debouncedSearch.value = val.trim()), 300)
 })
 
+const hasActiveFilters = computed(() =>
+  Boolean(topic.value || debouncedSearch.value || year.value || month.value || fromDate.value || toDate.value || sort.value)
+)
+
+function clearFilters() {
+  topic.value = ''
+  search.value = ''
+  debouncedSearch.value = ''
+  year.value = ''
+  month.value = ''
+  fromDate.value = ''
+  toDate.value = ''
+  sort.value = ''
+}
+
 const list = usePaged(
-  (page) => api.posts({ topic: topic.value, q: debouncedSearch.value, page }),
-  [topic, debouncedSearch]
+  async (page) => {
+    const res = await api.posts({
+      topic: topic.value,
+      q: debouncedSearch.value,
+      year: year.value,
+      month: month.value,
+      from: fromDate.value,
+      to: toDate.value,
+      sort: sort.value,
+      page,
+    })
+    if (page === 1) {
+      if (Array.isArray(res.topics)) postTopics.value = res.topics
+      if (Array.isArray(res.years)) postYears.value = res.years
+    }
+    return res
+  },
+  [topic, debouncedSearch, year, month, fromDate, toDate, sort]
 )
 
 const allDisplayed = computed(() => {
   if (!showSavedOnly.value) return list.items.value
   const q = search.value.trim().toLowerCase()
-  return q ? savedPosts.value.filter((p) => (p.title + ' ' + (p.excerpt || '')).toLowerCase().includes(q)) : savedPosts.value
+  let rows = savedPosts.value.filter((p) => {
+    if (q && !(p.title + ' ' + (p.excerpt || '')).toLowerCase().includes(q)) return false
+    if (topic.value && p.topic?.slug !== topic.value) return false
+    const dt = p.date ? new Date(p.date) : null
+    if (year.value && (!dt || dt.getFullYear() !== Number(year.value))) return false
+    if (month.value && (!dt || dt.getMonth() + 1 !== Number(month.value))) return false
+    if (fromDate.value && (!p.date || p.date.slice(0, 10) < fromDate.value)) return false
+    if (toDate.value && (!p.date || p.date.slice(0, 10) > toDate.value)) return false
+    return true
+  })
+  if (sort.value === 'oldest') rows = [...rows].reverse()
+  return rows
 })
 
-const showHero = computed(() => !showSavedOnly.value && !debouncedSearch.value && allDisplayed.value.length > 0)
+const totalCount = computed(() => (showSavedOnly.value ? allDisplayed.value.length : (list.meta.value?.total ?? null)))
+const showHero = computed(() => !showSavedOnly.value && !hasActiveFilters.value && allDisplayed.value.length > 0)
 const heroPost = computed(() => (showHero.value ? allDisplayed.value[0] : null))
 const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) : allDisplayed.value))
 </script>
@@ -77,6 +136,9 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
         <div class="p-search">
           <i class="ti ti-search" aria-hidden="true"></i>
           <input v-model="search" type="search" placeholder="ابحث في المنشورات..." aria-label="ابحث في المنشورات" />
+          <button v-if="search" type="button" class="clr-search" aria-label="مسح البحث" @click="search = ''">
+            <i class="ti ti-x"></i>
+          </button>
         </div>
         <button type="button" class="saved-btn" :class="{ on: showSavedOnly }" @click="showSavedOnly = !showSavedOnly">
           <i class="ti" :class="showSavedOnly ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
@@ -86,13 +148,67 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
       </div>
     </header>
 
-    <TopicChips v-if="!showSavedOnly" v-model="topic" />
+    <TopicChips v-if="!showSavedOnly" v-model="topic" :topics="postTopics" />
+
+    <!-- شريط فلترة التاريخ والترتيب -->
+    <section class="date-bar" aria-label="تصفية المنشورات بالتاريخ">
+      <div class="db-controls">
+        <label class="db-field">
+          <i class="ti ti-calendar-event" aria-hidden="true"></i>
+          <select v-model="year" aria-label="تصفية حسب السنة">
+            <option value="">كل السنوات</option>
+            <option v-for="y in postYears" :key="y" :value="String(y)">{{ toArDigits(y) }}</option>
+          </select>
+        </label>
+
+        <label class="db-field">
+          <i class="ti ti-calendar-month" aria-hidden="true"></i>
+          <select v-model="month" aria-label="تصفية حسب الشهر">
+            <option value="">كل الشهور</option>
+            <option v-for="m in MONTHS" :key="m.v" :value="String(m.v)">{{ m.label }}</option>
+          </select>
+        </label>
+
+        <label class="db-field">
+          <i class="ti ti-arrows-sort" aria-hidden="true"></i>
+          <select v-model="sort" aria-label="ترتيب المنشورات">
+            <option value="">الأحدث أولاً</option>
+            <option value="oldest">الأقدم أولاً</option>
+          </select>
+        </label>
+
+        <button type="button" class="db-toggle" :class="{ on: showRange || fromDate || toDate }" @click="showRange = !showRange">
+          <i class="ti ti-calendar-stats"></i>
+          <span>فترة محددة</span>
+        </button>
+
+        <button v-if="hasActiveFilters" type="button" class="db-reset" @click="clearFilters">
+          <i class="ti ti-rotate-clockwise"></i>
+          <span>مسح الفلاتر</span>
+        </button>
+
+        <span v-if="totalCount !== null" class="db-count">
+          {{ toArDigits(totalCount) }} منشور
+        </span>
+      </div>
+
+      <div v-if="showRange || fromDate || toDate" class="db-range">
+        <label class="db-date-input">
+          <span>من</span>
+          <input v-model="fromDate" type="date" aria-label="من تاريخ" />
+        </label>
+        <label class="db-date-input">
+          <span>إلى</span>
+          <input v-model="toDate" type="date" aria-label="إلى تاريخ" />
+        </label>
+      </div>
+    </section>
 
     <StateView
       :loading="!showSavedOnly && list.loading.value"
       :error="!showSavedOnly ? list.error.value : null"
       :empty="!allDisplayed.length"
-      :empty-text="showSavedOnly ? 'لم تحفظ أي منشورات بعد. اضغط على أيقونة الحفظ في أي منشور لقراءته لاحقًا.' : 'لا توجد منشورات مطابقة في هذا الموضوع.'"
+      :empty-text="showSavedOnly ? 'لم تحفظ أي منشورات مطابقة بعد.' : 'لا توجد منشورات مطابقة لمعايير البحث أو التاريخ.'"
       @retry="list.reload"
     >
       <!-- المنشور المميّز (Hero Editorial Card) -->
@@ -100,7 +216,7 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
         <div class="hp-meta">
           <span class="hp-badge"><i class="ti ti-sparkles"></i> أحدث منشور</span>
           <span v-if="heroPost.topic" class="topic-pill">{{ heroPost.topic.name }}</span>
-          <span class="dot-sep">{{ toArDigits(heroPost.readMinutes || 1) }} د قراءة · {{ relDate(heroPost.date) }}</span>
+          <span class="dot-sep"><i class="ti ti-calendar"></i> {{ formatDate(heroPost.date) }} · {{ toArDigits(heroPost.readMinutes || 1) }} د قراءة</span>
           <button
             type="button"
             class="ico-btn"
@@ -143,7 +259,7 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
           <p v-if="p.excerpt" class="pc-excerpt">{{ p.excerpt }}</p>
 
           <div class="pc-foot">
-            <span class="pc-date">{{ relDate(p.date) }}</span>
+            <span class="pc-date"><i class="ti ti-calendar"></i> {{ formatDate(p.date) }}</span>
             <div class="pc-foot-acts">
               <button type="button" class="share-mini" @click="sharePost(p, $event)">
                 <i class="ti" :class="copiedId === p.id ? 'ti-check' : 'ti-share'"></i>
@@ -174,6 +290,51 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
 .p-search:focus-within { border-color: var(--primary); }
 .p-search .ti { color: var(--text-3); font-size: 18px; }
 .p-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 14px; }
+.clr-search { color: var(--text-3); font-size: 15px; display: grid; place-items: center; padding: 2px; border-radius: 50%; }
+.clr-search:hover { background: var(--surface); color: var(--text); }
+
+/* شريط فلترة التاريخ */
+.date-bar { display: flex; flex-direction: column; gap: 10px; }
+.db-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.db-field {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 12px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 13.5px; color: var(--text-2);
+}
+.db-field .ti { color: var(--primary); font-size: 16px; }
+.db-field select {
+  border: 0; background: none; outline: none; font-size: 13.5px;
+  color: var(--text); font-family: inherit; cursor: pointer;
+}
+.db-toggle, .db-reset {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 36px; padding: 0 12px; border-radius: 999px;
+  font-size: 13.5px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text-2);
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.db-toggle.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+.db-reset { color: var(--primary); border-color: var(--primary-soft); background: var(--primary-soft); }
+.db-reset:hover { background: var(--primary); color: var(--on-primary); }
+.db-count {
+  margin-inline-start: auto; font-size: 13px; color: var(--text-3);
+  font-weight: 500;
+}
+.db-range {
+  display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+  padding: 10px 14px; border-radius: 14px;
+  background: var(--card); border: 1px solid var(--border);
+}
+.db-date-input {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 13.5px; color: var(--text-2);
+}
+.db-date-input input {
+  height: 34px; padding: 0 10px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-family: inherit; font-size: 13px;
+}
 
 .saved-btn {
   display: inline-flex; align-items: center; gap: 6px;
@@ -199,7 +360,7 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
   font-size: 12.5px; font-weight: 600; color: var(--primary);
   background: var(--card); padding: 3px 10px; border-radius: 999px; border: 1px solid var(--border);
 }
-.dot-sep { font-size: 13px; color: var(--text-3); }
+.dot-sep { font-size: 13px; color: var(--text-3); display: inline-flex; align-items: center; gap: 4px; }
 .hero-post h2 { font-size: 24px; line-height: 1.5; margin: 0; color: var(--text); }
 .hp-excerpt { font-size: 16px; line-height: 1.9; color: var(--text-2); margin: 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .hp-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 6px; }
@@ -244,7 +405,7 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
   display: flex; align-items: center; justify-content: space-between;
   padding-top: 12px; border-top: 1px solid var(--border);
 }
-.pc-date { font-size: 12.5px; color: var(--text-3); }
+.pc-date { font-size: 12.5px; color: var(--text-3); display: inline-flex; align-items: center; gap: 4px; }
 .pc-foot-acts { display: flex; align-items: center; gap: 10px; }
 .read-more { display: inline-flex; align-items: center; gap: 5px; font-size: 14px; font-weight: 600; color: var(--primary); }
 .read-more.sm { font-size: 13.5px; }
