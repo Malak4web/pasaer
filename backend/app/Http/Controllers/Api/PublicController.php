@@ -42,9 +42,42 @@ class PublicController extends Controller
         $featured = ($featuredId ? Video::published()->with('topic', 'series')->find($featuredId) : null)
             ?? Video::published()->with('topic', 'series')->latest('published_at')->first();
 
+        $latestAudios = Audio::published()->with('topic', 'series')->latest('published_at')->take(5)->get();
+        $latestVideos = Video::published()->with('topic', 'series')->latest('published_at')->take(4)->get();
+        $latestPosts = Post::published()->with('topic')->latest('published_at')->take(3)->get();
+
+        // مختارات من المكتبة الأزهرية والتراثية + إجمالي الكتب
+        $booksCount = 0;
+        $featuredBooks = [];
+        $catalogPath = base_path('database/data/azhari_turath_books.json');
+        if (is_file($catalogPath)) {
+            $catalog = json_decode((string) file_get_contents($catalogPath), true);
+            $allBooks = is_array($catalog['books'] ?? null) ? $catalog['books'] : [];
+            $booksCount = count($allBooks);
+            $pickCats = ['tafsir', 'shafii', 'tazkiyah', 'hadith'];
+            foreach ($pickCats as $slug) {
+                foreach ($allBooks as $b) {
+                    if (($b['category_slug'] ?? '') === $slug) {
+                        $featuredBooks[] = $b;
+                        break;
+                    }
+                }
+            }
+        }
+
         return [
             'featured' => $featured ? new ContentResource($featured) : null,
-            'latestAudio' => ($a = Audio::published()->with('topic', 'series')->latest('published_at')->first()) ? new ContentResource($a) : null,
+            'latestAudio' => $latestAudios->first() ? new ContentResource($latestAudios->first()) : null,
+            'latestAudios' => ContentResource::collection($latestAudios),
+            'latestVideos' => ContentResource::collection($latestVideos),
+            'latestPosts' => ContentResource::collection($latestPosts),
+            'featuredBooks' => $featuredBooks,
+            'counts' => [
+                'videos' => Video::published()->count(),
+                'audios' => Audio::published()->count(),
+                'posts' => Post::published()->count(),
+                'books' => $booksCount,
+            ],
             'series' => SeriesResource::collection($this->featuredSeries()),
         ];
     }
