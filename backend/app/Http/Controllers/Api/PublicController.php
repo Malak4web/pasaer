@@ -166,9 +166,49 @@ class PublicController extends Controller
     {
         $q = Audio::published()->with('topic', 'series')
             ->when($this->topicId($request), fn ($q, $v) => $q->where('topic_id', $v))
-            ->latest('published_at');
+            ->when($request->filled('series'), fn ($q) => $q->where('series_id', (int) $request->series))
+            ->when($request->filled('q'), fn ($q) => $q->search((string) $request->q));
 
-        return $this->paginated($q->paginate(50));
+        if ($request->filled('series') && ! $request->filled('sort')) {
+            $q = $q->orderBy('series_order')->orderBy('published_at');
+        } elseif ($request->sort === 'popular') {
+            $q = $q->orderByDesc('plays')->latest('published_at');
+        } elseif ($request->sort === 'oldest') {
+            $q = $q->oldest('published_at');
+        } else {
+            $q = $q->latest('published_at');
+        }
+
+        $payload = $this->paginated($q->paginate(30));
+
+        if ((int) $request->input('page', 1) === 1) {
+            $payload['topics'] = Topic::withCount(['audios as audios_count' => fn ($q) => $q->published()])
+                ->get()
+                ->filter(fn (Topic $t) => $t->audios_count > 0)
+                ->values()
+                ->map(fn (Topic $t) => [
+                    'slug' => $t->slug,
+                    'name' => $t->name,
+                    'icon' => $t->icon,
+                    'count' => (int) $t->audios_count,
+                ]);
+
+            $payload['series'] = Series::where('kind', 'audio')
+                ->with('topic')
+                ->withCount(['audios as items_count' => fn ($q) => $q->published()])
+                ->orderBy('sort_order')
+                ->get()
+                ->filter(fn (Series $s) => $s->items_count > 0)
+                ->values()
+                ->map(fn (Series $s) => [
+                    'id' => $s->id,
+                    'title' => $s->title,
+                    'count' => (int) $s->items_count,
+                    'topic' => $s->topic ? ['slug' => $s->topic->slug, 'name' => $s->topic->name] : null,
+                ]);
+        }
+
+        return $payload;
     }
 
     public function audio(int $id)
