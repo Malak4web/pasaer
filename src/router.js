@@ -30,6 +30,34 @@ const router = createRouter({
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · بصائر` : 'بصائر'
+  try { sessionStorage.removeItem('basaer:chunk-reload') } catch {}
+})
+
+// استعادة تلقائية عند تحديث ملفات الموقع (تغيّر أسماء الـ chunks بعد أي نشر جديد)
+function recoverFromChunkError(targetPath) {
+  const key = 'basaer:chunk-reload'
+  const last = sessionStorage.getItem(key)
+  const dest = targetPath || (window.location.pathname + window.location.search + window.location.hash)
+  if (last === dest) return
+  sessionStorage.setItem(key, dest)
+  window.location.assign(dest)
+}
+
+router.onError((err, to) => {
+  const msg = String(err?.message || err || '')
+  if (
+    msg.includes('Failed to fetch dynamically imported module') ||
+    msg.includes('Importing a module script failed') ||
+    msg.includes('Loading chunk') ||
+    msg.includes('error loading dynamically imported module')
+  ) {
+    recoverFromChunkError(to?.fullPath)
+  }
+})
+
+window.addEventListener('vite:preloadError', (event) => {
+  event.preventDefault()
+  recoverFromChunkError()
 })
 
 export default router

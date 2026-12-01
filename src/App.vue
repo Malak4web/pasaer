@@ -17,11 +17,7 @@ useSiteStore().load()
     <div class="main-col">
       <TopBar />
       <main id="main">
-        <RouterView v-slot="{ Component, route }">
-          <Transition name="fade" mode="out-in">
-            <component :is="Component" :key="route.fullPath" />
-          </Transition>
-        </RouterView>
+        <RouterView />
       </main>
     </div>
     <AudioPlayer />
