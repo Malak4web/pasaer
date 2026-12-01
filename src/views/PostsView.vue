@@ -6,6 +6,7 @@ import { date as formatDate, toArDigits } from '@/utils/format'
 import TopicChips from '@/components/TopicChips.vue'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
+import PostModal from '@/components/PostModal.vue'
 
 const MONTHS = [
   { v: 1, label: 'يناير' }, { v: 2, label: 'فبراير' }, { v: 3, label: 'مارس' },
@@ -123,6 +124,14 @@ const totalCount = computed(() => (showSavedOnly.value ? allDisplayed.value.leng
 const showHero = computed(() => !showSavedOnly.value && !hasActiveFilters.value && allDisplayed.value.length > 0)
 const heroPost = computed(() => (showHero.value ? allDisplayed.value[0] : null))
 const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) : allDisplayed.value))
+
+const activePostId = ref(null)
+const activeIndex = computed(() => allDisplayed.value.findIndex((p) => p.id === activePostId.value))
+const activePost = computed(() => (activeIndex.value >= 0 ? allDisplayed.value[activeIndex.value] : null))
+const openPost = (post) => { activePostId.value = post.id }
+const closePost = () => { activePostId.value = null }
+const prevPost = () => { if (activeIndex.value > 0) activePostId.value = allDisplayed.value[activeIndex.value - 1].id }
+const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDisplayed.value.length - 1) activePostId.value = allDisplayed.value[activeIndex.value + 1].id }
 </script>
 
 <template>
@@ -212,7 +221,7 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
       @retry="list.reload"
     >
       <!-- المنشور المميّز (Hero Editorial Card) -->
-      <RouterLink v-if="heroPost" :to="`/posts/${heroPost.id}`" class="hero-post">
+      <a v-if="heroPost" :href="`/posts/${heroPost.id}`" class="hero-post" @click.prevent="openPost(heroPost)">
         <div class="hp-meta">
           <span class="hp-badge"><i class="ti ti-sparkles"></i> أحدث منشور</span>
           <span v-if="heroPost.topic" class="topic-pill">{{ heroPost.topic.name }}</span>
@@ -236,11 +245,17 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
             {{ copiedId === heroPost.id ? 'تم النسخ' : 'مشاركة' }}
           </button>
         </div>
-      </RouterLink>
+      </a>
 
       <!-- شبكة بطاقات تحريرية مريحة للعين -->
       <div class="editorial-grid">
-        <RouterLink v-for="p in gridPosts" :key="p.key || p.id" :to="`/posts/${p.id}`" class="post-card">
+        <a
+          v-for="p in gridPosts"
+          :key="p.key || p.id"
+          :href="`/posts/${p.id}`"
+          class="post-card"
+          @click.prevent="openPost(p)"
+        >
           <div class="pc-top">
             <span v-if="p.topic" class="topic-pill">{{ p.topic.name }}</span>
             <span class="pc-time"><i class="ti ti-clock"></i> {{ toArDigits(p.readMinutes || 1) }} د</span>
@@ -267,11 +282,22 @@ const gridPosts = computed(() => (showHero.value ? allDisplayed.value.slice(1) :
               <span class="read-more sm">اقرأ <i class="ti ti-arrow-left"></i></span>
             </div>
           </div>
-        </RouterLink>
+        </a>
       </div>
     </StateView>
 
     <LoadMore v-if="!showSavedOnly" :show="list.hasMore()" :loading="list.loadingMore.value" @more="list.more" />
+
+    <PostModal
+      :post="activePost"
+      :has-prev="activeIndex > 0"
+      :has-next="activeIndex >= 0 && activeIndex < allDisplayed.length - 1"
+      :saved="activePost ? isSaved(activePost.id) : false"
+      @close="closePost"
+      @prev="prevPost"
+      @next="nextPost"
+      @toggle-save="toggleSave"
+    />
   </div>
 </template>
 
