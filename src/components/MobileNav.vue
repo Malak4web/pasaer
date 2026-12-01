@@ -25,6 +25,7 @@ const moreActive = computed(() =>
   route.path.startsWith('/lessons') ||
   route.path.startsWith('/series') ||
   route.path.startsWith('/posts') ||
+  route.path.startsWith('/books') ||
   route.path.startsWith('/topics')
 )
 
@@ -70,6 +71,10 @@ function playRadio() {
         <RouterLink to="/posts" class="q-tile">
           <i class="ti ti-notes"></i>
           <span>المنشورات</span>
+        </RouterLink>
+        <RouterLink to="/books" class="q-tile">
+          <i class="ti ti-books"></i>
+          <span>المكتبة التراثية</span>
         </RouterLink>
       </div>
 

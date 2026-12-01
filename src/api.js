@@ -51,5 +51,10 @@ export const api = {
   seriesList: () => request('/series'),
   series: (id) => request(`/series/${id}`),
 
-  topic: (slug, params) => request(`/topics/${slug}`, { params })
+  topic: (slug, params) => request(`/topics/${slug}`, { params }),
+
+  libraryBooks: (params) => request('/library/books', { params }),
+  libraryBook: (id) => request(`/library/books/${id}`),
+  libraryPage: (id, pg) => request(`/library/books/${id}/page/${pg}`),
+  librarySearchBook: (id, q) => request(`/library/books/${id}/search`, { params: { q } }),
 }

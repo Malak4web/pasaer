@@ -1,0 +1,4044 @@
+{
+  "source": "turath.io",
+  "orientation": "azhari-sunni-turath",
+  "total": 398,
+  "categories": [
+    {
+      "slug": "tafsir",
+      "name": "التفسير وعلوم القرآن",
+      "icon": "ti-book-2"
+    },
+    {
+      "slug": "hadith",
+      "name": "الحديث الشريف وشروحه",
+      "icon": "ti-books"
+    },
+    {
+      "slug": "shafii",
+      "name": "الفقه الشافعي",
+      "icon": "ti-scale"
+    },
+    {
+      "slug": "hanafi",
+      "name": "الفقه الحنفي",
+      "icon": "ti-scale"
+    },
+    {
+      "slug": "maliki",
+      "name": "الفقه المالكي",
+      "icon": "ti-scale"
+    },
+    {
+      "slug": "hanbali",
+      "name": "الفقه الحنبلي والمقارن",
+      "icon": "ti-scale"
+    },
+    {
+      "slug": "usul",
+      "name": "أصول الفقه والقواعد والمنطق",
+      "icon": "ti-sitemap"
+    },
+    {
+      "slug": "aqeedah",
+      "name": "العقيدة وأهل السنة",
+      "icon": "ti-sun"
+    },
+    {
+      "slug": "tazkiyah",
+      "name": "التزكية والأخلاق والتصوف السني",
+      "icon": "ti-heart"
+    },
+    {
+      "slug": "seerah",
+      "name": "السيرة النبوية والتاريخ",
+      "icon": "ti-route"
+    },
+    {
+      "slug": "arabic",
+      "name": "اللغة العربية والأدب والبلاغة",
+      "icon": "ti-feather"
+    }
+  ],
+  "books": [
+    {
+      "id": 7798,
+      "title": "تفسير الطبري جامع البيان - ت التركي",
+      "author": "ابن جرير الطبري",
+      "author_death": 310,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 16700,
+      "has_pdf": true
+    },
+    {
+      "id": 20855,
+      "title": "تفسير القرطبي = الجامع لأحكام القرآن",
+      "author": "القرطبي",
+      "author_death": 671,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 7453,
+      "has_pdf": true
+    },
+    {
+      "id": 23635,
+      "title": "تفسير الرازي = مفاتيح الغيب أو التفسير الكبير",
+      "author": "الفخر الرازي",
+      "author_death": 606,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6230,
+      "has_pdf": false
+    },
+    {
+      "id": 1083,
+      "title": "تفسير الشعراوي",
+      "author": "الشعراوي",
+      "author_death": 1418,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 14757,
+      "has_pdf": true
+    },
+    {
+      "id": 12876,
+      "title": "تفسير الجلالين",
+      "author": "المحلي، جلال الدين",
+      "author_death": 864,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6934,
+      "has_pdf": true
+    },
+    {
+      "id": 1394,
+      "title": "تفسير النسفي = مدارك التنزيل وحقائق التأويل",
+      "author": "حافظ الدين أبو البركات النسفي",
+      "author_death": 710,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 7814,
+      "has_pdf": true
+    },
+    {
+      "id": 23588,
+      "title": "تفسير البيضاوي = أنوار التنزيل وأسرار التأويل",
+      "author": "ناصر الدين البيضاوي",
+      "author_death": 685,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1273,
+      "has_pdf": true
+    },
+    {
+      "id": 9776,
+      "title": "تفسير ابن عاشور التحرير والتنوير",
+      "author": "ابن عاشور",
+      "author_death": 1393,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 11044,
+      "has_pdf": true
+    },
+    {
+      "id": 1509,
+      "title": "تفسير ابن كثير - ط أولاد الشيخ",
+      "author": "ابن كثير",
+      "author_death": 774,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6736,
+      "has_pdf": true
+    },
+    {
+      "id": 22835,
+      "title": "تفسير الألوسي روح المعاني - ط العلمية",
+      "author": "الألوسي، شهاب الدين",
+      "author_death": 1270,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6473,
+      "has_pdf": true
+    },
+    {
+      "id": 11728,
+      "title": "الإتقان في علوم القرآن",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1459,
+      "has_pdf": false
+    },
+    {
+      "id": 11436,
+      "title": "البرهان في علوم القرآن",
+      "author": "بدر الدين الزركشي",
+      "author_death": 794,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1944,
+      "has_pdf": false
+    },
+    {
+      "id": 7249,
+      "title": "مناهل العرفان في علوم القرآن",
+      "author": "الزرقاني، محمد عبد العظيم",
+      "author_death": 1367,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1045,
+      "has_pdf": true
+    },
+    {
+      "id": 13231,
+      "title": "التفسير البسيط",
+      "author": "الواحدي",
+      "author_death": 468,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 13359,
+      "has_pdf": true
+    },
+    {
+      "id": 9057,
+      "title": "الدر المصون في علوم الكتاب المكنون",
+      "author": "السمين الحلبي",
+      "author_death": 756,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 10772,
+      "has_pdf": true
+    },
+    {
+      "id": 22915,
+      "title": "التفسير المنير - الزحيلي",
+      "author": "وهبة الزحيلي",
+      "author_death": 1436,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 9366,
+      "has_pdf": true
+    },
+    {
+      "id": 20891,
+      "title": "فتوح الغيب في الكشف عن قناع الريب (حاشية الطيبي على الكشاف)",
+      "author": "الطيبي",
+      "author_death": 743,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 9345,
+      "has_pdf": true
+    },
+    {
+      "id": 1429,
+      "title": "تفسير أبي السعود = إرشاد العقل السليم إلى مزايا الكتاب الكريم",
+      "author": "أبو السعود",
+      "author_death": 982,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 8642,
+      "has_pdf": true
+    },
+    {
+      "id": 8320,
+      "title": "تفسير السمعاني",
+      "author": "أبو المظفر السمعاني",
+      "author_death": 489,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 8565,
+      "has_pdf": true
+    },
+    {
+      "id": 37071,
+      "title": "زهرة التفاسير",
+      "author": "محمد أبو زهرة",
+      "author_death": 1394,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 8373,
+      "has_pdf": true
+    },
+    {
+      "id": 2063,
+      "title": "التيسير في التفسير - أبو حفص النسفي",
+      "author": "أبو حفص النسفي",
+      "author_death": 537,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 7967,
+      "has_pdf": true
+    },
+    {
+      "id": 12884,
+      "title": "الدر المنثور في التفسير بالمأثور",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 7338,
+      "has_pdf": true
+    },
+    {
+      "id": 23590,
+      "title": "التفسير الوسيط لطنطاوي",
+      "author": "محمد سيد طنطاوي",
+      "author_death": 1431,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6701,
+      "has_pdf": true
+    },
+    {
+      "id": 12877,
+      "title": "تنوير المقباس من تفسير ابن عباس",
+      "author": "الفيروزآبادي",
+      "author_death": 817,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6611,
+      "has_pdf": true
+    },
+    {
+      "id": 2547,
+      "title": "الوجيز للواحدي",
+      "author": "الواحدي",
+      "author_death": 468,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6237,
+      "has_pdf": true
+    },
+    {
+      "id": 23591,
+      "title": "البحر المحيط في التفسير - ط الفكر",
+      "author": "أبو حيان الأندلسي",
+      "author_death": 745,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 6210,
+      "has_pdf": true
+    },
+    {
+      "id": 95590,
+      "title": "تفسير الماتريدي = تأويلات أهل السنة",
+      "author": "أبو منصور الماتريدي",
+      "author_death": 333,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 5990,
+      "has_pdf": true
+    },
+    {
+      "id": 8346,
+      "title": "تفسير الماوردي = النكت والعيون",
+      "author": "الماوردي",
+      "author_death": 450,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 4439,
+      "has_pdf": true
+    },
+    {
+      "id": 30041,
+      "title": "لطائف الإشارات لفنون القراءات",
+      "author": "القسطلاني",
+      "author_death": 923,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 3984,
+      "has_pdf": true
+    },
+    {
+      "id": 41,
+      "title": "تفسير البغوي - طيبة",
+      "author": "البغوي، أبو محمد",
+      "author_death": 516,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 3553,
+      "has_pdf": true
+    },
+    {
+      "id": 30186,
+      "title": "تفسير ابن جزي التسهيل لعلوم التنزيل - ط طيبة الخضراء",
+      "author": "ابن جزي الكلبي",
+      "author_death": 741,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 3030,
+      "has_pdf": true
+    },
+    {
+      "id": 23632,
+      "title": "تفسير ابن عطية = المحرر الوجيز في تفسير الكتاب العزيز",
+      "author": "ابن عطية",
+      "author_death": 542,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 3012,
+      "has_pdf": true
+    },
+    {
+      "id": 2305,
+      "title": "التفسير الوسيط - الزحيلي",
+      "author": "وهبة الزحيلي",
+      "author_death": 1436,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2964,
+      "has_pdf": true
+    },
+    {
+      "id": 9856,
+      "title": "بصائر ذوي التمييز في لطائف الكتاب العزيز",
+      "author": "الفيروزآبادي",
+      "author_death": 817,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2804,
+      "has_pdf": true
+    },
+    {
+      "id": 12217,
+      "title": "تفسير البغوي - إحياء التراث",
+      "author": "البغوي، أبو محمد",
+      "author_death": 516,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2631,
+      "has_pdf": true
+    },
+    {
+      "id": 1466,
+      "title": "السراج المنير في الإعانة على معرفة بعض معاني كلام ربنا الحكيم الخبير",
+      "author": "الخطيب الشربيني",
+      "author_death": 977,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2552,
+      "has_pdf": true
+    },
+    {
+      "id": 1464,
+      "title": "أحكام القرآن لابن العربي ط العلمية",
+      "author": "أبو بكر ابن العربي",
+      "author_death": 543,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2359,
+      "has_pdf": true
+    },
+    {
+      "id": 21821,
+      "title": "التفسير الوسيط للواحدي",
+      "author": "الواحدي",
+      "author_death": 468,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2298,
+      "has_pdf": true
+    },
+    {
+      "id": 29743,
+      "title": "تفسير الإيجي جامع البيان في تفسير القرآن",
+      "author": "الإيجي، محمد بن عبد الرحمن",
+      "author_death": 905,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2266,
+      "has_pdf": true
+    },
+    {
+      "id": 23629,
+      "title": "لطائف الإشارات = تفسير القشيري",
+      "author": "عبد الكريم القشيري",
+      "author_death": 465,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2083,
+      "has_pdf": true
+    },
+    {
+      "id": 9231,
+      "title": "تفسير الراغب الأصفهاني",
+      "author": "الراغب الأصفهاني",
+      "author_death": 502,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 2001,
+      "has_pdf": true
+    },
+    {
+      "id": 23628,
+      "title": "تفسير الخازن لباب التأويل في معاني التنزيل",
+      "author": "الخازن",
+      "author_death": 741,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1971,
+      "has_pdf": true
+    },
+    {
+      "id": 17829,
+      "title": "عمدة الحفاظ في تفسير أشرف الألفاظ",
+      "author": "السمين الحلبي",
+      "author_death": 756,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1752,
+      "has_pdf": true
+    },
+    {
+      "id": 122173,
+      "title": "درج الدرر في تفسير الآي والسور ط الحكمة",
+      "author": "عبد القاهر الجرجاني",
+      "author_death": 471,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1746,
+      "has_pdf": true
+    },
+    {
+      "id": 1417,
+      "title": "معترك الأقران في إعجاز القرآن",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "tafsir",
+      "category_name": "التفسير وعلوم القرآن",
+      "page_count": 1547,
+      "has_pdf": true
+    },
+    {
+      "id": 21701,
+      "title": "إرشاد الساري لشرح صحيح البخاري - ط عطاءات العلم",
+      "author": "القسطلاني",
+      "author_death": 923,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 13005,
+      "has_pdf": true
+    },
+    {
+      "id": 735,
+      "title": "صحيح البخاري - ت البغا",
+      "author": "البخاري",
+      "author_death": 256,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 11290,
+      "has_pdf": true
+    },
+    {
+      "id": 5756,
+      "title": "عمدة القاري شرح صحيح البخاري",
+      "author": "بدر الدين العيني",
+      "author_death": 855,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 7603,
+      "has_pdf": true
+    },
+    {
+      "id": 18106,
+      "title": "منحة الباري بشرح صحيح البخاري",
+      "author": "زكريا الأنصاري",
+      "author_death": 926,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 6339,
+      "has_pdf": true
+    },
+    {
+      "id": 10486,
+      "title": "شرح صحيح البخاري - ابن بطال",
+      "author": "ابن بطال",
+      "author_death": 449,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 5502,
+      "has_pdf": true
+    },
+    {
+      "id": 16946,
+      "title": "أعلام الحديث (شرح صحيح البخاري)",
+      "author": "الخطابي",
+      "author_death": 388,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 2260,
+      "has_pdf": true
+    },
+    {
+      "id": 127656,
+      "title": "اختصار صحيح البخاري وبيان غريبه",
+      "author": "أبو العباس القرطبي",
+      "author_death": 656,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 2203,
+      "has_pdf": true
+    },
+    {
+      "id": 132963,
+      "title": "النكت على صحيح البخاري",
+      "author": "ابن حجر العسقلاني",
+      "author_death": 852,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 606,
+      "has_pdf": true
+    },
+    {
+      "id": 653,
+      "title": "حديث إنما الأعمال بالنيات - من البدر المنير الساري في الكلام على صحيح البخاري",
+      "author": "القطب الحلبي",
+      "author_death": 735,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 41,
+      "has_pdf": false
+    },
+    {
+      "id": 711,
+      "title": "صحيح مسلم - ط التركية",
+      "author": "مسلم",
+      "author_death": 261,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 9037,
+      "has_pdf": true
+    },
+    {
+      "id": 5562,
+      "title": "المسند المستخرج على صحيح مسلم لأبي نعيم",
+      "author": "أبو نعيم الأصبهاني",
+      "author_death": 430,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 1426,
+      "has_pdf": true
+    },
+    {
+      "id": 6016,
+      "title": "صيانة صحيح مسلم",
+      "author": "ابن الصلاح",
+      "author_death": 643,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 229,
+      "has_pdf": true
+    },
+    {
+      "id": 149015,
+      "title": "منة المنعم في شرح صحيح مسلم",
+      "author": "صفي الرحمن المباركفوري",
+      "author_death": 1427,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 1908,
+      "has_pdf": false
+    },
+    {
+      "id": 1726,
+      "title": "سنن أبي داود - ت محيي الدين عبد الحميد",
+      "author": "أبو داود",
+      "author_death": 275,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 7207,
+      "has_pdf": true
+    },
+    {
+      "id": 20764,
+      "title": "المنهل العذب المورود شرح سنن أبي داود",
+      "author": "السبكي، محمود خطاب",
+      "author_death": 1352,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 3378,
+      "has_pdf": true
+    },
+    {
+      "id": 8540,
+      "title": "شرح سنن أبي داود للعيني",
+      "author": "بدر الدين العيني",
+      "author_death": 855,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 2976,
+      "has_pdf": true
+    },
+    {
+      "id": 1442,
+      "title": "معالم السنن (شرح سنن أبي داود)",
+      "author": "الخطابي",
+      "author_death": 388,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 1377,
+      "has_pdf": true
+    },
+    {
+      "id": 5064,
+      "title": "الإيجاز في شرح سنن أبي داود - النووي",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 398,
+      "has_pdf": true
+    },
+    {
+      "id": 14601,
+      "title": "بذل المجهود في حل سنن أبي داود",
+      "author": "خليل أحمد السهارنفوري",
+      "author_death": 1346,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 8721,
+      "has_pdf": false
+    },
+    {
+      "id": 150639,
+      "title": "مرقاة الصعود إلى سنن أبي داود",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 1318,
+      "has_pdf": false
+    },
+    {
+      "id": 7895,
+      "title": "سنن الترمذي - ت بشار",
+      "author": "الترمذي",
+      "author_death": 279,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 6731,
+      "has_pdf": true
+    },
+    {
+      "id": 829,
+      "title": "سنن النسائي - ط المصرية",
+      "author": "النسائي",
+      "author_death": 303,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 8314,
+      "has_pdf": true
+    },
+    {
+      "id": 360,
+      "title": "حاشية السيوطي على سنن النسائي",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 1125,
+      "has_pdf": true
+    },
+    {
+      "id": 8623,
+      "title": "مائة حديث ساقطة من سنن النسائي الكبرى المطبوع",
+      "author": "النسائي",
+      "author_death": 303,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 103,
+      "has_pdf": false
+    },
+    {
+      "id": 1198,
+      "title": "سنن ابن ماجه - ت عبد الباقي",
+      "author": "ابن ماجه",
+      "author_death": 273,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 5910,
+      "has_pdf": true
+    },
+    {
+      "id": 5414,
+      "title": "الحواشى على سنن ابن ماجه",
+      "author": "البرهان الحلبي",
+      "author_death": 841,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 2525,
+      "has_pdf": true
+    },
+    {
+      "id": 791,
+      "title": "شرح سنن ابن ماجه للسيوطي وغيره",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 322,
+      "has_pdf": false
+    },
+    {
+      "id": 28107,
+      "title": "موطأ مالك - رواية يحيى - ت الأعظمي",
+      "author": "مالك بن أنس",
+      "author_death": 179,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 4600,
+      "has_pdf": true
+    },
+    {
+      "id": 123665,
+      "title": "المسالك في شرح موطأ مالك",
+      "author": "أبو بكر ابن العربي",
+      "author_death": 543,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 3915,
+      "has_pdf": true
+    },
+    {
+      "id": 8140,
+      "title": "موطأ مالك - رواية أبي مصعب الزهري",
+      "author": "مالك بن أنس",
+      "author_death": 179,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 2986,
+      "has_pdf": true
+    },
+    {
+      "id": 16050,
+      "title": "موطأ مالك - رواية محمد بن الحسن الشيباني",
+      "author": "مالك بن أنس",
+      "author_death": 179,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 1327,
+      "has_pdf": true
+    },
+    {
+      "id": 122401,
+      "title": "القبس في شرح موطأ مالك بن أنس",
+      "author": "أبو بكر ابن العربي",
+      "author_death": 543,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 1211,
+      "has_pdf": true
+    },
+    {
+      "id": 14462,
+      "title": "التقصي لما في الموطأ من حديث النبي ﷺ = تجريد التمهيد لما في الموطأ من المعاني والأسانيد",
+      "author": "ابن عبد البر",
+      "author_death": 463,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 585,
+      "has_pdf": true
+    },
+    {
+      "id": 21479,
+      "title": "مسند الموطأ للجوهري",
+      "author": "الجوهري، أبو القاسم",
+      "author_death": 381,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 546,
+      "has_pdf": true
+    },
+    {
+      "id": 5757,
+      "title": "تنوير الحوالك شرح موطأ مالك",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 414,
+      "has_pdf": true
+    },
+    {
+      "id": 551,
+      "title": "شرح الزرقاني على الموطأ",
+      "author": "الزرقاني، محمد بن عبد الباقي",
+      "author_death": 1122,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 4163,
+      "has_pdf": false
+    },
+    {
+      "id": 1673,
+      "title": "فتح الباري بشرح البخاري - ط السلفية",
+      "author": "ابن حجر العسقلاني",
+      "author_death": 852,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 7996,
+      "has_pdf": true
+    },
+    {
+      "id": 1224,
+      "title": "هدي الساري مقدمة فتح الباري - ط السلفية",
+      "author": "ابن حجر العسقلاني",
+      "author_death": 852,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 488,
+      "has_pdf": true
+    },
+    {
+      "id": 2348,
+      "title": "رياض الصالحين - ت الفحل",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 2107,
+      "has_pdf": true
+    },
+    {
+      "id": 512,
+      "title": "تحقيق رياض الصالحين للألباني",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 98,
+      "has_pdf": true
+    },
+    {
+      "id": 147927,
+      "title": "الأربعون النووية مع زيادات ابن رجب",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 67,
+      "has_pdf": false
+    },
+    {
+      "id": 29563,
+      "title": "أمالي الأذكار في فضل صلاة التسبيح",
+      "author": "ابن حجر العسقلاني",
+      "author_death": 852,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 43,
+      "has_pdf": false
+    },
+    {
+      "id": 7861,
+      "title": "السنن الكبرى - البيهقي - ط العلمية",
+      "author": "أبو بكر البيهقي",
+      "author_death": 458,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 24710,
+      "has_pdf": true
+    },
+    {
+      "id": 25794,
+      "title": "مسند أحمد - ط الرسالة",
+      "author": "أحمد بن حنبل",
+      "author_death": 241,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 23340,
+      "has_pdf": true
+    },
+    {
+      "id": 13252,
+      "title": "التوضيح لشرح الجامع الصحيح",
+      "author": "ابن الملقن",
+      "author_death": 804,
+      "category_slug": "hadith",
+      "category_name": "الحديث الشريف وشروحه",
+      "page_count": 20415,
+      "has_pdf": true
+    },
+    {
+      "id": 1655,
+      "title": "الأم للشافعي - ط الفكر",
+      "author": "الشافعي",
+      "author_death": 204,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 2232,
+      "has_pdf": true
+    },
+    {
+      "id": 2186,
+      "title": "المجموع شرح المهذب - ط المنيرية",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 4869,
+      "has_pdf": true
+    },
+    {
+      "id": 30083,
+      "title": "تكملة السبكي على المجموع شرح المهذب - قطعة جديدة",
+      "author": "تقي الدين السبكي",
+      "author_death": 756,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1728,
+      "has_pdf": true
+    },
+    {
+      "id": 1022,
+      "title": "تكملة السبكي على المجموع شرح المهذب - ط التضامن",
+      "author": "تقي الدين السبكي",
+      "author_death": 756,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1331,
+      "has_pdf": true
+    },
+    {
+      "id": 11444,
+      "title": "مغني المحتاج إلى معرفة معاني ألفاظ المنهاج",
+      "author": "الخطيب الشربيني",
+      "author_death": 977,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 3252,
+      "has_pdf": true
+    },
+    {
+      "id": 3565,
+      "title": "نهاية المحتاج إلى شرح المنهاج",
+      "author": "شمس الدين الرملي",
+      "author_death": 1004,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 3864,
+      "has_pdf": true
+    },
+    {
+      "id": 9059,
+      "title": "تحفة المحتاج في شرح المنهاج وحواشي الشرواني والعبادي",
+      "author": "ابن حجر الهيتمي",
+      "author_death": 974,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 4677,
+      "has_pdf": true
+    },
+    {
+      "id": 499,
+      "title": "روضة الطالبين وعمدة المفتين",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 4941,
+      "has_pdf": true
+    },
+    {
+      "id": 963,
+      "title": "إعانة الطالبين على حل ألفاظ فتح المعين",
+      "author": "البكري الدمياطي",
+      "author_death": 1310,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1562,
+      "has_pdf": false
+    },
+    {
+      "id": 12036,
+      "title": "فتح الوهاب بشرح منهج الطلاب",
+      "author": "زكريا الأنصاري",
+      "author_death": 926,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 690,
+      "has_pdf": false
+    },
+    {
+      "id": 13577,
+      "title": "العزيز شرح الوجيز = الشرح الكبير للرافعي - ط العلمية",
+      "author": "الرافعي",
+      "author_death": 623,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 7286,
+      "has_pdf": true
+    },
+    {
+      "id": 1142,
+      "title": "فتح العزيز بشرح الوجيز = الشرح الكبير للرافعي",
+      "author": "الرافعي",
+      "author_death": 623,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 6067,
+      "has_pdf": true
+    },
+    {
+      "id": 9851,
+      "title": "نهاية المطلب في دراية المذهب",
+      "author": "الجويني، أبو المعالي",
+      "author_death": 478,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 10768,
+      "has_pdf": true
+    },
+    {
+      "id": 6157,
+      "title": "الحاوي الكبير",
+      "author": "الماوردي",
+      "author_death": 450,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 8426,
+      "has_pdf": true
+    },
+    {
+      "id": 30130,
+      "title": "أسنى المطالب في شرح روض الطالب - ط العلمية",
+      "author": "زكريا الأنصاري",
+      "author_death": 926,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 5775,
+      "has_pdf": true
+    },
+    {
+      "id": 14580,
+      "title": "المهمات في شرح الروضة والرافعي",
+      "author": "الإسنوي",
+      "author_death": 772,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 4584,
+      "has_pdf": true
+    },
+    {
+      "id": 17885,
+      "title": "التهذيب في الفقه الشافعي",
+      "author": "البغوي، أبو محمد",
+      "author_death": 516,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 3626,
+      "has_pdf": true
+    },
+    {
+      "id": 6128,
+      "title": "الوسيط في المذهب",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 3585,
+      "has_pdf": true
+    },
+    {
+      "id": 131336,
+      "title": "الخلافيات - البيهقي - ت النحال",
+      "author": "أبو بكر البيهقي",
+      "author_death": 458,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 3431,
+      "has_pdf": true
+    },
+    {
+      "id": 127671,
+      "title": "تحرير الفتاوي على التنبيه والمنهاج والحاوي",
+      "author": "ابن العراقي",
+      "author_death": 826,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 2650,
+      "has_pdf": true
+    },
+    {
+      "id": 21599,
+      "title": "حاشية البجيرمي على الخطيب = تحفة الحبيب على شرح الخطيب",
+      "author": "البجيرمي",
+      "author_death": 1221,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1974,
+      "has_pdf": true
+    },
+    {
+      "id": 21525,
+      "title": "شرح مشكل الوسيط",
+      "author": "ابن الصلاح",
+      "author_death": 643,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1940,
+      "has_pdf": true
+    },
+    {
+      "id": 20561,
+      "title": "عجالة المحتاج إلى توجيه المنهاج",
+      "author": "ابن الملقن",
+      "author_death": 804,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1877,
+      "has_pdf": true
+    },
+    {
+      "id": 21603,
+      "title": "حاشية البجيرمي على شرح المنهج = التجريد لنفع العبيد",
+      "author": "البجيرمي",
+      "author_death": 1221,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1851,
+      "has_pdf": true
+    },
+    {
+      "id": 914,
+      "title": "مختصر المزني - ت الداغستاني",
+      "author": "المزني",
+      "author_death": 264,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1845,
+      "has_pdf": true
+    },
+    {
+      "id": 11813,
+      "title": "المهذب في فقه الإمام الشافعي - الشيرازي",
+      "author": "أبو إسحاق الشيرازي",
+      "author_death": 476,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1598,
+      "has_pdf": true
+    },
+    {
+      "id": 21623,
+      "title": "فتاوى الرملي",
+      "author": "شهاب الدين الرملي",
+      "author_death": 957,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1335,
+      "has_pdf": true
+    },
+    {
+      "id": 21628,
+      "title": "الفتاوى الكبرى الفقهية",
+      "author": "ابن حجر الهيتمي",
+      "author_death": 974,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 1335,
+      "has_pdf": true
+    },
+    {
+      "id": 32197,
+      "title": "فتح الرحمن بشرح زبد ابن رسلان",
+      "author": "شهاب الدين الرملي",
+      "author_death": 957,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 924,
+      "has_pdf": true
+    },
+    {
+      "id": 30157,
+      "title": "ترشيح التوشيح وتوضيح الترجيح",
+      "author": "تاج الدين ابن السبكي",
+      "author_death": 771,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 808,
+      "has_pdf": true
+    },
+    {
+      "id": 6137,
+      "title": "فتاوى ابن الصلاح",
+      "author": "ابن الصلاح",
+      "author_death": 643,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 727,
+      "has_pdf": true
+    },
+    {
+      "id": 6121,
+      "title": "الإقناع في حل ألفاظ أبي شجاع",
+      "author": "الخطيب الشربيني",
+      "author_death": 977,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 661,
+      "has_pdf": true
+    },
+    {
+      "id": 17882,
+      "title": "الاصطلام - ط المنار",
+      "author": "أبو المظفر السمعاني",
+      "author_death": 489,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 658,
+      "has_pdf": true
+    },
+    {
+      "id": 14324,
+      "title": "الهداية إلى أوهام الكفاية",
+      "author": "الإسنوي",
+      "author_death": 772,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 594,
+      "has_pdf": true
+    },
+    {
+      "id": 6133,
+      "title": "خبايا الزوايا",
+      "author": "بدر الدين الزركشي",
+      "author_death": 794,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 472,
+      "has_pdf": true
+    },
+    {
+      "id": 18610,
+      "title": "قضاء الأرب في أسئلة حلب",
+      "author": "تقي الدين السبكي",
+      "author_death": 756,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 459,
+      "has_pdf": true
+    },
+    {
+      "id": 9973,
+      "title": "المنهاج القويم شرح المقدمة الحضرمية",
+      "author": "ابن حجر الهيتمي",
+      "author_death": 974,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 324,
+      "has_pdf": true
+    },
+    {
+      "id": 497,
+      "title": "فتاوى النووي",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 278,
+      "has_pdf": true
+    },
+    {
+      "id": 7589,
+      "title": "التنبيه في الفقه الشافعي",
+      "author": "أبو إسحاق الشيرازي",
+      "author_death": 476,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 261,
+      "has_pdf": true
+    },
+    {
+      "id": 12100,
+      "title": "منهج الطلاب في فقه الإمام الشافعي ﵁",
+      "author": "زكريا الأنصاري",
+      "author_death": 926,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 232,
+      "has_pdf": true
+    },
+    {
+      "id": 6120,
+      "title": "الإقناع للماوردي",
+      "author": "الماوردي",
+      "author_death": 450,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 192,
+      "has_pdf": true
+    },
+    {
+      "id": 21553,
+      "title": "التذكرة في الفقه الشافعي",
+      "author": "ابن الملقن",
+      "author_death": 804,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 149,
+      "has_pdf": true
+    },
+    {
+      "id": 3637,
+      "title": "التهذيب في الفقه الشافعي - كتاب السير منه",
+      "author": "البغوي، أبو محمد",
+      "author_death": 516,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 117,
+      "has_pdf": true
+    },
+    {
+      "id": 11370,
+      "title": "متن أبي شجاع المسمى الغاية والتقريب",
+      "author": "أبو شجاع",
+      "author_death": 593,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 57,
+      "has_pdf": true
+    },
+    {
+      "id": 21848,
+      "title": "الغرر البهية في شرح البهجة الوردية",
+      "author": "زكريا الأنصاري",
+      "author_death": 926,
+      "category_slug": "shafii",
+      "category_name": "الفقه الشافعي",
+      "page_count": 2145,
+      "has_pdf": false
+    },
+    {
+      "id": 8183,
+      "title": "بدائع الصنائع في ترتيب الشرائع",
+      "author": "الكاساني",
+      "author_death": 587,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 2127,
+      "has_pdf": true
+    },
+    {
+      "id": 21613,
+      "title": "حاشية ابن عابدين = رد المحتار ط الحلبي",
+      "author": "ابن عابدين",
+      "author_death": 1252,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 4257,
+      "has_pdf": true
+    },
+    {
+      "id": 918,
+      "title": "تكملة حاشية ابن عابدين = قرة عيون الأخيار تكملة رد المحتار - ط الفكر",
+      "author": "نجل ابن عابدين",
+      "author_death": 1306,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 1094,
+      "has_pdf": false
+    },
+    {
+      "id": 11820,
+      "title": "الهداية في شرح بداية المبتدي",
+      "author": "المرغيناني",
+      "author_death": 593,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 1237,
+      "has_pdf": true
+    },
+    {
+      "id": 427,
+      "title": "البناية شرح الهداية",
+      "author": "بدر الدين العيني",
+      "author_death": 855,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 7019,
+      "has_pdf": true
+    },
+    {
+      "id": 14285,
+      "title": "الأصل لمحمد بن الحسن - ت بوينوكالن",
+      "author": "محمد بن الحسن الشيباني",
+      "author_death": 189,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 6738,
+      "has_pdf": true
+    },
+    {
+      "id": 17768,
+      "title": "التجريد للقدوري",
+      "author": "القدوري",
+      "author_death": 428,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 6324,
+      "has_pdf": true
+    },
+    {
+      "id": 5423,
+      "title": "المبسوط للسرخسي",
+      "author": "شمس الأئمة السرخسي",
+      "author_death": 483,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 6278,
+      "has_pdf": true
+    },
+    {
+      "id": 30052,
+      "title": "شرح مختصر الكرخي",
+      "author": "القدوري",
+      "author_death": 428,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 5624,
+      "has_pdf": true
+    },
+    {
+      "id": 9403,
+      "title": "العناية شرح الهداية - بهامش فتح القدير ط الحلبي",
+      "author": "البابرتي",
+      "author_death": 786,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 5149,
+      "has_pdf": true
+    },
+    {
+      "id": 10875,
+      "title": "المحيط البرهاني",
+      "author": "برهان الدين ابن مازه البخاري",
+      "author_death": 616,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 4583,
+      "has_pdf": true
+    },
+    {
+      "id": 16546,
+      "title": "شرح مختصر الطحاوي للجصاص",
+      "author": "أبو بكر الرازي الجصاص",
+      "author_death": 370,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 3930,
+      "has_pdf": true
+    },
+    {
+      "id": 21744,
+      "title": "فتح القدير للكمال بن الهمام - ط الحلبي",
+      "author": "الكمال بن الهمام",
+      "author_death": 861,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 3611,
+      "has_pdf": true
+    },
+    {
+      "id": 12227,
+      "title": "البحر الرائق شرح كنز الدقائق ومنحة الخالق وتكملة الطوري",
+      "author": "زين الدين ابن نجيم",
+      "author_death": 970,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 3122,
+      "has_pdf": true
+    },
+    {
+      "id": 941,
+      "title": "شرح الزيادات - قاضي خان",
+      "author": "قاضي خان",
+      "author_death": 592,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 2164,
+      "has_pdf": true
+    },
+    {
+      "id": 6161,
+      "title": "الحجة على أهل المدينة",
+      "author": "محمد بن الحسن الشيباني",
+      "author_death": 189,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 1841,
+      "has_pdf": true
+    },
+    {
+      "id": 23023,
+      "title": "تبيين الحقائق شرح كنز الدقائق وحاشية الشلبي",
+      "author": "الفخر الزيلعي",
+      "author_death": 743,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 1841,
+      "has_pdf": true
+    },
+    {
+      "id": 13620,
+      "title": "النهر الفائق شرح كنز الدقائق",
+      "author": "سراج الدين ابن نجيم",
+      "author_death": 1005,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 1611,
+      "has_pdf": true
+    },
+    {
+      "id": 1066,
+      "title": "الاختيار لتعليل المختار",
+      "author": "ابن مودود الموصلي",
+      "author_death": 683,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 834,
+      "has_pdf": true
+    },
+    {
+      "id": 14250,
+      "title": "الدر المختار شرح تنوير الأبصار وجامع البحار",
+      "author": "علاء الدين الحصكفي",
+      "author_death": 1088,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 766,
+      "has_pdf": true
+    },
+    {
+      "id": 14262,
+      "title": "كنز الدقائق",
+      "author": "حافظ الدين أبو البركات النسفي",
+      "author_death": 710,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 573,
+      "has_pdf": true
+    },
+    {
+      "id": 13784,
+      "title": "منحة السلوك في شرح تحفة الملوك",
+      "author": "بدر الدين العيني",
+      "author_death": 855,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 463,
+      "has_pdf": true
+    },
+    {
+      "id": 6160,
+      "title": "الجامع الصغير - ومعه النافع الكبير",
+      "author": "محمد بن الحسن الشيباني",
+      "author_death": 189,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 459,
+      "has_pdf": true
+    },
+    {
+      "id": 1157,
+      "title": "الجامع الكبير لمحمد بن الحسن",
+      "author": "محمد بن الحسن الشيباني",
+      "author_death": 189,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 384,
+      "has_pdf": true
+    },
+    {
+      "id": 6173,
+      "title": "تحفة الملوك",
+      "author": "زين الدين الرازي",
+      "author_death": 666,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 261,
+      "has_pdf": true
+    },
+    {
+      "id": 124336,
+      "title": "مختصر القدوري",
+      "author": "القدوري",
+      "author_death": 428,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 239,
+      "has_pdf": true
+    },
+    {
+      "id": 96606,
+      "title": "اختلاف أبي حنيفة وابن أبي ليلى",
+      "author": "أبو يوسف القاضي",
+      "author_death": 182,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 213,
+      "has_pdf": true
+    },
+    {
+      "id": 22362,
+      "title": "النكت شرح زيادات الزيادات للسرخسي - وشرح العتابي",
+      "author": "شمس الأئمة السرخسي",
+      "author_death": 483,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 162,
+      "has_pdf": true
+    },
+    {
+      "id": 7225,
+      "title": "الرد على سير الأوزاعي",
+      "author": "أبو يوسف القاضي",
+      "author_death": 182,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 135,
+      "has_pdf": true
+    },
+    {
+      "id": 1608,
+      "title": "منهل الواردين من بحار الفيض على ذخر المتأهلين في مسائل الحيض - ط إسطنبول",
+      "author": "ابن عابدين",
+      "author_death": 1252,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 53,
+      "has_pdf": true
+    },
+    {
+      "id": 1616,
+      "title": "تنبيه الغافل والوسنان على أحكام هلال رمضان - ط إسطنبول",
+      "author": "ابن عابدين",
+      "author_death": 1252,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 23,
+      "has_pdf": true
+    },
+    {
+      "id": 6185,
+      "title": "ملتقى الأبحر",
+      "author": "إبراهيم الحلبي",
+      "author_death": 956,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 2091,
+      "has_pdf": false
+    },
+    {
+      "id": 21687,
+      "title": "العقود الدرية في تنقيح الفتاوى الحامدية",
+      "author": "ابن عابدين",
+      "author_death": 1252,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 687,
+      "has_pdf": false
+    },
+    {
+      "id": 650,
+      "title": "فقه العبادات على المذهب الحنفي",
+      "author": "نجاح الحلبي",
+      "author_death": null,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 522,
+      "has_pdf": false
+    },
+    {
+      "id": 21639,
+      "title": "مجمع الضمانات",
+      "author": "غانم بن محمد البغدادي",
+      "author_death": 1030,
+      "category_slug": "hanafi",
+      "category_name": "الفقه الحنفي",
+      "page_count": 459,
+      "has_pdf": false
+    },
+    {
+      "id": 96257,
+      "title": "النوادر والزيادات على ما في المدونة من غيرها من الأمهات",
+      "author": "ابن أبي زيد القيرواني",
+      "author_death": 386,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 7187,
+      "has_pdf": true
+    },
+    {
+      "id": 14253,
+      "title": "التنبيهات المستنبطة على الكتب المدونة والمختلطة",
+      "author": "القاضي عياض",
+      "author_death": 544,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 2448,
+      "has_pdf": true
+    },
+    {
+      "id": 587,
+      "title": "المدونة",
+      "author": "مالك بن أنس",
+      "author_death": 179,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 2437,
+      "has_pdf": true
+    },
+    {
+      "id": 21604,
+      "title": "الشرح الكبير للشيخ الدردير وحاشية الدسوقي",
+      "author": "محمد بن أحمد الدسوقي",
+      "author_death": 1230,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 2130,
+      "has_pdf": true
+    },
+    {
+      "id": 1717,
+      "title": "الذخيرة للقرافي",
+      "author": "القرافي",
+      "author_death": 684,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 5319,
+      "has_pdf": true
+    },
+    {
+      "id": 21739,
+      "title": "بداية المجتهد ونهاية المقتصد",
+      "author": "ابن رشد الحفيد",
+      "author_death": 595,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 945,
+      "has_pdf": false
+    },
+    {
+      "id": 21751,
+      "title": "البيان والتحصيل",
+      "author": "ابن رشد الجد",
+      "author_death": 520,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 9112,
+      "has_pdf": true
+    },
+    {
+      "id": 21614,
+      "title": "منح الجليل شرح مختصر خليل",
+      "author": "محمد بن أحمد عليش",
+      "author_death": 1299,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 4919,
+      "has_pdf": true
+    },
+    {
+      "id": 14442,
+      "title": "التوضيح في شرح مختصر ابن الحاجب",
+      "author": "خليل بن إسحاق الجندي",
+      "author_death": 776,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 4728,
+      "has_pdf": true
+    },
+    {
+      "id": 14297,
+      "title": "شرح الزرقاني على مختصر خليل وحاشية البناني",
+      "author": "الزرقاني، عبد الباقي",
+      "author_death": 1099,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 3865,
+      "has_pdf": true
+    },
+    {
+      "id": 21611,
+      "title": "التاج والإكليل لمختصر خليل",
+      "author": "محمد بن يوسف المواق",
+      "author_death": 897,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 3713,
+      "has_pdf": true
+    },
+    {
+      "id": 30159,
+      "title": "شرح التفريع",
+      "author": "القرافي",
+      "author_death": 684,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 3250,
+      "has_pdf": true
+    },
+    {
+      "id": 91,
+      "title": "شرح الخرشي على مختصر خليل - ومعه حاشية العدوي",
+      "author": "الخرشي = الخراشي",
+      "author_death": 1101,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 2292,
+      "has_pdf": true
+    },
+    {
+      "id": 21735,
+      "title": "المقدمات الممهدات",
+      "author": "ابن رشد الجد",
+      "author_death": 520,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 1626,
+      "has_pdf": true
+    },
+    {
+      "id": 7367,
+      "title": "الكافي في فقه أهل المدينة",
+      "author": "ابن عبد البر",
+      "author_death": 463,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 1219,
+      "has_pdf": true
+    },
+    {
+      "id": 14310,
+      "title": "مسائل أبي الوليد ابن رشد",
+      "author": "ابن رشد الجد",
+      "author_death": 520,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 1216,
+      "has_pdf": true
+    },
+    {
+      "id": 14556,
+      "title": "شرح زروق على متن الرسالة",
+      "author": "زروق",
+      "author_death": 899,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 1073,
+      "has_pdf": true
+    },
+    {
+      "id": 132974,
+      "title": "إرشاد السالك إلى أفعال المناسك",
+      "author": "ابن فرحون، برهان الدين",
+      "author_death": 799,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 875,
+      "has_pdf": true
+    },
+    {
+      "id": 21688,
+      "title": "فتح العلي المالك في الفتوى على مذهب الإمام مالك",
+      "author": "محمد بن أحمد عليش",
+      "author_death": 1299,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 808,
+      "has_pdf": true
+    },
+    {
+      "id": 14249,
+      "title": "الدر الثمين والمورد المعين",
+      "author": "ميارة",
+      "author_death": 1072,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 614,
+      "has_pdf": true
+    },
+    {
+      "id": 35276,
+      "title": "أجوبة التسولي عن مسائل الأمير عبد القادر في الجهاد",
+      "author": "التسولي",
+      "author_death": 1258,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 394,
+      "has_pdf": true
+    },
+    {
+      "id": 14552,
+      "title": "تحرير الكلام في مسائل الإلتزام",
+      "author": "الحطاب",
+      "author_death": 954,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 378,
+      "has_pdf": true
+    },
+    {
+      "id": 1430,
+      "title": "الرسالة لابن أبي زيد القيرواني - نسخة التتائي",
+      "author": "ابن أبي زيد القيرواني",
+      "author_death": 386,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 343,
+      "has_pdf": true
+    },
+    {
+      "id": 11355,
+      "title": "مختصر خليل",
+      "author": "خليل بن إسحاق الجندي",
+      "author_death": 776,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 334,
+      "has_pdf": true
+    },
+    {
+      "id": 6193,
+      "title": "القوانين الفقهية",
+      "author": "ابن جزي الكلبي",
+      "author_death": 741,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 292,
+      "has_pdf": true
+    },
+    {
+      "id": 18116,
+      "title": "اختلاف أقوال مالك وأصحابه",
+      "author": "ابن عبد البر",
+      "author_death": 463,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 126,
+      "has_pdf": true
+    },
+    {
+      "id": 9548,
+      "title": "متن الأخضري في العبادات على مذهب الإمام مالك",
+      "author": "الأخضري",
+      "author_death": 983,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 24,
+      "has_pdf": true
+    },
+    {
+      "id": 569,
+      "title": "مواهب الجليل في شرح مختصر خليل",
+      "author": "الحطاب",
+      "author_death": 954,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 3087,
+      "has_pdf": false
+    },
+    {
+      "id": 21607,
+      "title": "حاشية الصاوي على الشرح الصغير = بلغة السالك لأقرب المسالك",
+      "author": "أحمد الصاوي",
+      "author_death": 1241,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 2984,
+      "has_pdf": false
+    },
+    {
+      "id": 21597,
+      "title": "حاشية العدوي على كفاية الطالب الرباني",
+      "author": "العدوي",
+      "author_death": 1189,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 1110,
+      "has_pdf": false
+    },
+    {
+      "id": 150969,
+      "title": "حاشية الصاوي على الشرح الصغير ط الحلبي",
+      "author": "أحمد الصاوي",
+      "author_death": 1241,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 1079,
+      "has_pdf": false
+    },
+    {
+      "id": 21589,
+      "title": "الفواكه الدواني على رسالة ابن أبي زيد القيرواني",
+      "author": "النفراوي",
+      "author_death": 1126,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 778,
+      "has_pdf": false
+    },
+    {
+      "id": 18606,
+      "title": "الذب عن مذهب الإمام مالك",
+      "author": "ابن أبي زيد القيرواني",
+      "author_death": 386,
+      "category_slug": "maliki",
+      "category_name": "الفقه المالكي",
+      "page_count": 514,
+      "has_pdf": false
+    },
+    {
+      "id": 6910,
+      "title": "المغني لابن قدامة - ت التركي",
+      "author": "ابن قدامة",
+      "author_death": 620,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 7955,
+      "has_pdf": true
+    },
+    {
+      "id": 9849,
+      "title": "الفقه على المذاهب الأربعة",
+      "author": "عبد الرحمن الجزيري",
+      "author_death": 1360,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 2230,
+      "has_pdf": true
+    },
+    {
+      "id": 384,
+      "title": "الفقه الإسلامي وأدلته للزحيلي",
+      "author": "وهبة الزحيلي",
+      "author_death": 1436,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 7721,
+      "has_pdf": true
+    },
+    {
+      "id": 19228,
+      "title": "الإنصاف في معرفة الراجح من الخلاف - ت التركي",
+      "author": "المرداوي",
+      "author_death": 885,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 14346,
+      "has_pdf": true
+    },
+    {
+      "id": 622,
+      "title": "كشاف القناع عن متن الإقناع - ط وزارة العدل",
+      "author": "البهوتي",
+      "author_death": 1051,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 7408,
+      "has_pdf": true
+    },
+    {
+      "id": 1262,
+      "title": "المبدع شرح المقنع - ط ركائز",
+      "author": "برهان الدين ابن مفلح الحفيد",
+      "author_death": 884,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 6819,
+      "has_pdf": true
+    },
+    {
+      "id": 12052,
+      "title": "الفروع وتصحيح الفروع",
+      "author": "شمس الدين ابن مفلح",
+      "author_death": 763,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 5540,
+      "has_pdf": true
+    },
+    {
+      "id": 20878,
+      "title": "الجامع لعلوم الإمام أحمد - الفقه",
+      "author": "أحمد بن حنبل",
+      "author_death": 241,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 5274,
+      "has_pdf": true
+    },
+    {
+      "id": 21743,
+      "title": "شرح الزركشي على مختصر الخرقي",
+      "author": "الزركشي الحنبلي",
+      "author_death": 772,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 4333,
+      "has_pdf": true
+    },
+    {
+      "id": 20907,
+      "title": "الدين الخالص أو إرشاد الخلق إلى دين الحق",
+      "author": "السبكي، محمود خطاب",
+      "author_death": 1352,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 3614,
+      "has_pdf": true
+    },
+    {
+      "id": 21619,
+      "title": "المبدع في شرح المقنع - ط العلمية",
+      "author": "برهان الدين ابن مفلح الحفيد",
+      "author_death": 884,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 3567,
+      "has_pdf": true
+    },
+    {
+      "id": 6222,
+      "title": "اختلاف العلماء للطحاوي - اختصار الجصاص",
+      "author": "الطحاوي",
+      "author_death": 321,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 2094,
+      "has_pdf": true
+    },
+    {
+      "id": 21693,
+      "title": "شرح منتهى الإرادات للبهوتي = دقائق أولي النهى ط عالم الكتب",
+      "author": "البهوتي",
+      "author_death": 1051,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 1968,
+      "has_pdf": true
+    },
+    {
+      "id": 13092,
+      "title": "تهذيب الآثار - مسند عمر",
+      "author": "ابن جرير الطبري",
+      "author_death": 310,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 1513,
+      "has_pdf": true
+    },
+    {
+      "id": 21731,
+      "title": "الكافي في فقه الإمام أحمد",
+      "author": "ابن قدامة",
+      "author_death": 620,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 1486,
+      "has_pdf": true
+    },
+    {
+      "id": 13090,
+      "title": "تهذيب الآثار - مسند ابن عباس",
+      "author": "ابن جرير الطبري",
+      "author_death": 310,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 1406,
+      "has_pdf": true
+    },
+    {
+      "id": 30058,
+      "title": "مسلك الراغب لشرح دليل الطالب",
+      "author": "إبراهيم العوفي الصالحي",
+      "author_death": 1094,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 1279,
+      "has_pdf": true
+    },
+    {
+      "id": 6106,
+      "title": "مسائل الإمام أحمد رواية ابنه أبي الفضل صالح",
+      "author": "أحمد بن حنبل",
+      "author_death": 241,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 1090,
+      "has_pdf": true
+    },
+    {
+      "id": 6538,
+      "title": "المنح الشافيات بشرح مفردات الإمام أحمد",
+      "author": "البهوتي",
+      "author_death": 1051,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 858,
+      "has_pdf": true
+    },
+    {
+      "id": 14207,
+      "title": "عمدة الحازم في الزوائد على مختصر أبي القاسم",
+      "author": "ابن قدامة",
+      "author_death": 620,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 754,
+      "has_pdf": true
+    },
+    {
+      "id": 1679,
+      "title": "الروض المربع شرح زاد المستقنع - ط المؤيد والرسالة",
+      "author": "البهوتي",
+      "author_death": 1051,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 734,
+      "has_pdf": true
+    },
+    {
+      "id": 13091,
+      "title": "تهذيب الآثار - مسند علي",
+      "author": "ابن جرير الطبري",
+      "author_death": 310,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 623,
+      "has_pdf": true
+    },
+    {
+      "id": 6094,
+      "title": "النكت والفوائد السنية على مشكل المحرر",
+      "author": "شمس الدين ابن مفلح",
+      "author_death": 763,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 570,
+      "has_pdf": true
+    },
+    {
+      "id": 5597,
+      "title": "تهذيب الآثار - الجزء المفقود",
+      "author": "ابن جرير الطبري",
+      "author_death": 310,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 553,
+      "has_pdf": true
+    },
+    {
+      "id": 19233,
+      "title": "المقنع في فقه الإمام أحمد - ت الأرناؤوط",
+      "author": "ابن قدامة",
+      "author_death": 620,
+      "category_slug": "hanbali",
+      "category_name": "الفقه الحنبلي والمقارن",
+      "page_count": 525,
+      "has_pdf": true
+    },
+    {
+      "id": 18192,
+      "title": "الأشباه والنظائر لابن الملقن ت الأزهري",
+      "author": "ابن الملقن",
+      "author_death": 804,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1088,
+      "has_pdf": true
+    },
+    {
+      "id": 8634,
+      "title": "الأشباه والنظائر - السبكي",
+      "author": "تاج الدين ابن السبكي",
+      "author_death": 771,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 824,
+      "has_pdf": true
+    },
+    {
+      "id": 21719,
+      "title": "الأشباه والنظائر - السيوطي",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 540,
+      "has_pdf": true
+    },
+    {
+      "id": 1666,
+      "title": "الأشباه والنظائر - ابن نجيم",
+      "author": "زين الدين ابن نجيم",
+      "author_death": 970,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 361,
+      "has_pdf": true
+    },
+    {
+      "id": 8180,
+      "title": "الرسالة للشافعي",
+      "author": "الشافعي",
+      "author_death": 204,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 685,
+      "has_pdf": true
+    },
+    {
+      "id": 1703,
+      "title": "الضروري في أصول الفقه = مختصر المستصفى",
+      "author": "ابن رشد الحفيد",
+      "author_death": 595,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 114,
+      "has_pdf": true
+    },
+    {
+      "id": 5459,
+      "title": "المستصفى",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 381,
+      "has_pdf": false
+    },
+    {
+      "id": 11435,
+      "title": "الموافقات",
+      "author": "الشاطبي الأصولي النحوي",
+      "author_death": 790,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 3211,
+      "has_pdf": true
+    },
+    {
+      "id": 2215,
+      "title": "الفروق للقرافي = أنوار البروق في أنواء الفروق",
+      "author": "القرافي",
+      "author_death": 684,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1059,
+      "has_pdf": true
+    },
+    {
+      "id": 6336,
+      "title": "التحبير شرح التحرير",
+      "author": "المرداوي",
+      "author_death": 885,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 4267,
+      "has_pdf": true
+    },
+    {
+      "id": 14280,
+      "title": "نفائس الأصول في شرح المحصول",
+      "author": "القرافي",
+      "author_death": 684,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 4032,
+      "has_pdf": true
+    },
+    {
+      "id": 147104,
+      "title": "الإبهاج في شرح المنهاج - ط دبي",
+      "author": "تاج الدين ابن السبكي",
+      "author_death": 771,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 3260,
+      "has_pdf": true
+    },
+    {
+      "id": 122232,
+      "title": "الواضح في أصول الفقه",
+      "author": "أبو الوفاء ابن عقيل",
+      "author_death": 513,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 2579,
+      "has_pdf": true
+    },
+    {
+      "id": 6338,
+      "title": "رفع الحاجب عن مختصر ابن الحاجب",
+      "author": "تاج الدين ابن السبكي",
+      "author_death": 771,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 2330,
+      "has_pdf": true
+    },
+    {
+      "id": 2022,
+      "title": "المحصول للرازي",
+      "author": "الفخر الرازي",
+      "author_death": 606,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 2180,
+      "has_pdf": true
+    },
+    {
+      "id": 14176,
+      "title": "الجمع والفرق = الفروق",
+      "author": "والد إمام الحرمين الجويني",
+      "author_death": 438,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 2128,
+      "has_pdf": true
+    },
+    {
+      "id": 133411,
+      "title": "شرح العضد على مختصر المنتهى الأصولي ومعه حاشية السعد والجرجاني",
+      "author": "عضد الدين الإيجي",
+      "author_death": 756,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 2048,
+      "has_pdf": true
+    },
+    {
+      "id": 122142,
+      "title": "تشنيف المسامع بجمع الجوامع",
+      "author": "بدر الدين الزركشي",
+      "author_death": 794,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1929,
+      "has_pdf": true
+    },
+    {
+      "id": 17094,
+      "title": "مقاصد الشريعة الإسلامية ١",
+      "author": "ابن عاشور",
+      "author_death": 1393,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1856,
+      "has_pdf": true
+    },
+    {
+      "id": 122256,
+      "title": "أصول الفقه - ابن مفلح",
+      "author": "شمس الدين ابن مفلح",
+      "author_death": 763,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1769,
+      "has_pdf": true
+    },
+    {
+      "id": 9062,
+      "title": "كشف الأسرار عن أصول فخر الإسلام البزدوي",
+      "author": "علاء الدين عبد العزيز البخاري",
+      "author_death": 730,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1522,
+      "has_pdf": true
+    },
+    {
+      "id": 13048,
+      "title": "الفقيه والمتفقه - الخطيب البغدادي",
+      "author": "الخطيب البغدادي",
+      "author_death": 463,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1462,
+      "has_pdf": true
+    },
+    {
+      "id": 6323,
+      "title": "التلخيص في أصول الفقه",
+      "author": "الجويني، أبو المعالي",
+      "author_death": 478,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1418,
+      "has_pdf": true
+    },
+    {
+      "id": 17881,
+      "title": "الردود والنقود شرح مختصر ابن الحاجب",
+      "author": "البابرتي",
+      "author_death": 786,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1417,
+      "has_pdf": true
+    },
+    {
+      "id": 676,
+      "title": "الفصول في الأصول",
+      "author": "أبو بكر الرازي الجصاص",
+      "author_death": 370,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1263,
+      "has_pdf": true
+    },
+    {
+      "id": 17883,
+      "title": "التقريب والإرشاد (الصغير)",
+      "author": "الباقلاني",
+      "author_death": 403,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1232,
+      "has_pdf": true
+    },
+    {
+      "id": 12010,
+      "title": "روضة الناظر وجنة المناظر - ت شعبان",
+      "author": "ابن قدامة",
+      "author_death": 620,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1205,
+      "has_pdf": true
+    },
+    {
+      "id": 21592,
+      "title": "المنثور في القواعد الفقهية",
+      "author": "بدر الدين الزركشي",
+      "author_death": 794,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 1194,
+      "has_pdf": true
+    },
+    {
+      "id": 12049,
+      "title": "قواطع الأدلة في الأصول",
+      "author": "أبو المظفر السمعاني",
+      "author_death": 489,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 955,
+      "has_pdf": true
+    },
+    {
+      "id": 20860,
+      "title": "العقد المنظوم في الخصوص والعموم",
+      "author": "القرافي",
+      "author_death": 684,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 844,
+      "has_pdf": true
+    },
+    {
+      "id": 9508,
+      "title": "التلويح على التوضيح لمتن التنقيح",
+      "author": "السعد التفتازاني",
+      "author_death": 793,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 833,
+      "has_pdf": true
+    },
+    {
+      "id": 14252,
+      "title": "الغيث الهامع شرح جمع الجوامع",
+      "author": "ابن العراقي",
+      "author_death": 826,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 826,
+      "has_pdf": true
+    },
+    {
+      "id": 9879,
+      "title": "جزء من شرح تنقيح الفصول في علم الأصول - رسالة ماجستير",
+      "author": "القرافي",
+      "author_death": 684,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 780,
+      "has_pdf": true
+    },
+    {
+      "id": 6301,
+      "title": "أصول السرخسي = تمهيد الفصول في الأصول - ت الأفغاني",
+      "author": "شمس الأئمة السرخسي",
+      "author_death": 483,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 724,
+      "has_pdf": true
+    },
+    {
+      "id": 1359,
+      "title": "فتح العلام في بيان مآخذ الأحكام",
+      "author": "عبد الرحمن بن علي الحطاب",
+      "author_death": null,
+      "category_slug": "usul",
+      "category_name": "أصول الفقه والقواعد والمنطق",
+      "page_count": 711,
+      "has_pdf": true
+    },
+    {
+      "id": 9217,
+      "title": "الاقتصاد في الاعتقاد للغزالي",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 128,
+      "has_pdf": true
+    },
+    {
+      "id": 36558,
+      "title": "الاعتصام للشاطبي ت الشقير والحميد والصيني",
+      "author": "الشاطبي الأصولي النحوي",
+      "author_death": 790,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 1328,
+      "has_pdf": true
+    },
+    {
+      "id": 20879,
+      "title": "الجامع لعلوم الإمام أحمد - العقيدة",
+      "author": "أحمد بن حنبل",
+      "author_death": 241,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 1192,
+      "has_pdf": true
+    },
+    {
+      "id": 12034,
+      "title": "غاية الأماني في الرد على النبهاني",
+      "author": "محمود شكري الألوسي",
+      "author_death": 1342,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 1119,
+      "has_pdf": true
+    },
+    {
+      "id": 151203,
+      "title": "استجلاب ارتقاء الغرف بحب أقرباء الرسول - ﷺ - وذوي الشرف",
+      "author": "السخاوي",
+      "author_death": 902,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 771,
+      "has_pdf": true
+    },
+    {
+      "id": 6544,
+      "title": "الصواعق المحرقة على أهل الرفض والضلال والزندقة",
+      "author": "ابن حجر الهيتمي",
+      "author_death": 974,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 686,
+      "has_pdf": true
+    },
+    {
+      "id": 911,
+      "title": "الإبانة عن أصول الديانة - ت العصيمي",
+      "author": "أبو الحسن الأشعري",
+      "author_death": 324,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 674,
+      "has_pdf": true
+    },
+    {
+      "id": 11812,
+      "title": "الملل والنحل",
+      "author": "الشهرستاني",
+      "author_death": 548,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 621,
+      "has_pdf": true
+    },
+    {
+      "id": 6389,
+      "title": "تمهيد الأوائل وتلخيص الدلائل",
+      "author": "الباقلاني",
+      "author_death": 403,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 536,
+      "has_pdf": true
+    },
+    {
+      "id": 14088,
+      "title": "الاعتقاد الخالص من الشك والانتقاد",
+      "author": "ابن العطار",
+      "author_death": 724,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 430,
+      "has_pdf": true
+    },
+    {
+      "id": 11282,
+      "title": "عقيدة التوحيد في القرآن الكريم",
+      "author": "محمد خليل ملكاوي",
+      "author_death": null,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 427,
+      "has_pdf": true
+    },
+    {
+      "id": 17816,
+      "title": "السيف المسلول على من سب الرسول",
+      "author": "تقي الدين السبكي",
+      "author_death": 756,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 419,
+      "has_pdf": true
+    },
+    {
+      "id": 96180,
+      "title": "العواصم من القواصم ت الطالبي",
+      "author": "أبو بكر ابن العربي",
+      "author_death": 543,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 383,
+      "has_pdf": true
+    },
+    {
+      "id": 36091,
+      "title": "مختصر التحفة الاثني عشرية",
+      "author": "محمود شكري الألوسي",
+      "author_death": 1342,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 339,
+      "has_pdf": true
+    },
+    {
+      "id": 9799,
+      "title": "عقد الدرر في أخبار المنتظر",
+      "author": "يوسف بن يحيى السلمي",
+      "author_death": 658,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 318,
+      "has_pdf": true
+    },
+    {
+      "id": 9775,
+      "title": "صب العذاب على من سب الأصحاب",
+      "author": "محمود شكري الألوسي",
+      "author_death": 1342,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 311,
+      "has_pdf": true
+    },
+    {
+      "id": 21784,
+      "title": "تحت راية القرآن",
+      "author": "مصطفى صادق الرافعي",
+      "author_death": 1356,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 305,
+      "has_pdf": true
+    },
+    {
+      "id": 8549,
+      "title": "فصل الخطاب في شرح مسائل الجاهلية ت يوسف السعيد",
+      "author": "محمود شكري الألوسي",
+      "author_death": 1342,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 270,
+      "has_pdf": true
+    },
+    {
+      "id": 21944,
+      "title": "الحبائك في أخبار الملائك",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 268,
+      "has_pdf": true
+    },
+    {
+      "id": 6554,
+      "title": "فضائح الباطنية",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 226,
+      "has_pdf": true
+    },
+    {
+      "id": 6397,
+      "title": "قواعد العقائد",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 224,
+      "has_pdf": true
+    },
+    {
+      "id": 6558,
+      "title": "نعمة الذريعة في نصرة الشريعة",
+      "author": "إبراهيم الحلبي",
+      "author_death": 956,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 196,
+      "has_pdf": true
+    },
+    {
+      "id": 11214,
+      "title": "رسالة إلى أهل الثغر بباب الأبواب",
+      "author": "أبو الحسن الأشعري",
+      "author_death": 324,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 189,
+      "has_pdf": true
+    },
+    {
+      "id": 6449,
+      "title": "الإمامة والرد على الرافضة",
+      "author": "أبو نعيم الأصبهاني",
+      "author_death": 430,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 178,
+      "has_pdf": true
+    },
+    {
+      "id": 6494,
+      "title": "معارج القدس في مدارج معرفه النفس",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 173,
+      "has_pdf": true
+    },
+    {
+      "id": 6518,
+      "title": "التعرف لمذهب أهل التصوف",
+      "author": "أبو بكر الكلاباذي",
+      "author_death": 380,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 159,
+      "has_pdf": true
+    },
+    {
+      "id": 247,
+      "title": "تحقيق الآيات البينات في عدم سماع الأموات",
+      "author": "ابن الألوسي",
+      "author_death": 1317,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 144,
+      "has_pdf": true
+    },
+    {
+      "id": 21491,
+      "title": "القول في علم النجوم للخطيب",
+      "author": "الخطيب البغدادي",
+      "author_death": 463,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 103,
+      "has_pdf": true
+    },
+    {
+      "id": 6495,
+      "title": "معنى لا إله إلا الله - الزركشي",
+      "author": "بدر الدين الزركشي",
+      "author_death": 794,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 97,
+      "has_pdf": true
+    },
+    {
+      "id": 35312,
+      "title": "المنظومة التبريزية في العقيدة الصحيحة السنية",
+      "author": "عبد القاهر التبريزي",
+      "author_death": 740,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 93,
+      "has_pdf": true
+    },
+    {
+      "id": 6388,
+      "title": "الفقه الأكبر",
+      "author": "أبو حنيفة",
+      "author_death": 150,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 92,
+      "has_pdf": true
+    },
+    {
+      "id": 6457,
+      "title": "الآيات البينات في عدم سماع الأموات",
+      "author": "ابن الألوسي",
+      "author_death": 1317,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 90,
+      "has_pdf": true
+    },
+    {
+      "id": 11137,
+      "title": "جزء فيه ذكر اعتقاد السلف في الحروف والأصوات",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 86,
+      "has_pdf": true
+    },
+    {
+      "id": 11218,
+      "title": "رسالة في القرآن وكلام الله",
+      "author": "ابن قدامة",
+      "author_death": 620,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 66,
+      "has_pdf": true
+    },
+    {
+      "id": 97806,
+      "title": "عقيدة السلف - مقدمة أبي زيد القيرواني لكتابه الرسالة",
+      "author": "ابن أبي زيد القيرواني",
+      "author_death": 386,
+      "category_slug": "aqeedah",
+      "category_name": "العقيدة وأهل السنة",
+      "page_count": 66,
+      "has_pdf": true
+    },
+    {
+      "id": 12836,
+      "title": "الأربعون النووية",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 81,
+      "has_pdf": true
+    },
+    {
+      "id": 10639,
+      "title": "الأذكار للنووي ط ابن حزم",
+      "author": "النووي",
+      "author_death": 676,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 1010,
+      "has_pdf": true
+    },
+    {
+      "id": 9472,
+      "title": "إحياء علوم الدين",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 1706,
+      "has_pdf": true
+    },
+    {
+      "id": 9953,
+      "title": "الرسالة القشيرية",
+      "author": "عبد الكريم القشيري",
+      "author_death": 465,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 562,
+      "has_pdf": false
+    },
+    {
+      "id": 12718,
+      "title": "بداية الهداية",
+      "author": "أبو حامد الغزالي",
+      "author_death": 505,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 46,
+      "has_pdf": false
+    },
+    {
+      "id": 765,
+      "title": "أدب الدنيا والدين",
+      "author": "الماوردي",
+      "author_death": 450,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 342,
+      "has_pdf": false
+    },
+    {
+      "id": 482,
+      "title": "قوت القلوب في معاملة المحبوب ووصف طريق المريد إلى مقام التوحيد",
+      "author": "أبو طالب المكي",
+      "author_death": 386,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 929,
+      "has_pdf": false
+    },
+    {
+      "id": 8494,
+      "title": "الزهد لأحمد بن حنبل",
+      "author": "أحمد بن حنبل",
+      "author_death": 241,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 2477,
+      "has_pdf": true
+    },
+    {
+      "id": 1211,
+      "title": "سراج المريدين فى سبيل الدين",
+      "author": "أبو بكر ابن العربي",
+      "author_death": 543,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 2248,
+      "has_pdf": true
+    },
+    {
+      "id": 21536,
+      "title": "التذكرة بأحوال الموتى وأمور الآخرة - ت الصادق",
+      "author": "القرطبي",
+      "author_death": 671,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 1348,
+      "has_pdf": true
+    },
+    {
+      "id": 13025,
+      "title": "الزهد الكبير للبيهقي",
+      "author": "أبو بكر البيهقي",
+      "author_death": 458,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 998,
+      "has_pdf": true
+    },
+    {
+      "id": 20882,
+      "title": "الجامع لعلوم الإمام أحمد - الأدب والزهد",
+      "author": "أحمد بن حنبل",
+      "author_death": 241,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 585,
+      "has_pdf": true
+    },
+    {
+      "id": 123663,
+      "title": "عدة المريد الصادق",
+      "author": "زروق",
+      "author_death": 899,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 312,
+      "has_pdf": true
+    },
+    {
+      "id": 6944,
+      "title": "روضة العقلاء ونزهة الفضلاء",
+      "author": "ابن حبان",
+      "author_death": 354,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 276,
+      "has_pdf": true
+    },
+    {
+      "id": 16759,
+      "title": "الأمثال والحكم - الماوردي",
+      "author": "الماوردي",
+      "author_death": 450,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 276,
+      "has_pdf": true
+    },
+    {
+      "id": 29289,
+      "title": "الزهد للمعافى بن عمران الموصلي",
+      "author": "المعافى بن عمران الموصلي",
+      "author_death": 185,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 276,
+      "has_pdf": true
+    },
+    {
+      "id": 95700,
+      "title": "شأن الدعاء",
+      "author": "الخطابي",
+      "author_death": 388,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 266,
+      "has_pdf": true
+    },
+    {
+      "id": 6848,
+      "title": "الكبائر للذهبي",
+      "author": "شمس الدين الذهبي",
+      "author_death": 748,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 234,
+      "has_pdf": true
+    },
+    {
+      "id": 1390,
+      "title": "الذريعة الى مكارم الشريعة",
+      "author": "الراغب الأصفهاني",
+      "author_death": 502,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 233,
+      "has_pdf": true
+    },
+    {
+      "id": 25950,
+      "title": "المنهيات",
+      "author": "الحكيم الترمذي",
+      "author_death": 320,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 233,
+      "has_pdf": true
+    },
+    {
+      "id": 1421,
+      "title": "المشوق إلى القرآن",
+      "author": "عمرو الشرقاوي",
+      "author_death": null,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 231,
+      "has_pdf": true
+    },
+    {
+      "id": 17529,
+      "title": "معارف الإنعام وفضل الشهور والأيام",
+      "author": "ابن المبرد",
+      "author_death": 909,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 228,
+      "has_pdf": true
+    },
+    {
+      "id": 12985,
+      "title": "اقتضاء العلم العمل",
+      "author": "الخطيب البغدادي",
+      "author_death": 463,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 224,
+      "has_pdf": true
+    },
+    {
+      "id": 18260,
+      "title": "الجامع في السنن والآداب والمغازي والتاريخ",
+      "author": "ابن أبي زيد القيرواني",
+      "author_death": 386,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 198,
+      "has_pdf": true
+    },
+    {
+      "id": 9230,
+      "title": "الصحيح المسند من الأحاديث القدسية",
+      "author": "مصطفى العدوي",
+      "author_death": null,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 180,
+      "has_pdf": true
+    },
+    {
+      "id": 17530,
+      "title": "صب الخمول على من وصل أذاه إلى الصالحين من أولياء الله",
+      "author": "ابن المبرد",
+      "author_death": 909,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 172,
+      "has_pdf": true
+    },
+    {
+      "id": 6850,
+      "title": "مختصر شعب الإيمان",
+      "author": "أبو القاسم القزويني",
+      "author_death": 699,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 128,
+      "has_pdf": true
+    },
+    {
+      "id": 36951,
+      "title": "حسن السمت في الصمت",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 122,
+      "has_pdf": true
+    },
+    {
+      "id": 6871,
+      "title": "رسالة المسترشدين",
+      "author": "الحارث المحاسبي",
+      "author_death": 243,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 110,
+      "has_pdf": true
+    },
+    {
+      "id": 37054,
+      "title": "أدب النفس",
+      "author": "الحكيم الترمذي",
+      "author_death": 320,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 110,
+      "has_pdf": true
+    },
+    {
+      "id": 6167,
+      "title": "المنفرجتان",
+      "author": "زكريا الأنصاري",
+      "author_death": 926,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 104,
+      "has_pdf": true
+    },
+    {
+      "id": 6780,
+      "title": "أدب المجالسة وحمد اللسان",
+      "author": "ابن عبد البر",
+      "author_death": 463,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 92,
+      "has_pdf": true
+    },
+    {
+      "id": 21799,
+      "title": "التوهم في وصف أحوال الآخرة",
+      "author": "الحارث المحاسبي",
+      "author_death": 243,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 82,
+      "has_pdf": true
+    },
+    {
+      "id": 5675,
+      "title": "التماس السعد في الوفاء بالوعد",
+      "author": "السخاوي",
+      "author_death": 902,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 74,
+      "has_pdf": true
+    },
+    {
+      "id": 191,
+      "title": "ما رواه الأساطين في عدم المجيء إلى السلاطين",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "tazkiyah",
+      "category_name": "التزكية والأخلاق والتصوف السني",
+      "page_count": 64,
+      "has_pdf": true
+    },
+    {
+      "id": 10902,
+      "title": "رجال صحيح البخاري = الهداية والإرشاد في معرفة أهل الثقة والسداد",
+      "author": "أبو نصر الكلاباذي",
+      "author_death": 398,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 856,
+      "has_pdf": true
+    },
+    {
+      "id": 151009,
+      "title": "المجرد في أسماء رجال سنن ابن ماجه",
+      "author": "شمس الدين الذهبي",
+      "author_death": 748,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 270,
+      "has_pdf": false
+    },
+    {
+      "id": 5849,
+      "title": "إسعاف المبطأ برجال الموطأ",
+      "author": "الجلال السيوطي",
+      "author_death": 911,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 33,
+      "has_pdf": true
+    },
+    {
+      "id": 1753,
+      "title": "الشفا بتعريف حقوق المصطفى - وحاشية الشمني",
+      "author": "القاضي عياض",
+      "author_death": 544,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 697,
+      "has_pdf": true
+    },
+    {
+      "id": 23645,
+      "title": "الشفا بتعريف حقوق المصطفى - محذوف الأسانيد",
+      "author": "القاضي عياض",
+      "author_death": 544,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 1457,
+      "has_pdf": false
+    },
+    {
+      "id": 26568,
+      "title": "شرح الزرقاني على المواهب اللدنية بالمنح المحمدية",
+      "author": "الزرقاني، محمد بن عبد الباقي",
+      "author_death": 1122,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 5943,
+      "has_pdf": true
+    },
+    {
+      "id": 23685,
+      "title": "المواهب اللدنية بالمنح المحمدية",
+      "author": "القسطلاني",
+      "author_death": 923,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 2019,
+      "has_pdf": false
+    },
+    {
+      "id": 9873,
+      "title": "السيرة الحلبية = إنسان العيون في سيرة الأمين المأمون",
+      "author": "نور الدين الحلبي",
+      "author_death": 1044,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 1574,
+      "has_pdf": false
+    },
+    {
+      "id": 10906,
+      "title": "سير أعلام النبلاء - ط الرسالة",
+      "author": "شمس الدين الذهبي",
+      "author_death": 748,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 14211,
+      "has_pdf": true
+    },
+    {
+      "id": 10907,
+      "title": "تكملة سير أعلام النبلاء - ط الرسالة العالمية",
+      "author": "شمس الدين الذهبي",
+      "author_death": 748,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 937,
+      "has_pdf": true
+    },
+    {
+      "id": 12397,
+      "title": "تاريخ الإسلام - ت تدمري",
+      "author": "شمس الدين الذهبي",
+      "author_death": 748,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 24229,
+      "has_pdf": true
+    },
+    {
+      "id": 9783,
+      "title": "تاريخ الطبري = تاريخ الرسل والملوك، وصلة تاريخ الطبري",
+      "author": "ابن جرير الطبري",
+      "author_death": 310,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 6431,
+      "has_pdf": true
+    },
+    {
+      "id": 4445,
+      "title": "البداية والنهاية - ت التركي",
+      "author": "ابن كثير",
+      "author_death": 774,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 13161,
+      "has_pdf": true
+    },
+    {
+      "id": 1278,
+      "title": "تهذيب التهذيب - ط دبي",
+      "author": "ابن حجر العسقلاني",
+      "author_death": 852,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 13120,
+      "has_pdf": true
+    },
+    {
+      "id": 12823,
+      "title": "التاريخ الكبير للبخاري بحواشي محمود خليل",
+      "author": "البخاري",
+      "author_death": 256,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 12847,
+      "has_pdf": true
+    },
+    {
+      "id": 10490,
+      "title": "معرفة الصحابة لأبي نعيم",
+      "author": "أبو نعيم الأصبهاني",
+      "author_death": 430,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 12050,
+      "has_pdf": true
+    },
+    {
+      "id": 3118,
+      "title": "مختصر تاريخ دمشق",
+      "author": "ابن منظور",
+      "author_death": 711,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 10576,
+      "has_pdf": true
+    },
+    {
+      "id": 736,
+      "title": "تاريخ بغداد - ت بشار",
+      "author": "الخطيب البغدادي",
+      "author_death": 463,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 9517,
+      "has_pdf": true
+    },
+    {
+      "id": 113,
+      "title": "التاريخ الكبير للبخاري - ت الدباسي والنحال",
+      "author": "البخاري",
+      "author_death": 256,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 6576,
+      "has_pdf": true
+    },
+    {
+      "id": 21712,
+      "title": "الكامل في التاريخ - ت تدمري",
+      "author": "عز الدين ابن الأثير",
+      "author_death": 630,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 6163,
+      "has_pdf": true
+    },
+    {
+      "id": 1524,
+      "title": "إمتاع الأسماع بما للنبي من الأحوال والأموال والحفدة والمتاع",
+      "author": "المقريزي",
+      "author_death": 845,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 6146,
+      "has_pdf": true
+    },
+    {
+      "id": 1693,
+      "title": "سبل الهدى والرشاد في سيرة خير العباد",
+      "author": "الصالحي الشامي",
+      "author_death": 942,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 5757,
+      "has_pdf": true
+    },
+    {
+      "id": 12320,
+      "title": "تاريخ ابن خلدون",
+      "author": "ابن خلدون",
+      "author_death": 808,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 5514,
+      "has_pdf": true
+    },
+    {
+      "id": 36357,
+      "title": "لسان الميزان - ت أبي غدة",
+      "author": "ابن حجر العسقلاني",
+      "author_death": 852,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 5296,
+      "has_pdf": true
+    },
+    {
+      "id": 1714,
+      "title": "تاريخ أصبهان = أخبار أصبهان",
+      "author": "أبو نعيم الأصبهاني",
+      "author_death": 430,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 5256,
+      "has_pdf": true
+    },
+    {
+      "id": 12765,
+      "title": "موسوعة أقوال الإمام أحمد بن حنبل في رجال الحديث وعلله",
+      "author": "محمود محمد خليل",
+      "author_death": null,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 4930,
+      "has_pdf": true
+    },
+    {
+      "id": 146,
+      "title": "الطبقات الكبرى - ط الخانجي",
+      "author": "ابن سعد",
+      "author_death": 230,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 4889,
+      "has_pdf": true
+    },
+    {
+      "id": 12764,
+      "title": "موسوعة أقوال أبي الحسن الدارقطني في رجال الحديث وعلله",
+      "author": "محمود محمد خليل",
+      "author_death": null,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 4737,
+      "has_pdf": true
+    },
+    {
+      "id": 1499,
+      "title": "الاستيعاب في معرفة الأصحاب - ت التركي",
+      "author": "ابن عبد البر",
+      "author_death": 463,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 4471,
+      "has_pdf": true
+    },
+    {
+      "id": 9767,
+      "title": "الإصابة في تمييز الصحابة",
+      "author": "ابن حجر العسقلاني",
+      "author_death": 852,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 4406,
+      "has_pdf": true
+    },
+    {
+      "id": 625,
+      "title": "الأسامي والكنى - أبو أحمد الحاكم - ت الأزهري",
+      "author": "أبو أحمد الحاكم",
+      "author_death": 378,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 4238,
+      "has_pdf": true
+    },
+    {
+      "id": 5816,
+      "title": "الثقات لابن حبان",
+      "author": "ابن حبان",
+      "author_death": 354,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 4103,
+      "has_pdf": true
+    },
+    {
+      "id": 6739,
+      "title": "طبقات الشافعية الكبرى للسبكي",
+      "author": "تاج الدين ابن السبكي",
+      "author_death": 771,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 3926,
+      "has_pdf": true
+    },
+    {
+      "id": 30018,
+      "title": "أسد الغابة في معرفة الصحابة - ت الرفاعي",
+      "author": "عز الدين ابن الأثير",
+      "author_death": 630,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 3856,
+      "has_pdf": true
+    },
+    {
+      "id": 6675,
+      "title": "الضوء اللامع لأهل القرن التاسع",
+      "author": "السخاوي",
+      "author_death": 902,
+      "category_slug": "seerah",
+      "category_name": "السيرة النبوية والتاريخ",
+      "page_count": 3693,
+      "has_pdf": true
+    },
+    {
+      "id": 147062,
+      "title": "حاشية الدسوقي على مختصر المعاني",
+      "author": "محمد بن أحمد الدسوقي",
+      "author_death": 1230,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2334,
+      "has_pdf": false
+    },
+    {
+      "id": 1687,
+      "title": "لسان العرب",
+      "author": "ابن منظور",
+      "author_death": 711,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 8101,
+      "has_pdf": true
+    },
+    {
+      "id": 12732,
+      "title": "خزانة الأدب ولب لباب لسان العرب للبغدادي",
+      "author": "عبد القادر البغدادي",
+      "author_death": 1093,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 5658,
+      "has_pdf": true
+    },
+    {
+      "id": 16595,
+      "title": "ارتشاف الضرب من لسان العرب",
+      "author": "أبو حيان الأندلسي",
+      "author_death": 745,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2437,
+      "has_pdf": true
+    },
+    {
+      "id": 7283,
+      "title": "القاموس المحيط",
+      "author": "الفيروزآبادي",
+      "author_death": 817,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1333,
+      "has_pdf": true
+    },
+    {
+      "id": 12055,
+      "title": "دلائل الإعجاز ت شاكر",
+      "author": "عبد القاهر الجرجاني",
+      "author_death": 471,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 689,
+      "has_pdf": true
+    },
+    {
+      "id": 8187,
+      "title": "أسرار البلاغة - ت محمود شاكر",
+      "author": "عبد القاهر الجرجاني",
+      "author_death": 471,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 421,
+      "has_pdf": true
+    },
+    {
+      "id": 9904,
+      "title": "شرح ابن عقيل على ألفية ابن مالك",
+      "author": "ابن عقيل",
+      "author_death": 769,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1329,
+      "has_pdf": true
+    },
+    {
+      "id": 20562,
+      "title": "شرح ألفية ابن مالك للشاطبي = المقاصد الشافية",
+      "author": "الشاطبي الأصولي النحوي",
+      "author_death": 790,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 5477,
+      "has_pdf": true
+    },
+    {
+      "id": 23235,
+      "title": "الصحاح تاج اللغة وصحاح العربية",
+      "author": "أبو نصر الجوهري",
+      "author_death": 393,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 5081,
+      "has_pdf": true
+    },
+    {
+      "id": 17116,
+      "title": "التذييل والتكميل في شرح كتاب التسهيل",
+      "author": "أبو حيان الأندلسي",
+      "author_death": 745,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 3950,
+      "has_pdf": true
+    },
+    {
+      "id": 1682,
+      "title": "العين",
+      "author": "الخليل بن أحمد الفراهيدي",
+      "author_death": 170,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 3216,
+      "has_pdf": true
+    },
+    {
+      "id": 12042,
+      "title": "غريب الحديث - الخطابي",
+      "author": "الخطابي",
+      "author_death": 388,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 3027,
+      "has_pdf": true
+    },
+    {
+      "id": 21710,
+      "title": "مقاييس اللغة",
+      "author": "ابن فارس",
+      "author_death": 395,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2694,
+      "has_pdf": true
+    },
+    {
+      "id": 12024,
+      "title": "شرح الكافية الشافية",
+      "author": "ابن مالك",
+      "author_death": 672,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2235,
+      "has_pdf": true
+    },
+    {
+      "id": 133358,
+      "title": "المساعد على تسهيل الفوائد",
+      "author": "ابن عقيل",
+      "author_death": 769,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2181,
+      "has_pdf": true
+    },
+    {
+      "id": 23691,
+      "title": "النهاية في غريب الحديث والأثر",
+      "author": "ابن الأثير، مجد الدين أبو السعادات",
+      "author_death": 606,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2157,
+      "has_pdf": true
+    },
+    {
+      "id": 10554,
+      "title": "مشارق الأنوار على صحاح الآثار - ت الشامي",
+      "author": "القاضي عياض",
+      "author_death": 544,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2131,
+      "has_pdf": true
+    },
+    {
+      "id": 16714,
+      "title": "المقاصد النحوية في شرح شواهد شروح الألفية",
+      "author": "بدر الدين العيني",
+      "author_death": 855,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2125,
+      "has_pdf": true
+    },
+    {
+      "id": 26423,
+      "title": "البصائر والذخائر",
+      "author": "أبو حيان التوحيدي",
+      "author_death": 400,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2098,
+      "has_pdf": true
+    },
+    {
+      "id": 23775,
+      "title": "الحيوان",
+      "author": "الجاحظ",
+      "author_death": 255,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 2028,
+      "has_pdf": true
+    },
+    {
+      "id": 23018,
+      "title": "الكتاب لسيبويه",
+      "author": "سيبويه",
+      "author_death": 180,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1982,
+      "has_pdf": true
+    },
+    {
+      "id": 560,
+      "title": "حاشيتان لابن هشام على ألفية ابن مالك",
+      "author": "ابن هشام النحوي",
+      "author_death": 761,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1740,
+      "has_pdf": true
+    },
+    {
+      "id": 17905,
+      "title": "البديع في علم العربية",
+      "author": "ابن الأثير، مجد الدين أبو السعادات",
+      "author_death": 606,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1670,
+      "has_pdf": true
+    },
+    {
+      "id": 6965,
+      "title": "المقتضب",
+      "author": "المبرد",
+      "author_death": 285,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1443,
+      "has_pdf": true
+    },
+    {
+      "id": 13257,
+      "title": "شرح التسهيل لابن مالك",
+      "author": "ابن مالك",
+      "author_death": 672,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1399,
+      "has_pdf": true
+    },
+    {
+      "id": 11742,
+      "title": "شرح الأشمونى لألفية ابن مالك",
+      "author": "الأشموني، أبو الحسن",
+      "author_death": 900,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1294,
+      "has_pdf": true
+    },
+    {
+      "id": 8505,
+      "title": "الكامل في اللغة والأدب",
+      "author": "المبرد",
+      "author_death": 285,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1289,
+      "has_pdf": true
+    },
+    {
+      "id": 25837,
+      "title": "المعاني الكبير في أبيات المعاني",
+      "author": "ابن قتيبة",
+      "author_death": 276,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1269,
+      "has_pdf": true
+    },
+    {
+      "id": 7012,
+      "title": "غريب الحديث - ابن قتيبة",
+      "author": "ابن قتيبة",
+      "author_death": 276,
+      "category_slug": "arabic",
+      "category_name": "اللغة العربية والأدب والبلاغة",
+      "page_count": 1240,
+      "has_pdf": true
+    }
+  ]
+}

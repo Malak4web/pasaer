@@ -12,7 +12,8 @@ const contentNav = [
   { to: '/videos', label: 'المرئيات', icon: 'ti-player-play' },
   { to: '/audio', label: 'الصوتيات', icon: 'ti-headphones' },
   { to: '/lessons', label: 'الدروس والسلاسل', icon: 'ti-book' },
-  { to: '/posts', label: 'المنشورات', icon: 'ti-notes' }
+  { to: '/posts', label: 'المنشورات', icon: 'ti-notes' },
+  { to: '/books', label: 'المكتبة التراثية', icon: 'ti-books' }
 ]
 
 const dailyNav = [

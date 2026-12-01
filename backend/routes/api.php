@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\LibraryController as L;
 use App\Http\Controllers\Api\PublicController as P;
 use Illuminate\Support\Facades\Route;
 
@@ -28,4 +29,10 @@ Route::middleware('throttle:120,1')->group(function () {
 
     Route::get('topics/{slug}', [P::class, 'topic']);
     Route::get('quran/download-range', [P::class, 'quranDownloadRange'])->middleware('throttle:15,1');
+
+    // المكتبة التراثية والأزهرية (بدون تخزين ملفات على السيرفر)
+    Route::get('library/books', [L::class, 'books']);
+    Route::get('library/books/{id}', [L::class, 'book'])->whereNumber('id');
+    Route::get('library/books/{id}/page/{pg}', [L::class, 'page'])->whereNumber('id')->whereNumber('pg');
+    Route::get('library/books/{id}/search', [L::class, 'searchBook'])->whereNumber('id');
 });
