@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, computed, onMounted, onBeforeUnmount, watch } from 'vue'
 import { usePlayerStore } from '@/stores/player'
 import { clock, toArDigits } from '@/utils/format'
 import { useSiteStore } from '@/stores/site'
@@ -9,6 +9,25 @@ const pct = computed(() => (p.duration ? (p.position / p.duration) * 100 : 0))
 const store = useSiteStore()
 const sub = computed(() => p.track?.series?.title || store.site.speaker || store.site.name)
 const rateLabel = computed(() => `${toArDigits(p.rate)}×`)
+
+const sleepMenuOpen = ref(false)
+const SLEEP_OPTIONS = [
+  { val: null, label: 'إيقاف المؤقت' },
+  { val: 15, label: '١٥ دقيقة' },
+  { val: 30, label: '٣٠ دقيقة' },
+  { val: 45, label: '٤٥ دقيقة' },
+  { val: 60, label: 'ساعة واحدة' },
+  { val: 'end', label: 'نهاية المقطع الحالي' },
+]
+const sleepBadge = computed(() => {
+  if (!p.sleepMode) return ''
+  if (p.sleepMode === 'end') return 'نهاية المقطع'
+  return clock(p.sleepRemaining)
+})
+function pickSleep(val) {
+  p.setSleepTimer(val)
+  sleepMenuOpen.value = false
+}
 
 function onSeek(e) {
   p.seek(Number(e.target.value))
@@ -112,6 +131,30 @@ watch(
 
         <div class="fp-foot">
           <button v-if="!p.isLive" class="rate lg" @click="p.cycleRate">السرعة: {{ rateLabel }}</button>
+          <div class="sleep-wrap">
+            <button
+              type="button"
+              class="rate lg"
+              :class="{ 'sleep-on': !!p.sleepMode }"
+              aria-label="مؤقت النوم"
+              @click="sleepMenuOpen = !sleepMenuOpen"
+            >
+              <i class="ti ti-moon-stars" aria-hidden="true"></i>
+              {{ p.sleepMode ? sleepBadge : 'مؤقت النوم' }}
+            </button>
+            <div v-if="sleepMenuOpen" class="sleep-menu" role="menu">
+              <button
+                v-for="opt in SLEEP_OPTIONS.filter((o) => !(p.isLive && o.val === 'end'))"
+                :key="String(opt.val)"
+                type="button"
+                class="sleep-opt"
+                :class="{ on: p.sleepMode === opt.val }"
+                @click="pickSleep(opt.val)"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
           <RouterLink
             :to="p.isLive ? '/tools?tab=radio' : `/audio/${p.track.id}`"
             class="fp-link"
@@ -170,6 +213,31 @@ watch(
 
         <div class="extra">
           <span v-if="!p.isLive" class="time">{{ clock(p.position) }} / {{ clock(p.duration) }}</span>
+          <div class="sleep-wrap hide-sm">
+            <button
+              type="button"
+              class="rate sleep-btn"
+              :class="{ 'sleep-on': !!p.sleepMode }"
+              :title="p.sleepMode ? `مؤقت النوم: ${sleepBadge}` : 'مؤقت النوم'"
+              aria-label="مؤقت النوم"
+              @click="sleepMenuOpen = !sleepMenuOpen"
+            >
+              <i class="ti ti-moon-stars" aria-hidden="true"></i>
+              <span v-if="p.sleepMode">{{ sleepBadge }}</span>
+            </button>
+            <div v-if="sleepMenuOpen" class="sleep-menu" role="menu">
+              <button
+                v-for="opt in SLEEP_OPTIONS.filter((o) => !(p.isLive && o.val === 'end'))"
+                :key="String(opt.val)"
+                type="button"
+                class="sleep-opt"
+                :class="{ on: p.sleepMode === opt.val }"
+                @click="pickSleep(opt.val)"
+              >
+                {{ opt.label }}
+              </button>
+            </div>
+          </div>
           <button v-if="!p.isLive" class="rate" :aria-label="`سرعة التشغيل ${rateLabel}`" @click="p.cycleRate">{{ rateLabel }}</button>
           <button class="ctl show-sm" aria-label="توسيع المشغّل" @click="p.expanded = true"><i class="ti ti-chevron-up" aria-hidden="true"></i></button>
           <button class="ctl" aria-label="إغلاق المشغّل" @click="close"><i class="ti ti-x" aria-hidden="true"></i></button>
@@ -277,7 +345,34 @@ watch(
   background: var(--surface); color: var(--text-2);
 }
 .rate:hover { background: var(--surface-2); color: var(--text); }
-.rate.lg { height: 38px; padding: 0 16px; font-size: 14px; }
+.rate.lg { height: 38px; padding: 0 16px; font-size: 14px; display: inline-flex; align-items: center; gap: 6px; }
+.sleep-wrap { position: relative; }
+.sleep-btn { display: inline-flex; align-items: center; gap: 4px; min-width: 32px; justify-content: center; }
+.sleep-on { background: var(--primary-soft) !important; color: var(--primary) !important; font-weight: 600; }
+.sleep-menu {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  inset-inline-end: 0;
+  min-width: 170px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: var(--shadow-md);
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  z-index: 80;
+}
+.sleep-opt {
+  text-align: right;
+  padding: 8px 12px;
+  border-radius: 10px;
+  font-size: 13.5px;
+  color: var(--text-2);
+}
+.sleep-opt:hover { background: var(--surface); color: var(--text); }
+.sleep-opt.on { background: var(--primary-soft); color: var(--primary); font-weight: 600; }
 .show-sm { display: none; }
 
 /* Full-screen Mobile Now-Playing Sheet */

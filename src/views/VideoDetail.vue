@@ -1,7 +1,7 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from '@/api'
+import { api, shareUrl } from '@/api'
 import { useFetch } from '@/composables/useFetch'
 import { useSiteStore } from '@/stores/site'
 import { useVideoStore } from '@/stores/videos'
@@ -21,7 +21,7 @@ const copied = ref(false)
 const { data, loading, error, reload } = useFetch(() => api.video(route.params.id), [() => route.params.id])
 const video = computed(() => data.value?.item)
 const related = computed(() => data.value?.related || [])
-usePageTitle(() => video.value?.title)
+usePageTitle(() => video.value?.title, () => video.value?.description)
 
 watch(video, (v) => {
   if (v?.id) vs.markWatched(v.id)
@@ -39,7 +39,7 @@ const seriesNav = computed(() => {
 })
 
 async function shareVideo() {
-  const url = window.location.href
+  const url = video.value ? shareUrl('videos', video.value.id) : window.location.href
   const title = video.value?.title || 'فيديو من بصائر'
   if (navigator.share) {
     try {

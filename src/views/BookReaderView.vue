@@ -2,13 +2,19 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
+import { useSiteStore } from '@/stores/site'
+import { useSavedStore } from '@/stores/saved'
 import { usePageTitle } from '@/utils/usePageTitle'
+import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { toArDigits } from '@/utils/format'
 import StateView from '@/components/StateView.vue'
 
 const RECENTS_KEY = 'basaer:library:recents'
 const route = useRoute()
 const router = useRouter()
+const site = useSiteStore()
+const savedStore = useSavedStore()
+const cardBusy = ref(false)
 
 const bookId = computed(() => Number(route.params.id))
 const book = ref(null)
@@ -149,6 +155,27 @@ async function copyWithCitation() {
   } catch {}
 }
 
+async function savePageAsCard() {
+  if (!pageData.value?.text || !book.value || cardBusy.value) return
+  cardBusy.value = true
+  try {
+    const selected = window.getSelection?.()?.toString()?.trim()
+    const plain = selected || stripHtml(pageData.value.text)
+    const m = pageData.value.meta || {}
+    const loc = [m.vol ? `ج ${m.vol}` : '', m.page ? `ص ${m.page}` : `ص ${currentPage.value}`].filter(Boolean).join('، ')
+    await shareOrDownloadQuoteCard({
+      eyebrow: book.value.category_name || 'المكتبة الأزهرية والتراثية',
+      title: book.value.title,
+      body: plain.slice(0, 380),
+      attribution: `${book.value.author} (${loc}) · ${site.site.name}`,
+      siteName: site.site.name || 'بصائر',
+      theme: warmPaper.value ? 'parchment' : 'emerald',
+    }, `basaer-book-${book.value.id}-p${currentPage.value}.png`)
+  } catch {} finally {
+    cardBusy.value = false
+  }
+}
+
 function onKey(e) {
   if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return
   if (e.key === 'ArrowLeft') goToPage(currentPage.value + 1)
@@ -186,6 +213,19 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             <button type="button" class="tool-btn" title="تكبير الخط" @click="fontSize = Math.min(30, fontSize + 2)">أ+</button>
             <button type="button" class="tool-btn" :class="{ on: warmPaper }" title="خلفية ورقية" @click="warmPaper = !warmPaper">
               <i class="ti ti-book-2"></i>
+            </button>
+            <button
+              type="button"
+              class="tool-btn"
+              :class="{ on: savedStore.isBookSaved(book.id) }"
+              :title="savedStore.isBookSaved(book.id) ? 'إزالة من المحفوظات' : 'حفظ الكتاب في مكتبتي'"
+              @click="savedStore.toggleBook(book)"
+            >
+              <i class="ti" :class="savedStore.isBookSaved(book.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+            </button>
+            <button type="button" class="tool-btn" :disabled="cardBusy" title="مشاركة الصفحة (أو النص المحدد) كبطاقة صورة" @click="savePageAsCard">
+              <i class="ti ti-photo-share"></i>
+              <span>{{ cardBusy ? 'جاري...' : 'بطاقة' }}</span>
             </button>
             <button type="button" class="tool-btn" @click="copyWithCitation">
               <i class="ti" :class="copied ? 'ti-check' : 'ti-quote'"></i>

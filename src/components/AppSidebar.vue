@@ -1,25 +1,12 @@
 <script setup>
 import { computed } from 'vue'
 import { useSiteStore } from '@/stores/site'
+import { contentNav, dailyNav } from './nav'
 import BrandMark from './BrandMark.vue'
 
 const store = useSiteStore()
 const site = computed(() => store.site)
 const topics = computed(() => store.topics)
-
-const contentNav = [
-  { to: '/', label: 'الرئيسية', icon: 'ti-home', exact: true },
-  { to: '/videos', label: 'المرئيات', icon: 'ti-player-play' },
-  { to: '/audio', label: 'الصوتيات', icon: 'ti-headphones' },
-  { to: '/lessons', label: 'الدروس والسلاسل', icon: 'ti-book' },
-  { to: '/posts', label: 'المنشورات', icon: 'ti-notes' },
-  { to: '/books', label: 'المكتبة التراثية', icon: 'ti-books' }
-]
-
-const dailyNav = [
-  { to: '/quran', label: 'المصحف الشريف', icon: 'ti-book-2' },
-  { to: '/tools', label: 'أدوات المسلم والإذاعة', icon: 'ti-compass' }
-]
 </script>
 
 <template>

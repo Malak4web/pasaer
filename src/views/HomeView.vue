@@ -6,7 +6,9 @@ import { useFetch } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
 import { useSiteStore } from '@/stores/site'
 import { useQuranStore } from '@/stores/quran'
+import { useSavedStore } from '@/stores/saved'
 import { RADIO_STATIONS } from '@/data/muslimTools'
+import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { date as formatDate, clock, toArDigits } from '@/utils/format'
 import ContinueCard from '@/components/ContinueCard.vue'
 import VideoThumb from '@/components/VideoThumb.vue'
@@ -18,6 +20,14 @@ const router = useRouter()
 const player = usePlayerStore()
 const store = useSiteStore()
 const quran = useQuranStore()
+const savedStore = useSavedStore()
+
+const isMorning = computed(() => {
+  const h = new Date().getHours()
+  return h >= 4 && h < 15
+})
+const dailyGreeting = computed(() => (isMorning.value ? 'أذكار الصباح' : 'أذكار المساء'))
+const cardBusy = ref(false)
 
 const q = ref('')
 function submitSearch() {
@@ -35,6 +45,7 @@ const home = useFetch(() => api.home())
 
 const counts = computed(() => home.data.value?.counts || {})
 const latestPosts = computed(() => home.data.value?.latestPosts || [])
+const dailyQuote = computed(() => home.data.value?.dailyQuote || latestPosts.value[0] || null)
 const latestAudios = computed(() => home.data.value?.latestAudios || [])
 const latestVideos = computed(() => home.data.value?.latestVideos || [])
 const featuredBooks = computed(() => home.data.value?.featuredBooks || [])
@@ -58,21 +69,34 @@ async function playLatestAudio() {
 }
 
 // فتح المنشور في البوب أب مباشرة من الرئيسية
-const SAVED_KEY = 'basaer:posts:saved'
-function loadSaved() {
-  try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || [] } catch { return [] }
-}
-const savedPosts = ref(loadSaved())
-const isSaved = (id) => savedPosts.value.some((p) => p.id === id)
-function toggleSave(post) {
-  if (isSaved(post.id)) savedPosts.value = savedPosts.value.filter((p) => p.id !== post.id)
-  else savedPosts.value = [post, ...savedPosts.value]
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(savedPosts.value)) } catch {}
-}
+const isSaved = (id) => savedStore.isPostSaved(id)
+const toggleSave = (post) => savedStore.togglePost(post)
 
 const activePostId = ref(null)
-const activePostIndex = computed(() => latestPosts.value.findIndex((p) => p.id === activePostId.value))
-const activePost = computed(() => (activePostIndex.value >= 0 ? latestPosts.value[activePostIndex.value] : null))
+const modalPool = computed(() => {
+  const list = [...latestPosts.value]
+  if (dailyQuote.value && !list.some((p) => p.id === dailyQuote.value.id)) list.unshift(dailyQuote.value)
+  return list
+})
+const activePostIndex = computed(() => modalPool.value.findIndex((p) => p.id === activePostId.value))
+const activePost = computed(() => (activePostIndex.value >= 0 ? modalPool.value[activePostIndex.value] : null))
+
+async function shareDailyQuoteCard() {
+  if (!dailyQuote.value || cardBusy.value) return
+  cardBusy.value = true
+  try {
+    await shareOrDownloadQuoteCard({
+      eyebrow: 'فائدة اليوم',
+      title: dailyQuote.value.title,
+      body: dailyQuote.value.excerpt || dailyQuote.value.title,
+      attribution: store.site.speaker ? `الشيخ ${store.site.speaker} · ${store.site.name}` : store.site.name,
+      siteName: store.site.name || 'بصائر',
+      theme: 'emerald',
+    }, `basaer-daily-${dailyQuote.value.id}.png`)
+  } catch {} finally {
+    cardBusy.value = false
+  }
+}
 </script>
 
 <template>
@@ -125,6 +149,48 @@ const activePost = computed(() => (activePostIndex.value >= 0 ? latestPosts.valu
           <strong>{{ toArDigits(counts.books || 0) }}</strong>
           <span>كتاب تراثي</span>
         </RouterLink>
+      </div>
+    </section>
+
+    <!-- ١.٥ بطاقة «يومك في بصائر» (العادة اليومية) -->
+    <section class="daily-card" aria-labelledby="daily-title">
+      <div class="dc-head">
+        <h2 id="daily-title"><i class="ti ti-sun-high" aria-hidden="true"></i> يومك في {{ store.site.name || 'بصائر' }}</h2>
+        <div class="dc-links">
+          <RouterLink to="/quran" class="dc-pill">
+            <i class="ti ti-book-2" aria-hidden="true"></i>
+            {{ quran.lastRead ? `وردك: صفحة ${toArDigits(quran.lastRead.page || 1)}` : 'ابدأ ورد المصحف' }}
+          </RouterLink>
+          <RouterLink to="/tools?tab=azkar" class="dc-pill">
+            <i class="ti" :class="isMorning ? 'ti-sunrise' : 'ti-moon-stars'" aria-hidden="true"></i>
+            {{ dailyGreeting }}
+          </RouterLink>
+          <RouterLink to="/tools?tab=prayer" class="dc-pill">
+            <i class="ti ti-clock" aria-hidden="true"></i>
+            مواقيت الصلاة
+          </RouterLink>
+          <RouterLink to="/ask" class="dc-pill accent">
+            <i class="ti ti-message-question" aria-hidden="true"></i>
+            اسأل الشيخ / اقترح موضوعًا
+          </RouterLink>
+        </div>
+      </div>
+
+      <div v-if="dailyQuote" class="dc-quote">
+        <div class="dc-q-body">
+          <span class="dc-q-lbl">فائدة اليوم</span>
+          <h3>{{ dailyQuote.title }}</h3>
+          <p v-if="dailyQuote.excerpt">{{ dailyQuote.excerpt }}</p>
+        </div>
+        <div class="dc-q-acts">
+          <button type="button" class="btn btn-primary" @click="activePostId = dailyQuote.id">
+            اقرأ كاملة
+          </button>
+          <button type="button" class="btn btn-soft" :disabled="cardBusy" @click="shareDailyQuoteCard">
+            <i class="ti ti-photo-share" aria-hidden="true"></i>
+            {{ cardBusy ? 'جاري...' : 'بطاقة صورة' }}
+          </button>
+        </div>
       </div>
     </section>
 
@@ -287,11 +353,11 @@ const activePost = computed(() => (activePostIndex.value >= 0 ? latestPosts.valu
     <PostModal
       :post="activePost"
       :has-prev="activePostIndex > 0"
-      :has-next="activePostIndex >= 0 && activePostIndex < latestPosts.length - 1"
+      :has-next="activePostIndex >= 0 && activePostIndex < modalPool.length - 1"
       :saved="activePost ? isSaved(activePost.id) : false"
       @close="activePostId = null"
-      @prev="activePostIndex > 0 && (activePostId = latestPosts[activePostIndex - 1].id)"
-      @next="activePostIndex < latestPosts.length - 1 && (activePostId = latestPosts[activePostIndex + 1].id)"
+      @prev="activePostIndex > 0 && (activePostId = modalPool[activePostIndex - 1].id)"
+      @next="activePostIndex < modalPool.length - 1 && (activePostId = modalPool[activePostIndex + 1].id)"
       @toggle-save="toggleSave"
     />
   </div>
@@ -359,6 +425,42 @@ const activePost = computed(() => (activePostIndex.value >= 0 ? latestPosts.valu
 .stat-pill:hover { border-color: var(--primary); }
 .stat-pill strong { font-size: 20px; font-weight: 700; color: var(--primary); }
 .stat-pill span { font-size: 12.5px; color: var(--text-3); }
+
+/* ١.٥ بطاقة يومك في بصائر */
+.daily-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex; flex-direction: column; gap: 16px;
+}
+.dc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.dc-head h2 { font-size: 17px; display: inline-flex; align-items: center; gap: 7px; color: var(--text); margin: 0; }
+.dc-head h2 .ti { color: var(--primary); font-size: 20px; }
+.dc-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.dc-pill {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 6px 12px; border-radius: 999px;
+  background: var(--surface); border: 1px solid var(--border);
+  font-size: 13px; font-weight: 500; color: var(--text-2);
+  transition: border-color .15s ease, color .15s ease;
+}
+.dc-pill:hover { border-color: var(--primary); color: var(--primary); }
+.dc-pill.accent { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
+.dc-quote {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
+  padding: 16px 18px; border-radius: 15px;
+  background: var(--surface); border-inline-start: 4px solid var(--primary);
+}
+.dc-q-body { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 4px; }
+.dc-q-lbl { font-size: 11.5px; font-weight: 700; color: var(--primary); }
+.dc-q-body h3 { font-size: 16px; margin: 0; color: var(--text); }
+.dc-q-body p {
+  font-size: 13.5px; color: var(--text-2); margin: 0; line-height: 1.75;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.dc-q-acts { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
 
 /* ٢. خريطة الموقع (٦ بوابات) */
 .portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }

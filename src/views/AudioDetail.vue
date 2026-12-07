@@ -1,9 +1,10 @@
 <script setup>
-import { computed } from 'vue'
+import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from '@/api'
+import { api, shareUrl } from '@/api'
 import { useFetch } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
+import { useSavedStore } from '@/stores/saved'
 import { usePageTitle } from '@/utils/usePageTitle'
 import { date, clock } from '@/utils/format'
 import PlayButton from '@/components/PlayButton.vue'
@@ -12,10 +13,25 @@ import StateView from '@/components/StateView.vue'
 
 const route = useRoute()
 const player = usePlayerStore()
-const { data, loading, error, reload } = useFetch(() => api.audio(route.params.id))
+const saved = useSavedStore()
+const copied = ref(false)
+const { data, loading, error, reload } = useFetch(() => api.audio(route.params.id), [() => route.params.id])
 const track = computed(() => data.value?.item)
 const queue = computed(() => data.value?.queue || [])
-usePageTitle(() => track.value?.title)
+usePageTitle(() => track.value?.title, () => track.value?.description)
+
+async function shareAudio() {
+  if (!track.value) return
+  const url = shareUrl('audio', track.value.id)
+  if (navigator.share) {
+    try { await navigator.share({ title: track.value.title, url }); return } catch {}
+  }
+  try {
+    await navigator.clipboard.writeText(url)
+    copied.value = true
+    setTimeout(() => (copied.value = false), 2000)
+  } catch {}
+}
 </script>
 
 <template>
@@ -34,6 +50,36 @@ usePageTitle(() => track.value?.title)
               <PlayButton :track="track" :queue="queue" size="lg" />
               <span class="hint">{{ player.isCurrent(track.id) ? 'يُشغَّل الآن' : 'اضغط للاستماع' }}</span>
             </div>
+
+            <div class="extra-acts">
+              <button
+                type="button"
+                class="act-btn"
+                :class="{ on: saved.isAudioSaved(track.id) }"
+                @click="saved.toggleAudio(track)"
+              >
+                <i class="ti" :class="saved.isAudioSaved(track.id) ? 'ti-bookmark-filled' : 'ti-bookmark'" aria-hidden="true"></i>
+                {{ saved.isAudioSaved(track.id) ? 'محفوظ في مكتبتي' : 'حفظ للاستماع لاحقًا' }}
+              </button>
+
+              <button type="button" class="act-btn" @click="shareAudio">
+                <i class="ti" :class="copied ? 'ti-check' : 'ti-share'" aria-hidden="true"></i>
+                {{ copied ? 'تم نسخ الرابط' : 'مشاركة' }}
+              </button>
+
+              <a
+                v-if="track.src"
+                :href="track.src"
+                :download="`${track.title}.mp3`"
+                target="_blank"
+                rel="noopener"
+                class="act-btn"
+              >
+                <i class="ti ti-download" aria-hidden="true"></i>
+                تحميل MP3
+              </a>
+            </div>
+
             <p v-if="track.description" class="desc">{{ track.description }}</p>
           </div>
         </section>
@@ -68,6 +114,16 @@ h1 { font-size: 24px; }
 .meta { color: var(--text-3); font-size: 14px; }
 .actions { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
 .hint { color: var(--text-2); font-size: 14px; }
+.extra-acts { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+.act-btn {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 14px; border-radius: 999px;
+  background: var(--card); border: 1px solid var(--border);
+  font-size: 13.5px; font-weight: 500; color: var(--text-2);
+  transition: border-color 0.15s ease, color 0.15s ease, background 0.15s ease;
+}
+.act-btn:hover { border-color: var(--primary); color: var(--primary); }
+.act-btn.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .desc { color: var(--text-2); font-size: 14px; white-space: pre-line; margin-top: 4px; }
 
 @media (max-width: 600px) {

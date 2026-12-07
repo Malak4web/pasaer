@@ -43,4 +43,21 @@ class Series extends Model
             + $this->audios()->published()->count()
             + $this->lessons()->published()->count();
     }
+
+    /** مفاتيح العناصر المنشورة لحساب نسبة التقدم في الواجهة */
+    public function publishedItemKeys(): array
+    {
+        $keys = [];
+        foreach ($this->videos()->published()->pluck('id') as $id) {
+            $keys[] = "video:{$id}";
+        }
+        foreach ($this->audios()->published()->pluck('id') as $id) {
+            $keys[] = "audio:{$id}";
+        }
+        foreach ($this->lessons()->published()->pluck('id') as $id) {
+            $keys[] = "lesson:{$id}";
+        }
+
+        return $keys;
+    }
 }

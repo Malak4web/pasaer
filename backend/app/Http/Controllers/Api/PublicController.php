@@ -8,10 +8,13 @@ use App\Http\Resources\SeriesResource;
 use App\Models\Audio;
 use App\Models\Lesson;
 use App\Models\Post;
+use App\Models\Question;
+use App\Models\SearchLog;
 use App\Models\Series;
 use App\Models\Setting;
 use App\Models\Topic;
 use App\Models\Video;
+use App\Support\Arabic;
 use App\Support\Feed;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
@@ -54,14 +57,41 @@ class PublicController extends Controller
             $catalog = json_decode((string) file_get_contents($catalogPath), true);
             $allBooks = is_array($catalog['books'] ?? null) ? $catalog['books'] : [];
             $booksCount = count($allBooks);
-            $pickCats = ['tafsir', 'shafii', 'tazkiyah', 'hadith'];
-            foreach ($pickCats as $slug) {
+
+            $pickedIds = array_values(array_filter(array_map('intval', explode(',', (string) Setting::get('featured_book_ids', '')))));
+            if (! empty($pickedIds)) {
+                $byId = [];
                 foreach ($allBooks as $b) {
-                    if (($b['category_slug'] ?? '') === $slug) {
-                        $featuredBooks[] = $b;
-                        break;
+                    $byId[(int) ($b['id'] ?? 0)] = $b;
+                }
+                foreach ($pickedIds as $bid) {
+                    if (isset($byId[$bid])) {
+                        $featuredBooks[] = $byId[$bid];
                     }
                 }
+            }
+
+            if (empty($featuredBooks)) {
+                $pickCats = ['tafsir', 'shafii', 'tazkiyah', 'hadith'];
+                foreach ($pickCats as $slug) {
+                    foreach ($allBooks as $b) {
+                        if (($b['category_slug'] ?? '') === $slug) {
+                            $featuredBooks[] = $b;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        // فائدة / خاطرة اليوم (تتغير يوميًا تلقائيًا من المنشورات المنشورة)
+        $postsTotal = Post::published()->count();
+        $dailyQuote = null;
+        if ($postsTotal > 0) {
+            $offset = ((int) date('z') + (int) date('Y')) % $postsTotal;
+            $qPost = Post::published()->with('topic')->orderBy('id')->skip($offset)->first();
+            if ($qPost) {
+                $dailyQuote = new ContentResource($qPost);
             }
         }
 
@@ -71,11 +101,12 @@ class PublicController extends Controller
             'latestAudios' => ContentResource::collection($latestAudios),
             'latestVideos' => ContentResource::collection($latestVideos),
             'latestPosts' => ContentResource::collection($latestPosts),
+            'dailyQuote' => $dailyQuote,
             'featuredBooks' => $featuredBooks,
             'counts' => [
                 'videos' => Video::published()->count(),
                 'audios' => Audio::published()->count(),
-                'posts' => Post::published()->count(),
+                'posts' => $postsTotal,
                 'books' => $booksCount,
             ],
             'series' => SeriesResource::collection($this->featuredSeries()),
@@ -97,13 +128,52 @@ class PublicController extends Controller
     public function search(Request $request)
     {
         $request->validate(['q' => ['required', 'string', 'min:2', 'max:100']]);
+        $term = trim((string) $request->q);
+        $needle = Arabic::normalize($term);
 
-        $page = Feed::paginate(['q' => $request->q], 50);
+        $page = Feed::paginate(['q' => $term], 50);
 
         // عدد النتائج لكل نوع للتبويبات
-        $counts = collect(Feed::MODELS)->map(fn ($m) => $m::published()->search($request->q)->count())->filter();
+        $counts = collect(Feed::MODELS)->map(fn ($m) => $m::published()->search($term)->count())->filter()->all();
 
-        return $this->paginated($page) + ['counts' => $counts];
+        // البحث في السلاسل
+        $seriesMatches = Series::published()->with('topic')->orderBy('sort_order')->get()
+            ->filter(fn (Series $s) => str_contains(Arabic::normalize($s->title . ' ' . ($s->description ?? '')), $needle))
+            ->values();
+        if ($seriesMatches->isNotEmpty()) {
+            $counts['series'] = $seriesMatches->count();
+        }
+
+        // البحث في المكتبة التراثية والأزهرية
+        $bookMatches = [];
+        $catalogPath = base_path('database/data/azhari_turath_books.json');
+        if (is_file($catalogPath) && $needle !== '') {
+            $catalog = json_decode((string) file_get_contents($catalogPath), true);
+            foreach ($catalog['books'] ?? [] as $b) {
+                $hay = Arabic::normalize(($b['title'] ?? '') . ' ' . ($b['author'] ?? '') . ' ' . ($b['category_name'] ?? ''));
+                if (str_contains($hay, $needle)) {
+                    $bookMatches[] = $b;
+                    if (count($bookMatches) >= 30) {
+                        break;
+                    }
+                }
+            }
+        }
+        if (! empty($bookMatches)) {
+            $counts['book'] = count($bookMatches);
+        }
+
+        $totalAll = $page->total() + $seriesMatches->count() + count($bookMatches);
+        SearchLog::record($term, $totalAll);
+
+        $payload = $this->paginated($page);
+        $payload['meta']['total'] = $totalAll;
+
+        return $payload + [
+            'counts' => $counts,
+            'series' => SeriesResource::collection($seriesMatches),
+            'books' => $bookMatches,
+        ];
     }
 
     // ---------- المرئيات ----------
@@ -239,6 +309,7 @@ class PublicController extends Controller
     {
         $q = Lesson::published()->with('topic', 'series')
             ->when($this->topicId($request), fn ($q, $v) => $q->where('topic_id', $v))
+            ->when($request->filled('q'), fn ($q) => $q->search((string) $request->q))
             ->latest('published_at');
 
         return $this->paginated($q->paginate(20));
@@ -362,6 +433,31 @@ class PublicController extends Controller
             'prev' => $pick($siblings->get($i - 1)),
             'next' => $pick($siblings->get($i + 1)),
         ];
+    }
+
+    /** استقبال سؤال أو اقتراح موضوع من الزوار (يُراجع في لوحة التحكم) */
+    public function submitQuestion(Request $request)
+    {
+        $data = $request->validate([
+            'name' => ['nullable', 'string', 'max:100'],
+            'topic' => ['nullable', 'string', 'max:100'],
+            'kind' => ['nullable', 'in:question,suggestion'],
+            'body' => ['required', 'string', 'min:10', 'max:2000'],
+        ]);
+
+        $topicId = ! empty($data['topic'])
+            ? Topic::where('slug', $data['topic'])->value('id')
+            : null;
+
+        Question::create([
+            'name' => trim((string) ($data['name'] ?? '')) ?: null,
+            'topic_id' => $topicId,
+            'kind' => $data['kind'] ?? 'question',
+            'body' => trim($data['body']),
+            'status' => 'new',
+        ]);
+
+        return response()->json(['message' => 'شكرًا لك، تم استلام رسالتك بنجاح وستتم مراجعتها قريبًا.'], 201);
     }
 
     /** دمج وبث نطاق آيات محدد كملف MP3 واحد مباشر بدون أي تخزين على السيرفر */

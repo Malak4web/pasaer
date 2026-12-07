@@ -1,7 +1,12 @@
 <script setup>
 import { ref, watch, onMounted, onBeforeUnmount } from 'vue'
-import { api } from '@/api'
+import { api, shareUrl } from '@/api'
+import { useSiteStore } from '@/stores/site'
+import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { date as formatDate, toArDigits } from '@/utils/format'
+
+const site = useSiteStore()
+const cardBusy = ref(false)
 
 const props = defineProps({
   post: { type: Object, default: null },
@@ -81,7 +86,7 @@ async function copyText() {
 async function share() {
   const item = detail.value || props.post
   if (!item) return
-  const url = `${window.location.origin}/posts/${item.id}`
+  const url = shareUrl('posts', item.id)
   try {
     if (navigator.share) await navigator.share({ title: item.title, text: item.excerpt, url })
     else {
@@ -90,6 +95,25 @@ async function share() {
       setTimeout(() => (copied.value = false), 1800)
     }
   } catch {}
+}
+
+async function saveAsCard() {
+  const item = detail.value || props.post
+  if (!item || cardBusy.value) return
+  cardBusy.value = true
+  try {
+    const bodyText = item.excerpt || (Array.isArray(item.body) ? item.body[0] : '') || item.title
+    await shareOrDownloadQuoteCard({
+      eyebrow: item.topic?.name || 'خاطرة ومنشور',
+      title: item.title,
+      body: bodyText,
+      attribution: site.site.speaker ? `الشيخ ${site.site.speaker} · ${site.site.name}` : site.site.name,
+      siteName: site.site.name || 'بصائر',
+      theme: warmPaper.value ? 'parchment' : 'emerald',
+    }, `basaer-post-${item.id}.png`)
+  } catch {} finally {
+    cardBusy.value = false
+  }
 }
 </script>
 
@@ -174,6 +198,10 @@ async function share() {
             </div>
 
             <div class="pm-actions">
+              <button type="button" class="pm-act" :disabled="cardBusy" @click="saveAsCard">
+                <i class="ti ti-photo-share"></i>
+                <span>{{ cardBusy ? 'جاري...' : 'بطاقة صورة' }}</span>
+              </button>
               <button type="button" class="pm-act" @click="copyText">
                 <i class="ti" :class="copied ? 'ti-check' : 'ti-copy'"></i>
                 <span>{{ copied ? 'تم النسخ' : 'نسخ النص' }}</span>

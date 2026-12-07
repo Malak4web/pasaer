@@ -21,6 +21,7 @@ class Setting extends Model
         'verse_text' => ['label' => 'الآية في القائمة الجانبية', 'value' => 'قَدْ جَاءَكُم بَصَائِرُ مِن رَّبِّكُمْ'],
         'verse_ref' => ['label' => 'مرجع الآية', 'value' => 'الأنعام: ١٠٤'],
         'featured_video_id' => ['label' => 'المقطع المميّز في الرئيسية', 'value' => ''],
+        'featured_book_ids' => ['label' => 'مختارات المكتبة التراثية في الرئيسية', 'value' => ''],
     ];
 
     public static function allValues(): array

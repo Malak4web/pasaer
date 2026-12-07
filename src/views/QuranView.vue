@@ -3,6 +3,8 @@ import { ref, computed, watch, nextTick, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useQuranStore } from '@/stores/quran'
 import { usePlayerStore } from '@/stores/player'
+import { useSiteStore } from '@/stores/site'
+import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { toArDigits } from '@/utils/format'
 import {
   QURAN_CDN,
@@ -25,7 +27,21 @@ const route = useRoute()
 const router = useRouter()
 const qs = useQuranStore()
 const globalPlayer = usePlayerStore()
+const siteStore = useSiteStore()
 const API_BASE = (import.meta.env.VITE_API_URL || '/api').replace(/\/$/, '')
+
+async function shareAyahCard(a) {
+  if (!a) return
+  try {
+    await shareOrDownloadQuoteCard({
+      eyebrow: 'القرآن الكريم',
+      body: `﴿${a.text}﴾`,
+      attribution: `${a.surahName} — الآية ${toArDigits(a.numberInSurah)} · ${siteStore.site.name}`,
+      siteName: siteStore.site.name || 'بصائر',
+      theme: qs.prefs.theme === 'dark' ? 'night' : qs.prefs.theme === 'sepia' ? 'parchment' : 'emerald',
+    }, `basaer-ayah-${a.surahNumber}-${a.numberInSurah}.png`)
+  } catch {}
+}
 
 // الدرج النشط: null (صفحة المصحف الهادئة) | 'index' | 'settings' | 'downloads'
 const drawer = ref(null)
@@ -701,6 +717,7 @@ onBeforeUnmount(() => {
               >
                 <i class="ti" :class="qs.isBookmarked(a.surahNumber, a.numberInSurah) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
               </button>
+              <button type="button" class="vc-btn" title="بطاقة صورة" @click="shareAyahCard(a)"><i class="ti ti-photo-share"></i></button>
               <button type="button" class="vc-btn" @click="copyAyah(a)"><i class="ti ti-copy"></i></button>
             </div>
           </div>

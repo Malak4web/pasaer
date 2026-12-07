@@ -29,6 +29,7 @@ Route::middleware('throttle:120,1')->group(function () {
 
     Route::get('topics/{slug}', [P::class, 'topic']);
     Route::get('quran/download-range', [P::class, 'quranDownloadRange'])->middleware('throttle:15,1');
+    Route::post('questions', [P::class, 'submitQuestion'])->middleware('throttle:5,1');
 
     // المكتبة التراثية والأزهرية (بدون تخزين ملفات على السيرفر)
     Route::get('library/books', [L::class, 'books']);

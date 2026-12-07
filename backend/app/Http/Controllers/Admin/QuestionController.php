@@ -1,0 +1,53 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\Question;
+use Illuminate\Http\Request;
+
+class QuestionController extends Controller
+{
+    public function index(Request $request)
+    {
+        $q = Question::with('topic')->latest();
+
+        if ($request->filled('status') && array_key_exists($request->status, Question::STATUSES)) {
+            $q->where('status', $request->status);
+        }
+        if ($request->filled('kind') && array_key_exists($request->kind, Question::KINDS)) {
+            $q->where('kind', $request->kind);
+        }
+
+        return view('admin.questions.index', [
+            'questions' => $q->paginate(20)->withQueryString(),
+            'statuses' => Question::STATUSES,
+            'kinds' => Question::KINDS,
+            'counts' => [
+                'all' => Question::count(),
+                'new' => Question::where('status', 'new')->count(),
+                'reviewed' => Question::where('status', 'reviewed')->count(),
+                'answered' => Question::where('status', 'answered')->count(),
+            ],
+        ]);
+    }
+
+    public function update(Request $request, Question $question)
+    {
+        $data = $request->validate([
+            'status' => ['required', 'in:' . implode(',', array_keys(Question::STATUSES))],
+            'admin_note' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $question->update($data);
+
+        return back()->with('success', 'تم تحديث حالة السؤال.');
+    }
+
+    public function destroy(Question $question)
+    {
+        $question->delete();
+
+        return back()->with('success', 'تم حذف الرسالة.');
+    }
+}

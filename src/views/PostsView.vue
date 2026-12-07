@@ -1,7 +1,8 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { api } from '@/api'
+import { api, shareUrl } from '@/api'
 import { usePaged } from '@/composables/useFetch'
+import { useSavedStore } from '@/stores/saved'
 import { date as formatDate, toArDigits } from '@/utils/format'
 import TopicChips from '@/components/TopicChips.vue'
 import StateView from '@/components/StateView.vue'
@@ -15,28 +16,20 @@ const MONTHS = [
   { v: 10, label: 'أكتوبر' }, { v: 11, label: 'نوفمبر' }, { v: 12, label: 'ديسمبر' },
 ]
 
-const SAVED_KEY = 'basaer:posts:saved'
-function loadSaved() {
-  try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || [] } catch { return [] }
-}
-const savedPosts = ref(loadSaved())
-const isSaved = (id) => savedPosts.value.some((p) => p.id === id)
+const savedStore = useSavedStore()
+const savedPosts = computed(() => savedStore.posts)
+const isSaved = (id) => savedStore.isPostSaved(id)
 function toggleSave(post, e) {
   e?.preventDefault()
   e?.stopPropagation()
-  if (isSaved(post.id)) {
-    savedPosts.value = savedPosts.value.filter((p) => p.id !== post.id)
-  } else {
-    savedPosts.value = [post, ...savedPosts.value]
-  }
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(savedPosts.value)) } catch {}
+  savedStore.togglePost(post)
 }
 
 const copiedId = ref(null)
 async function sharePost(post, e) {
   e?.preventDefault()
   e?.stopPropagation()
-  const url = `${window.location.origin}/posts/${post.id}`
+  const url = shareUrl('posts', post.id)
   if (navigator.share) {
     try { await navigator.share({ title: post.title, text: post.excerpt, url }); return } catch {}
   }

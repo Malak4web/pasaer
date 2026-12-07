@@ -3,25 +3,20 @@ import { ref, computed, watch } from 'vue'
 import { api } from '@/api'
 import { usePaged } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
+import { useSavedStore } from '@/stores/saved'
 import { date as formatDate, clock, toArDigits } from '@/utils/format'
 import TopicChips from '@/components/TopicChips.vue'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
 
-const SAVED_KEY = 'basaer:audios:saved'
-function loadSaved() {
-  try { return JSON.parse(localStorage.getItem(SAVED_KEY)) || [] } catch { return [] }
-}
-
 const player = usePlayerStore()
-const savedAudios = ref(loadSaved())
-const isSaved = (id) => savedAudios.value.some((a) => a.id === id)
+const savedStore = useSavedStore()
+const savedAudios = computed(() => savedStore.audios)
+const isSaved = (id) => savedStore.isAudioSaved(id)
 function toggleSave(audio, e) {
   e?.preventDefault()
   e?.stopPropagation()
-  if (isSaved(audio.id)) savedAudios.value = savedAudios.value.filter((a) => a.id !== audio.id)
-  else savedAudios.value = [audio, ...savedAudios.value]
-  try { localStorage.setItem(SAVED_KEY, JSON.stringify(savedAudios.value)) } catch {}
+  savedStore.toggleAudio(audio)
 }
 
 const topic = ref('')

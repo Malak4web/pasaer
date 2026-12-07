@@ -18,6 +18,7 @@ class SeriesResource extends JsonResource
                 ? ['slug' => $this->topic->slug, 'name' => $this->topic->name, 'icon' => $this->topic->icon]
                 : null,
             'count' => $this->items_count ?? $this->itemsCount(),
+            'itemKeys' => $this->publishedItemKeys(),
         ];
     }
 }

@@ -180,10 +180,13 @@ jobs:
               RewriteCond %{HTTP:x-xsrf-token} .
               RewriteRule .* - [E=HTTP_X_XSRF-TOKEN:%{HTTP:X-XSRF-Token}]
 
-              # Route /api, /admin, and /login to Laravel
+              # Route /api, /admin, /login, /share, /sitemap.xml, and /podcast.xml to Laravel
               RewriteRule ^api(/.*)?$ laravel.php [L]
               RewriteRule ^admin(/.*)?$ laravel.php [L]
               RewriteRule ^login/?$ laravel.php [L]
+              RewriteRule ^share(/.*)?$ laravel.php [L]
+              RewriteRule ^sitemap\.xml$ laravel.php [L]
+              RewriteRule ^podcast\.xml$ laravel.php [L]
 
               # Serve existing files & directories directly
               RewriteCond %{REQUEST_FILENAME} -f [OR]

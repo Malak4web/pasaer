@@ -1,5 +1,10 @@
-// عميل بسيط للـ API — VITE_API_URL فاضي في التطوير (بيمر من proxy الخاص بـ Vite)
-const BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '') + '/api'
+const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
+const BASE = API_ORIGIN + '/api'
+
+export function shareUrl(type, id) {
+  const origin = API_ORIGIN || window.location.origin
+  return `${origin}/share/${type}/${id}`
+}
 
 export class ApiError extends Error {
   constructor(status, message) {
@@ -8,15 +13,22 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { params, method = 'GET', signal } = {}) {
+async function request(path, { params, method = 'GET', body, signal } = {}) {
   const url = new URL(BASE + path, window.location.origin)
   Object.entries(params || {}).forEach(([k, v]) => {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v)
   })
 
+  const headers = { Accept: 'application/json' }
+  const init = { method, signal, headers }
+  if (body !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    init.body = JSON.stringify(body)
+  }
+
   let res
   try {
-    res = await fetch(url, { method, signal, headers: { Accept: 'application/json' } })
+    res = await fetch(url, init)
   } catch (e) {
     if (e.name === 'AbortError') throw e
     throw new ApiError(0, 'تعذّر الاتصال بالسيرفر. تأكد من اتصالك بالإنترنت.')
@@ -24,7 +36,12 @@ async function request(path, { params, method = 'GET', signal } = {}) {
 
   if (res.status === 204) return null
   if (!res.ok) {
-    throw new ApiError(res.status, res.status === 404 ? 'المحتوى غير موجود.' : 'حصلت مشكلة في السيرفر. حاول تاني.')
+    let msg = res.status === 404 ? 'المحتوى غير موجود.' : 'حصلت مشكلة في السيرفر. حاول تاني.'
+    try {
+      const errJson = await res.json()
+      if (errJson?.message) msg = errJson.message
+    } catch {}
+    throw new ApiError(res.status, msg)
   }
   return res.json()
 }
@@ -57,4 +74,6 @@ export const api = {
   libraryBook: (id) => request(`/library/books/${id}`),
   libraryPage: (id, pg) => request(`/library/books/${id}/page/${pg}`),
   librarySearchBook: (id, q) => request(`/library/books/${id}/search`, { params: { q } }),
+
+  submitQuestion: (body) => request('/questions', { method: 'POST', body }),
 }

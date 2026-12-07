@@ -38,6 +38,24 @@
                 @endforeach
             </select>
         </x-field>
+
+        @if (!empty($books))
+            <x-field :label="$fields['featured_book_ids']['label']" name="featured_book_ids" hint="اختر حتى ٤ كتب تظهر في قسم المختارات بالرئيسية (لو تركتها فارغة تُختار تلقائيًا من التفسير والفقه والتزكية والحديث).">
+                <div class="row-2">
+                    @for ($i = 0; $i < 4; $i++)
+                        @php $picked = old("featured_book_ids.{$i}", $selectedBookIds[$i] ?? ''); @endphp
+                        <select name="featured_book_ids[]" aria-label="كتاب مختار {{ $i + 1 }}">
+                            <option value="">— تلقائي (كتاب {{ $i + 1 }}) —</option>
+                            @foreach ($books as $b)
+                                <option value="{{ $b['id'] }}" @selected((string)$picked === (string)$b['id'])>
+                                    {{ $b['title'] }} ({{ $b['category_name'] ?? '' }})
+                                </option>
+                            @endforeach
+                        </select>
+                    @endfor
+                </div>
+            </x-field>
+        @endif
     </div>
     <div class="form-actions" style="flex-direction:row">
         <button class="btn btn-primary" style="width:auto"><i class="ti ti-device-floppy" aria-hidden="true"></i> حفظ الإعدادات</button>

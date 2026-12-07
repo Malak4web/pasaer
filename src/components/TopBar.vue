@@ -1,8 +1,9 @@
 <script setup>
-import { ref, watch, nextTick } from 'vue'
+import { ref, computed, watch, nextTick } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useSiteStore } from '@/stores/site'
 import { usePlayerStore } from '@/stores/player'
+import { useThemeStore } from '@/stores/theme'
 import { RADIO_STATIONS } from '@/data/muslimTools'
 import BrandMark from './BrandMark.vue'
 
@@ -10,7 +11,9 @@ const route = useRoute()
 const router = useRouter()
 const store = useSiteStore()
 const player = usePlayerStore()
+const theme = useThemeStore()
 
+const isHome = computed(() => route.name === 'home')
 const q = ref(route.query.q || '')
 const mobileSearchOpen = ref(false)
 const searchInput = ref(null)
@@ -45,7 +48,7 @@ function toggleCairoRadio() {
 </script>
 
 <template>
-  <header class="topbar" :class="{ 'search-open': mobileSearchOpen }">
+  <header class="topbar" :class="{ 'search-open': mobileSearchOpen, 'is-home': isHome }">
     <RouterLink to="/" class="m-brand">
       <BrandMark />
       <span>{{ store.site.name }}</span>
@@ -59,7 +62,7 @@ function toggleCairoRadio() {
         ref="searchInput"
         v-model="q"
         type="search"
-        placeholder="ابحث عن مقطع، درس، أو موضوع…"
+        placeholder="ابحث عن مقطع، درس، كتاب، أو موضوع…"
         autocomplete="off"
       />
       <button v-if="mobileSearchOpen" type="button" class="m-close" aria-label="إغلاق البحث" @click="closeMobileSearch">
@@ -67,7 +70,41 @@ function toggleCairoRadio() {
       </button>
     </form>
 
+    <div class="d-actions">
+      <button
+        type="button"
+        class="icon-btn"
+        :class="{ live: player.isLive && player.playing }"
+        :title="player.isLive && player.playing ? 'إيقاف إذاعة القرآن' : 'إذاعة القرآن مباشر'"
+        :aria-label="player.isLive && player.playing ? 'إيقاف إذاعة القرآن' : 'تشغيل إذاعة القرآن الكريم'"
+        @click="toggleCairoRadio"
+      >
+        <i class="ti ti-radio" aria-hidden="true"></i>
+        <span v-if="player.isLive && player.playing" class="dot"></span>
+      </button>
+      <RouterLink to="/saved" class="icon-btn" title="محفوظاتي" aria-label="محفوظاتي">
+        <i class="ti ti-bookmark" aria-hidden="true"></i>
+      </RouterLink>
+      <button
+        type="button"
+        class="icon-btn"
+        :title="theme.isDark ? 'الوضع النهاري' : 'الوضع الليلي'"
+        :aria-label="theme.isDark ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'"
+        @click="theme.toggle()"
+      >
+        <i class="ti" :class="theme.isDark ? 'ti-sun' : 'ti-moon'" aria-hidden="true"></i>
+      </button>
+    </div>
+
     <div class="m-actions">
+      <button
+        type="button"
+        class="m-icon-btn"
+        :aria-label="theme.isDark ? 'التبديل للوضع النهاري' : 'التبديل للوضع الليلي'"
+        @click="theme.toggle()"
+      >
+        <i class="ti" :class="theme.isDark ? 'ti-sun' : 'ti-moon'" aria-hidden="true"></i>
+      </button>
       <button
         type="button"
         class="m-icon-btn radio-btn"
@@ -140,6 +177,23 @@ function toggleCairoRadio() {
   width: 30px; height: 30px; border-radius: 50%;
   place-items: center; color: var(--text-2);
 }
+.d-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
+.icon-btn {
+  position: relative;
+  width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--surface); border: 1px solid var(--border);
+  color: var(--text-2); font-size: 19px;
+  transition: background 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
+}
+.icon-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.icon-btn.live { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+.icon-btn .dot {
+  position: absolute; top: 7px; inset-inline-end: 7px;
+  width: 7px; height: 7px; border-radius: 50%;
+  background: #dc2626; box-shadow: 0 0 0 2px var(--bg);
+}
+.topbar.is-home .search { display: none; }
 .m-actions { display: none; align-items: center; gap: 6px; margin-inline-start: auto; }
 .m-icon-btn {
   position: relative;
@@ -160,6 +214,7 @@ function toggleCairoRadio() {
 @media (max-width: 900px) {
   .topbar { padding: 10px 16px; gap: 10px; min-height: 60px; }
   .m-brand { display: flex; }
+  .d-actions { display: none; }
   .m-actions { display: flex; }
   .search { display: none; }
   .topbar.search-open .m-brand,

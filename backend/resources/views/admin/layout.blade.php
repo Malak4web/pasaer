@@ -1,5 +1,8 @@
 @php
     $drafts = fn ($model) => $model::where('status', 'draft')->count() ?: null;
+    $newQuestions = \Illuminate\Support\Facades\Schema::hasTable('questions')
+        ? (\App\Models\Question::where('status', 'new')->count() ?: null)
+        : null;
     $nav = [
         ['admin.dashboard', 'الرئيسية', 'ti-layout-dashboard', null],
         'المحتوى',
@@ -7,10 +10,11 @@
         ['admin.audios.index', 'الصوتيات', 'ti-headphones', $drafts(\App\Models\Audio::class)],
         ['admin.lessons.index', 'الدروس', 'ti-book', $drafts(\App\Models\Lesson::class)],
         ['admin.posts.index', 'المنشورات', 'ti-notes', $drafts(\App\Models\Post::class)],
-        'التنظيم',
+        'التنظيم والتفاعل',
         ['admin.audios.organize', 'تصنيف الصوتيات', 'ti-arrows-move', null],
         ['admin.series.index', 'السلاسل', 'ti-stack-2', null],
         ['admin.topics.index', 'المواضيع', 'ti-category', null],
+        ['admin.questions.index', 'أسئلة الزوار', 'ti-message-question', $newQuestions],
     ];
     if (auth()->user()->isAdmin()) {
         $nav[] = 'الإدارة';

@@ -1,25 +1,35 @@
 <script setup>
-import { ref, computed, onMounted, onBeforeUnmount } from 'vue'
+import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute } from 'vue-router'
-import { api } from '@/api'
+import { api, shareUrl } from '@/api'
 import { useFetch } from '@/composables/useFetch'
+import { useSiteStore } from '@/stores/site'
+import { useSavedStore } from '@/stores/saved'
 import { usePageTitle } from '@/utils/usePageTitle'
+import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { date, toArDigits } from '@/utils/format'
 import TypeBadge from '@/components/TypeBadge.vue'
 import StateView from '@/components/StateView.vue'
 
 const props = defineProps({ kind: { type: String, required: true } })
 const route = useRoute()
+const site = useSiteStore()
+const savedStore = useSavedStore()
 const { data, loading, error, reload } = useFetch(
   () => (props.kind === 'lesson' ? api.lesson(route.params.id) : api.post(route.params.id)),
   [() => route.params.id]
 )
 const item = computed(() => data.value?.item)
-usePageTitle(() => item.value?.title)
+usePageTitle(() => item.value?.title, () => item.value?.excerpt)
+
+watch(item, (v) => {
+  if (props.kind === 'lesson' && v?.id) savedStore.markLessonRead(v.id)
+})
 
 const fontSize = ref(19)
 const warmPaper = ref(false)
 const copied = ref(false)
+const cardBusy = ref(false)
 const scrollPct = ref(0)
 
 function onScroll() {
@@ -42,15 +52,34 @@ async function copyArticle() {
 
 async function share() {
   if (!item.value) return
-  const payload = { title: item.value.title, url: location.href }
+  const url = shareUrl(props.kind === 'lesson' ? 'lessons' : 'posts', item.value.id)
+  const payload = { title: item.value.title, url }
   try {
     if (navigator.share) await navigator.share(payload)
     else {
-      await navigator.clipboard.writeText(location.href)
+      await navigator.clipboard.writeText(url)
       copied.value = true
       setTimeout(() => (copied.value = false), 2000)
     }
   } catch {}
+}
+
+async function saveAsCard() {
+  if (!item.value || cardBusy.value) return
+  cardBusy.value = true
+  try {
+    const snippet = item.value.excerpt || (item.value.body || [])[0] || item.value.title
+    await shareOrDownloadQuoteCard({
+      eyebrow: item.value.topic?.name || (props.kind === 'lesson' ? 'درس علمي' : 'خاطرة ومنشور'),
+      title: item.value.title,
+      body: snippet,
+      attribution: site.site.speaker ? `الشيخ ${site.site.speaker} · ${site.site.name}` : site.site.name,
+      siteName: site.site.name || 'بصائر',
+      theme: warmPaper.value ? 'parchment' : 'emerald',
+    }, `basaer-${props.kind}-${item.value.id}.png`)
+  } catch {} finally {
+    cardBusy.value = false
+  }
 }
 </script>
 
@@ -95,6 +124,10 @@ async function share() {
           <footer class="tools">
             <button type="button" class="btn btn-primary" @click="share">
               <i class="ti ti-share" aria-hidden="true"></i> مشاركة
+            </button>
+            <button type="button" class="btn btn-soft" :disabled="cardBusy" @click="saveAsCard">
+              <i class="ti ti-photo-share" aria-hidden="true"></i>
+              {{ cardBusy ? 'جاري التجهيز...' : 'بطاقة صورة' }}
             </button>
             <button type="button" class="btn btn-soft" @click="copyArticle">
               <i class="ti" :class="copied ? 'ti-check' : 'ti-copy'" aria-hidden="true"></i>

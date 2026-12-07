@@ -28,6 +28,10 @@ export const usePlayerStore = defineStore('player', () => {
   const duration = ref(0)
   const rate = ref(1)
   const expanded = ref(false)
+  // مؤقت النوم: null (متوقف) | 'end' (نهاية المقطع) | number (ثوانٍ متبقية)
+  const sleepMode = ref(null)
+  const sleepRemaining = ref(0)
+  let sleepInterval = null
   // { [trackId]: { position, duration, updatedAt, track } }
   const progress = ref(loadProgress())
 
@@ -114,6 +118,11 @@ export const usePlayerStore = defineStore('player', () => {
     return queue.value.findIndex((x) => x.id === track.value?.id)
   }
   function next() {
+    if (sleepMode.value === 'end') {
+      clearSleepTimer()
+      pause()
+      return
+    }
     const i = indexInQueue()
     if (i > -1 && i < queue.value.length - 1) play(queue.value[i + 1])
     else {
@@ -135,6 +144,36 @@ export const usePlayerStore = defineStore('player', () => {
   function cycleRate() {
     const rates = [1, 1.25, 1.5, 1.75, 2, 0.75]
     setRate(rates[(rates.indexOf(rate.value) + 1) % rates.length])
+  }
+
+  function clearSleepTimer() {
+    if (sleepInterval) {
+      clearInterval(sleepInterval)
+      sleepInterval = null
+    }
+    sleepMode.value = null
+    sleepRemaining.value = 0
+  }
+
+  function setSleepTimer(option) {
+    clearSleepTimer()
+    if (!option) return
+    if (option === 'end') {
+      sleepMode.value = 'end'
+      return
+    }
+    const mins = Number(option)
+    if (!mins || mins <= 0) return
+    sleepMode.value = mins
+    sleepRemaining.value = mins * 60
+    sleepInterval = setInterval(() => {
+      if (!playing.value) return
+      sleepRemaining.value -= 1
+      if (sleepRemaining.value <= 0) {
+        clearSleepTimer()
+        pause()
+      }
+    }, 1000)
   }
 
   // ---------- persist listening progress (throttled) ----------
@@ -166,7 +205,8 @@ export const usePlayerStore = defineStore('player', () => {
 
   return {
     track, queue, playing, position, duration, rate, expanded, isDemo, isLive,
-    continueListening,
+    sleepMode, sleepRemaining, setSleepTimer, clearSleepTimer,
+    continueListening, progress,
     play, pause, resume, toggle, seek, skip, next, prev, setRate, cycleRate,
     isCurrent, progressOf
   }

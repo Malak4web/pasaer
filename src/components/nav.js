@@ -1,9 +1,15 @@
-export const mainNav = [
-  { to: '/', label: 'الرئيسية', icon: 'ti-home' },
-  { to: '/quran', label: 'المصحف الشريف', icon: 'ti-book-2' },
+export const contentNav = [
+  { to: '/', label: 'الرئيسية', icon: 'ti-home', exact: true },
   { to: '/videos', label: 'المرئيات', icon: 'ti-player-play' },
   { to: '/audio', label: 'الصوتيات', icon: 'ti-headphones' },
-  { to: '/lessons', label: 'الدروس', icon: 'ti-book' },
+  { to: '/lessons', label: 'الدروس والسلاسل', icon: 'ti-book' },
   { to: '/posts', label: 'المنشورات', icon: 'ti-notes' },
-  { to: '/tools', label: 'أدوات المسلم', icon: 'ti-compass' }
+  { to: '/books', label: 'المكتبة التراثية', icon: 'ti-books' }
+]
+
+export const dailyNav = [
+  { to: '/quran', label: 'المصحف الشريف', icon: 'ti-book-2' },
+  { to: '/tools', label: 'أدوات المسلم والإذاعة', icon: 'ti-compass' },
+  { to: '/saved', label: 'محفوظاتي ومكتبتي', icon: 'ti-bookmark' },
+  { to: '/ask', label: 'اسأل الشيخ', icon: 'ti-message-question' }
 ]

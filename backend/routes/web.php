@@ -5,14 +5,24 @@ use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\PostController;
+use App\Http\Controllers\Admin\QuestionController;
 use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TopicController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
+use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
+
+// النمو والانتشار: خريطة الموقع، البودكاست RSS، ومعاينات المشاركة Open Graph
+Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
+Route::get('podcast.xml', [SeoController::class, 'podcast'])->name('seo.podcast');
+Route::get('share/{type}/{id}', [SeoController::class, 'share'])
+    ->whereIn('type', ['posts', 'lessons', 'videos', 'audio', 'series'])
+    ->whereNumber('id')
+    ->name('seo.share');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {
@@ -36,6 +46,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::resource('posts', PostController::class)->except('show');
         Route::resource('series', SeriesController::class)->except('show')->parameters(['series' => 'series']);
         Route::resource('topics', TopicController::class)->except('show');
+        Route::get('questions', [QuestionController::class, 'index'])->name('questions.index');
+        Route::put('questions/{question}', [QuestionController::class, 'update'])->name('questions.update');
+        Route::delete('questions/{question}', [QuestionController::class, 'destroy'])->name('questions.destroy');
         Route::post('{resource}/{id}/toggle', [DashboardController::class, 'toggleStatus'])
             ->whereIn('resource', ['videos', 'audios', 'lessons', 'posts'])
             ->name('toggle');

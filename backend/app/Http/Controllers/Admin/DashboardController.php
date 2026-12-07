@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\Audio;
 use App\Models\Lesson;
 use App\Models\Post;
+use App\Models\Question;
+use App\Models\SearchLog;
 use App\Models\Series;
 use App\Models\Video;
+use Illuminate\Support\Facades\Schema;
 
 class DashboardController extends Controller
 {
@@ -42,12 +45,26 @@ class DashboardController extends Controller
             ->sortBy(fn ($r) => $r['item']->published_at)
             ->values();
 
+        $topAudios = Audio::published()->where('plays', '>', 0)->orderByDesc('plays')->take(5)->get(['id', 'title', 'plays']);
+        $topVideos = Video::published()->where('views', '>', 0)->orderByDesc('views')->take(5)->get(['id', 'title', 'views']);
+        $zeroSearches = Schema::hasTable('search_logs')
+            ? SearchLog::where('results_count', 0)->orderByDesc('hits')->orderByDesc('last_searched_at')->take(8)->get()
+            : collect();
+        $newQuestionsCount = Schema::hasTable('questions')
+            ? Question::where('status', 'new')->count()
+            : 0;
+
         return view('admin.dashboard', [
             'stats' => $stats,
             'recent' => $recent,
             'scheduled' => $scheduled,
             'seriesCount' => Series::count(),
             'totalViews' => Video::sum('views'),
+            'totalPlays' => Audio::sum('plays'),
+            'topAudios' => $topAudios,
+            'topVideos' => $topVideos,
+            'zeroSearches' => $zeroSearches,
+            'newQuestionsCount' => $newQuestionsCount,
         ]);
     }
 
