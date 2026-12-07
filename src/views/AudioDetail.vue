@@ -5,7 +5,7 @@ import { api, shareUrl } from '@/api'
 import { useFetch } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
 import { useSavedStore } from '@/stores/saved'
-import { usePageTitle } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd, isoDuration } from '@/utils/usePageTitle'
 import { date, clock } from '@/utils/format'
 import PlayButton from '@/components/PlayButton.vue'
 import FeedItem from '@/components/FeedItem.vue'
@@ -19,6 +19,16 @@ const { data, loading, error, reload } = useFetch(() => api.audio(route.params.i
 const track = computed(() => data.value?.item)
 const queue = computed(() => data.value?.queue || [])
 usePageTitle(() => track.value?.title, () => track.value?.description)
+useJsonLd(() => track.value && ({
+  '@type': 'AudioObject',
+  name: track.value.title,
+  description: track.value.description || track.value.title,
+  inLanguage: 'ar',
+  datePublished: track.value.date,
+  duration: isoDuration(track.value.duration),
+  contentUrl: track.value.src || undefined,
+  encodingFormat: 'audio/mpeg',
+}))
 
 async function shareAudio() {
   if (!track.value) return

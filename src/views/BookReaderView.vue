@@ -5,7 +5,7 @@ import { api } from '@/api'
 import { useSiteStore } from '@/stores/site'
 import { useSavedStore } from '@/stores/saved'
 import { useThemeStore } from '@/stores/theme'
-import { usePageTitle } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd } from '@/utils/usePageTitle'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { toArDigits } from '@/utils/format'
 import StateView from '@/components/StateView.vue'
@@ -53,7 +53,15 @@ const searchResults = ref([])
 const searchTotal = ref(0)
 const searchedOnce = ref(false)
 
-usePageTitle(() => book.value?.title || 'المكتبة الأزهرية')
+usePageTitle(() => book.value?.title || 'المكتبة الأزهرية', () => book.value ? `${book.value.title} — ${book.value.author} (${book.value.category_name})` : '')
+useJsonLd(() => book.value && ({
+  '@type': 'Book',
+  name: book.value.title,
+  author: { '@type': 'Person', name: book.value.author },
+  inLanguage: 'ar',
+  numberOfPages: book.value.total_pages,
+  genre: book.value.category_name,
+}))
 
 function saveRecent(b, pg) {
   if (!b) return

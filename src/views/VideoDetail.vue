@@ -5,7 +5,7 @@ import { api, shareUrl } from '@/api'
 import { useFetch } from '@/composables/useFetch'
 import { useSiteStore } from '@/stores/site'
 import { useVideoStore } from '@/stores/videos'
-import { usePageTitle } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd, isoDuration } from '@/utils/usePageTitle'
 import { date, num, clock } from '@/utils/format'
 import VideoThumb from '@/components/VideoThumb.vue'
 import FeedItem from '@/components/FeedItem.vue'
@@ -22,6 +22,16 @@ const { data, loading, error, reload } = useFetch(() => api.video(route.params.i
 const video = computed(() => data.value?.item)
 const related = computed(() => data.value?.related || [])
 usePageTitle(() => video.value?.title, () => video.value?.description)
+useJsonLd(() => video.value && ({
+  '@type': 'VideoObject',
+  name: video.value.title,
+  description: video.value.description || video.value.title,
+  inLanguage: 'ar',
+  uploadDate: video.value.date,
+  duration: isoDuration(video.value.duration),
+  thumbnailUrl: video.value.youtubeId ? `https://i.ytimg.com/vi/${video.value.youtubeId}/hqdefault.jpg` : undefined,
+  embedUrl: video.value.youtubeId ? `https://www.youtube-nocookie.com/embed/${video.value.youtubeId}` : undefined,
+}))
 
 watch(video, (v) => {
   if (v?.id) vs.markWatched(v.id)

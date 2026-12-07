@@ -5,7 +5,7 @@ import { api, shareUrl } from '@/api'
 import { useFetch } from '@/composables/useFetch'
 import { useSiteStore } from '@/stores/site'
 import { useSavedStore } from '@/stores/saved'
-import { usePageTitle } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd } from '@/utils/usePageTitle'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { date, toArDigits } from '@/utils/format'
 import TypeBadge from '@/components/TypeBadge.vue'
@@ -21,6 +21,16 @@ const { data, loading, error, reload } = useFetch(
 )
 const item = computed(() => data.value?.item)
 usePageTitle(() => item.value?.title, () => item.value?.excerpt)
+useJsonLd(() => item.value && ({
+  '@type': 'Article',
+  headline: item.value.title,
+  description: item.value.excerpt || item.value.title,
+  inLanguage: 'ar',
+  datePublished: item.value.date,
+  author: { '@type': 'Person', name: site.site.speaker || site.site.name },
+  publisher: { '@type': 'Organization', name: site.site.name || 'بصائر' },
+  mainEntityOfPage: window.location.href,
+}))
 
 watch(item, (v) => {
   if (props.kind === 'lesson' && v?.id) savedStore.markLessonRead(v.id)

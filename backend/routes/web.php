@@ -16,7 +16,8 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
 
-// النمو والانتشار: خريطة الموقع، البودكاست RSS، ومعاينات المشاركة Open Graph
+// النمو والانتشار: robots.txt، خريطة الموقع، البودكاست RSS، ومعاينات المشاركة Open Graph
+Route::get('robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
 Route::get('podcast.xml', [SeoController::class, 'podcast'])->name('seo.podcast');
 Route::get('share/{type}/{id}', [SeoController::class, 'share'])

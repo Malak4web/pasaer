@@ -9,6 +9,7 @@ import { useQuranStore } from '@/stores/quran'
 import { useSavedStore } from '@/stores/saved'
 import { RADIO_STATIONS } from '@/data/muslimTools'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
+import { useJsonLd } from '@/utils/usePageTitle'
 import { date as formatDate, clock, toArDigits } from '@/utils/format'
 import ContinueCard from '@/components/ContinueCard.vue'
 import VideoThumb from '@/components/VideoThumb.vue'
@@ -21,6 +22,19 @@ const player = usePlayerStore()
 const store = useSiteStore()
 const quran = useQuranStore()
 const savedStore = useSavedStore()
+
+useJsonLd(() => ({
+  '@type': 'WebSite',
+  name: store.site.name || 'بصائر',
+  description: store.site.tagline || 'المنصة العلمية والدعوية للشيخ محمود الأزهري',
+  inLanguage: 'ar',
+  url: window.location.origin,
+  potentialAction: {
+    '@type': 'SearchAction',
+    target: `${window.location.origin}/search?q={search_term_string}`,
+    'query-input': 'required name=search_term_string',
+  },
+}), 'basaer-ld-site')
 
 const isMorning = computed(() => {
   const h = new Date().getHours()

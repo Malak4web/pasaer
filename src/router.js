@@ -1,4 +1,5 @@
 import { createRouter, createWebHistory } from 'vue-router'
+import { setCanonical } from './utils/usePageTitle'
 
 const routes = [
   { path: '/', name: 'home', component: () => import('./views/HomeView.vue'), meta: { title: 'الرئيسية' } },
@@ -32,6 +33,7 @@ const router = createRouter({
 
 router.afterEach((to) => {
   document.title = to.meta.title ? `${to.meta.title} · بصائر` : 'بصائر'
+  setCanonical(window.location.origin + to.path)
   try { sessionStorage.removeItem('basaer:chunk-reload') } catch {}
 })
 

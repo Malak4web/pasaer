@@ -24,6 +24,25 @@ class SeoController extends Controller
         return $base . ($path ? '/' . ltrim($path, '/') : '');
     }
 
+    /** GET /robots.txt */
+    public function robots(): Response
+    {
+        $sitemapUrl = $this->frontendUrl('sitemap.xml');
+        $body = implode("\n", [
+            'User-agent: *',
+            'Allow: /',
+            'Disallow: /admin',
+            'Disallow: /login',
+            'Disallow: /api/',
+            'Disallow: /saved',
+            '',
+            "Sitemap: {$sitemapUrl}",
+            '',
+        ]);
+
+        return response($body, 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+    }
+
     /** GET /sitemap.xml */
     public function sitemap(): Response
     {
@@ -55,6 +74,17 @@ class SeoController extends Controller
         }
         foreach (Post::published()->latest('published_at')->take(500)->get(['id', 'updated_at']) as $p) {
             $urls[] = ['loc' => $this->frontendUrl("posts/{$p->id}"), 'lastmod' => $p->updated_at?->toAtomString(), 'priority' => '0.7'];
+        }
+
+        // تضمين كتب المكتبة الأزهرية والتراثية في خريطة الموقع
+        $catalogPath = base_path('database/data/azhari_turath_books.json');
+        if (is_file($catalogPath)) {
+            $catalog = json_decode((string) file_get_contents($catalogPath), true);
+            foreach ($catalog['books'] ?? [] as $b) {
+                if (! empty($b['id'])) {
+                    $urls[] = ['loc' => $this->frontendUrl("books/{$b['id']}"), 'priority' => '0.7', 'changefreq' => 'monthly'];
+                }
+            }
         }
 
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n";
