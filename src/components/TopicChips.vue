@@ -32,12 +32,12 @@ const list = computed(() => props.topics ?? store.topics)
 <style scoped>
 .chips {
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
-  overflow-x: auto;
-  scrollbar-width: none;
-  padding-bottom: 2px;
 }
-.chips::-webkit-scrollbar { display: none; }
+@media (max-width: 640px) {
+  .chip { height: 32px; padding: 0 12px; font-size: 13px; }
+}
 .chip {
   flex-shrink: 0;
   display: inline-flex;

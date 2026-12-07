@@ -93,22 +93,26 @@ const SPINE_COLORS = {
       </div>
     </section>
 
-    <!-- شريط التصنيفات -->
-    <div class="chips" role="group" aria-label="أقسام المكتبة">
-      <button class="chip" :class="{ on: !category }" @click="category = ''">
-        الكل
-      </button>
-      <button
-        v-for="c in categories"
-        :key="c.slug"
-        class="chip"
-        :class="{ on: category === c.slug }"
-        @click="category = c.slug"
-      >
-        <span>{{ c.name }}</span>
-        <span class="chip-cnt">{{ toArDigits(c.count) }}</span>
-      </button>
-    </div>
+    <!-- شريط التصنيفات (واضح بالكامل بدون قصّ) -->
+    <section class="cats-panel" aria-label="أقسام المكتبة">
+      <div class="chips" role="group" aria-label="تصفية حسب القسم">
+        <button class="chip" :class="{ on: !category }" @click="category = ''">
+          <i class="ti ti-apps" aria-hidden="true"></i>
+          <span>الكل</span>
+        </button>
+        <button
+          v-for="c in categories"
+          :key="c.slug"
+          class="chip"
+          :class="{ on: category === c.slug }"
+          @click="category = c.slug"
+        >
+          <i v-if="c.icon" class="ti" :class="c.icon" aria-hidden="true"></i>
+          <span>{{ c.name }}</span>
+          <span class="chip-cnt">{{ toArDigits(c.count) }}</span>
+        </button>
+      </div>
+    </section>
 
     <div v-if="totalCount !== null" class="b-meta-bar">
       <span>{{ toArDigits(totalCount) }} كتاباً متاحاً للقراءة والبحث</span>
@@ -186,16 +190,36 @@ const SPINE_COLORS = {
 .rp-txt strong { font-size: 13.5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text); }
 .rp-txt span { font-size: 12px; color: var(--text-3); }
 
-.chips { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
-.chips::-webkit-scrollbar { display: none; }
-.chip {
-  flex-shrink: 0; display: inline-flex; align-items: center; gap: 6px;
-  height: 35px; padding: 0 14px; border-radius: 999px;
-  font-size: 13.5px; background: var(--primary-soft); color: var(--primary);
-  transition: background .15s ease, color .15s ease;
+.cats-panel {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
 }
-.chip.on { background: var(--primary); color: var(--on-primary); }
-.chip-cnt { font-size: 11.5px; opacity: 0.78; }
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.chip {
+  display: inline-flex; align-items: center; gap: 6px;
+  height: 36px; padding: 0 13px; border-radius: 999px;
+  font-size: 13.5px; font-weight: 500;
+  background: var(--surface); color: var(--text-2);
+  border: 1px solid var(--border);
+  transition: background .15s ease, color .15s ease, border-color .15s ease, transform .12s ease;
+}
+.chip:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.chip:active { transform: scale(0.97); }
+.chip .ti { font-size: 15px; opacity: 0.85; }
+.chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.chip-cnt {
+  font-size: 11.5px; font-weight: 600;
+  padding: 1px 7px; border-radius: 999px;
+  background: rgba(0, 0, 0, 0.06);
+}
+.chip.on .chip-cnt { background: rgba(255, 255, 255, 0.2); }
 
 .b-meta-bar { display: flex; align-items: center; justify-content: space-between; font-size: 13px; color: var(--text-3); }
 .b-reset { color: var(--primary); font-weight: 600; font-size: 13px; }
@@ -235,6 +259,8 @@ const SPINE_COLORS = {
 
 @media (max-width: 640px) {
   .b-search { width: 100%; min-width: 0; }
+  .cats-panel { padding: 10px 12px; border-radius: 14px; }
+  .chip { height: 32px; padding: 0 11px; font-size: 12.5px; }
   .books-grid { grid-template-columns: 1fr; gap: 12px; }
 }
 </style>
