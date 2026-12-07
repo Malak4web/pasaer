@@ -194,62 +194,6 @@ async function shareDailyQuoteCard() {
       </div>
     </section>
 
-    <!-- ٢. خريطة الموقع السريعة (٦ بوابات واضحة) -->
-    <section class="section" aria-labelledby="portals-title">
-      <div class="section-head">
-        <h2 id="portals-title">ابدأ من هنا</h2>
-      </div>
-      <div class="portal-grid">
-        <RouterLink to="/quran" class="portal-card">
-          <span class="p-ico"><i class="ti ti-book-2"></i></span>
-          <div class="p-txt">
-            <strong>المصحف الشريف</strong>
-            <small>{{ quran.lastRead ? `متابعة صفحة ${toArDigits(quran.lastRead.page || 1)}` : '٦٠٤ صفحة · ٨ روايات وتلاوات' }}</small>
-          </div>
-        </RouterLink>
-
-        <RouterLink to="/books" class="portal-card">
-          <span class="p-ico"><i class="ti ti-books"></i></span>
-          <div class="p-txt">
-            <strong>المكتبة التراثية</strong>
-            <small>{{ counts.books ? `${toArDigits(counts.books)} كتاباً أزهرياً وتراثياً` : 'قراءة وبحث فوري داخل الكتب' }}</small>
-          </div>
-        </RouterLink>
-
-        <RouterLink to="/posts" class="portal-card">
-          <span class="p-ico"><i class="ti ti-notes"></i></span>
-          <div class="p-txt">
-            <strong>المنشورات والخواطر</strong>
-            <small>{{ counts.posts ? `${toArDigits(counts.posts)} مقالة ووقفة دعوية` : 'كتابات وخواطر تُقرأ في دقائق' }}</small>
-          </div>
-        </RouterLink>
-
-        <RouterLink to="/audio" class="portal-card">
-          <span class="p-ico"><i class="ti ti-headphones"></i></span>
-          <div class="p-txt">
-            <strong>المكتبة الصوتية</strong>
-            <small>{{ counts.audios ? `${toArDigits(counts.audios)} خطبة ودرساً صوتياً` : 'خطب ودروس وتلاوات' }}</small>
-          </div>
-        </RouterLink>
-
-        <RouterLink to="/videos" class="portal-card">
-          <span class="p-ico"><i class="ti ti-player-play"></i></span>
-          <div class="p-txt">
-            <strong>المرئيات والسلاسل</strong>
-            <small>{{ counts.videos ? `${toArDigits(counts.videos)} مقطعاً ودرساً مرئياً` : 'دروس وخطب مرئية' }}</small>
-          </div>
-        </RouterLink>
-
-        <RouterLink to="/tools?tab=prayer" class="portal-card">
-          <span class="p-ico"><i class="ti ti-compass"></i></span>
-          <div class="p-txt">
-            <strong>أدوات المسلم</strong>
-            <small>مواقيت الصلاة · الأذكار · الزكاة</small>
-          </div>
-        </RouterLink>
-      </div>
-    </section>
-
     <StateView :loading="home.loading.value" :error="home.error.value" skeleton="page" @retry="home.reload">
       <!-- ٣. أحدث المنشورات والخواطر (تفتح في البوب أب مباشرة) -->
       <section v-if="latestPosts.length" class="section" aria-labelledby="posts-title">
@@ -451,7 +395,7 @@ async function shareDailyQuoteCard() {
 .dc-quote {
   display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
   padding: 16px 18px; border-radius: 15px;
-  background: var(--surface); border-inline-start: 4px solid var(--primary);
+  background: var(--surface); border: 1px solid var(--border);
 }
 .dc-q-body { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 4px; }
 .dc-q-lbl { font-size: 11.5px; font-weight: 700; color: var(--primary); }
@@ -557,7 +501,7 @@ async function shareDailyQuoteCard() {
   display: flex; flex-direction: column; gap: 8px;
   padding: 16px 18px; border-radius: 16px;
   background: var(--card); border: 1px solid var(--border);
-  border-inline-start: 4px solid var(--primary);
+  box-shadow: var(--shadow-sm);
   transition: transform .15s ease, border-color .15s ease;
 }
 .mini-book:hover { transform: translateY(-2px); border-color: var(--primary); }

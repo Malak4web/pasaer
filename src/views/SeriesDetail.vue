@@ -52,7 +52,7 @@ const pct = computed(() => (items.value.length ? Math.round((doneCount.value / i
               <span>تقدمك في السلسلة: <strong>{{ toArDigits(doneCount) }}</strong> من {{ toArDigits(items.length) }}</span>
               <span>{{ toArDigits(pct) }}٪</span>
             </div>
-            <div class="prog-bar"><span :style="{ width: pct + '%' }"></span></div>
+            <div class="prog-bar"><span :style="{ transform: `scaleX(${pct / 100})` }"></span></div>
           </div>
         </header>
         <p v-if="!items.length" class="empty">لسه ما فيش دروس منشورة في السلسلة دي.</p>
@@ -80,7 +80,7 @@ const pct = computed(() => (items.value.length ? Math.round((doneCount.value / i
 .prog-box { margin-top: 10px; display: flex; flex-direction: column; gap: 6px; max-width: 440px; }
 .prog-head { display: flex; justify-content: space-between; font-size: 13px; color: var(--text-2); }
 .prog-bar { height: 7px; border-radius: 999px; background: var(--border); overflow: hidden; }
-.prog-bar span { display: block; height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.3s ease; }
+.prog-bar span { display: block; width: 100%; height: 100%; background: var(--primary); border-radius: 999px; transform-origin: right center; transition: transform 0.3s ease; }
 .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
 .steps li { display: flex; align-items: center; gap: 12px; }
 .steps li > :last-child { flex: 1; min-width: 0; }

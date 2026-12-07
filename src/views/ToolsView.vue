@@ -253,6 +253,19 @@ function tapTasbih() {
 function resetTasbihCount() {
   tasbih.value.count = 0
 }
+const confirmResetAll = ref(false)
+let resetTimer = null
+function onResetTasbihAll() {
+  if (!confirmResetAll.value) {
+    confirmResetAll.value = true
+    clearTimeout(resetTimer)
+    resetTimer = setTimeout(() => (confirmResetAll.value = false), 4000)
+    return
+  }
+  confirmResetAll.value = false
+  clearTimeout(resetTimer)
+  resetTasbihAll()
+}
 function resetTasbihAll() {
   tasbih.value.count = 0
   tasbih.value.total = 0
@@ -471,7 +484,9 @@ onBeforeUnmount(() => clearInterval(timer))
         <span>الإجمالي المحفوظ: <strong>{{ toArDigits(tasbih.total) }}</strong></span>
         <div style="display:flex;gap:8px">
           <button type="button" class="btn-outline sm" @click="resetTasbihCount">تصفير الجلسة</button>
-          <button type="button" class="btn-outline sm" @click="resetTasbihAll">تصفير الكل</button>
+          <button type="button" class="btn-outline sm" :class="{ danger: confirmResetAll }" @click="onResetTasbihAll">
+            {{ confirmResetAll ? 'تأكيد تصفير الإجمالي؟' : 'تصفير الكل' }}
+          </button>
         </div>
       </div>
     </section>
@@ -596,7 +611,7 @@ onBeforeUnmount(() => clearInterval(timer))
 .r-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .r-info strong { font-size: 15px; font-weight: 600; color: var(--text); }
 .r-info small { font-size: 12.5px; color: var(--text-3); }
-.live-pill { font-size: 11px; font-weight: 700; background: #fee2e2; color: #b91c1c; padding: 2px 8px; border-radius: 999px; }
+.live-pill { font-size: 11px; font-weight: 700; background: var(--danger-bg); color: var(--danger-text); padding: 2px 8px; border-radius: 999px; }
 
 /* Prayer */
 .prayer-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
@@ -613,9 +628,10 @@ onBeforeUnmount(() => clearInterval(timer))
 }
 .btn-outline:hover { border-color: var(--primary); color: var(--primary); }
 .btn-outline.sm { padding: 6px 12px; font-size: 13px; }
+.btn-outline.danger { background: var(--danger-bg); border-color: var(--danger-text); color: var(--danger-text); font-weight: 600; }
 .hijri-pill { margin-inline-start: auto; font-size: 14px; font-weight: 500; color: var(--primary); background: var(--primary-soft); padding: 6px 12px; border-radius: 999px; }
 .muted-note { margin: 0; font-size: 13px; color: var(--text-3); }
-.err-box { margin: 0; padding: 12px; border-radius: var(--radius-sm); background: #fee2e2; color: #991b1b; font-size: 14px; }
+.err-box { margin: 0; padding: 12px; border-radius: var(--radius-sm); background: var(--danger-bg); color: var(--danger-text); font-size: 14px; }
 
 .hero-card {
   padding: 26px 20px; border-radius: var(--radius); text-align: center;

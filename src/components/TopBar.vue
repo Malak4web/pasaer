@@ -115,7 +115,7 @@ function toggleCairoRadio() {
         <i class="ti ti-radio" aria-hidden="true"></i>
         <span v-if="player.isLive && player.playing" class="dot"></span>
       </button>
-      <button type="button" class="m-icon-btn" aria-label="بحث" @click="openMobileSearch">
+      <button v-if="!isHome" type="button" class="m-icon-btn" aria-label="بحث" @click="openMobileSearch">
         <i class="ti ti-search" aria-hidden="true"></i>
       </button>
     </div>
@@ -174,7 +174,7 @@ function toggleCairoRadio() {
 .search input::placeholder { color: var(--text-3); }
 .m-close {
   display: none;
-  width: 30px; height: 30px; border-radius: 50%;
+  width: 40px; height: 40px; border-radius: 50%;
   place-items: center; color: var(--text-2);
 }
 .d-actions { display: flex; align-items: center; gap: 8px; margin-inline-start: auto; }
@@ -197,7 +197,7 @@ function toggleCairoRadio() {
 .m-actions { display: none; align-items: center; gap: 6px; margin-inline-start: auto; }
 .m-icon-btn {
   position: relative;
-  width: 40px; height: 40px; border-radius: 50%;
+  width: 44px; height: 44px; border-radius: 50%;
   display: grid; place-items: center;
   background: var(--surface); color: var(--text);
   font-size: 20px;

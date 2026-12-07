@@ -260,7 +260,9 @@ const SPINE_COLORS = {
 @media (max-width: 640px) {
   .b-search { width: 100%; min-width: 0; }
   .cats-panel { padding: 10px 12px; border-radius: 14px; }
-  .chip { height: 32px; padding: 0 11px; font-size: 12.5px; }
+  .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { height: 40px; padding: 0 13px; font-size: 13.5px; }
   .books-grid { grid-template-columns: 1fr; gap: 12px; }
 }
 </style>

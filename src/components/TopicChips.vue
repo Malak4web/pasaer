@@ -35,21 +35,30 @@ const list = computed(() => props.topics ?? store.topics)
   flex-wrap: wrap;
   gap: 8px;
 }
-@media (max-width: 640px) {
-  .chip { height: 32px; padding: 0 12px; font-size: 13px; }
-}
 .chip {
   flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  height: 34px;
+  height: 38px;
   padding: 0 14px;
   border-radius: 999px;
   font-size: 14px;
   background: var(--primary-soft);
   color: var(--primary);
   transition: background 0.15s var(--ease), color 0.15s var(--ease);
+}
+@media (max-width: 640px) {
+  .chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    margin-inline: -16px;
+    padding-inline: 16px;
+  }
+  .chips::-webkit-scrollbar { display: none; }
+  .chip { height: 40px; padding: 0 14px; font-size: 13.5px; }
 }
 .chip-cnt { font-size: 11.5px; opacity: 0.78; }
 .chip:hover { background: var(--surface-2); }

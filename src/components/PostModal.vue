@@ -238,7 +238,20 @@ async function saveAsCard() {
   overflow: hidden;
   transition: background .2s ease, color .2s ease;
 }
-.pm-card.warm { background: #fbf6eb; color: #2b2316; }
+.pm-card.warm {
+  --card: #fbf6eb;
+  --surface: #f2ead8;
+  --surface-2: #e7dcc4;
+  --border: #e4d8be;
+  --text: #2b2316;
+  --text-2: #524532;
+  --text-3: #6c5d47;
+  --primary: #26604f;
+  --primary-soft: #e2efe9;
+  --on-primary: #ffffff;
+  background: var(--card);
+  color: var(--text);
+}
 
 .pm-head {
   display: flex; align-items: center; justify-content: space-between;
@@ -270,7 +283,7 @@ async function saveAsCard() {
 .pm-btn:hover { border-color: var(--primary); color: var(--primary); }
 .pm-btn.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
 .pm-close { font-size: 17px; }
-.pm-close:hover { background: #fee2e2; border-color: #ef4444; color: #dc2626; }
+.pm-close:hover { background: var(--danger-bg); border-color: var(--danger-text); color: var(--danger-text); }
 
 .pm-body {
   flex: 1; overflow-y: auto;
@@ -346,6 +359,6 @@ async function saveAsCard() {
   .pm-head { padding: 12px 16px; }
   .pm-body { padding: 20px 18px 24px; }
   .pm-title { font-size: 20px; }
-  .pm-foot { padding: 10px 16px; }
+  .pm-foot { padding: 10px 16px calc(10px + env(safe-area-inset-bottom)); }
 }
 </style>

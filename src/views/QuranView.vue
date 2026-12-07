@@ -147,8 +147,20 @@ async function initMushaf() {
   }
 }
 
+const focusMode = ref(false)
+function toggleFocusMode() {
+  focusMode.value = !focusMode.value
+  document.body.classList.toggle('focus-reading', focusMode.value)
+}
+
 watch(() => qs.prefs.riwayahId, async (newId) => {
-  if (newId) await ensureRiwayahLoaded(newId).catch(() => {})
+  if (!newId) return
+  initError.value = ''
+  try {
+    await ensureRiwayahLoaded(newId)
+  } catch {
+    initError.value = 'تعذّر تحميل الرواية المختارة الآن. تأكد من الاتصال بالإنترنت وحاول مجددًا.'
+  }
 })
 
 const filteredSurahs = computed(() => {
@@ -606,6 +618,17 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="icon-pill"
+          :class="{ on: focusMode }"
+          title="وضع القراءة المركّز"
+          aria-label="وضع القراءة المركّز"
+          @click="toggleFocusMode"
+        >
+          <i class="ti" :class="focusMode ? 'ti-minimize' : 'ti-maximize'"></i>
+        </button>
+
+        <button
+          type="button"
+          class="icon-pill"
           :class="{ on: drawer === 'settings' }"
           title="إعدادات القراءة والتلاوة"
           aria-label="إعدادات القراءة"
@@ -666,7 +689,7 @@ onBeforeUnmount(() => {
         <div v-if="selectedAyahObj" class="ayah-popover">
           <div class="ap-head">
             <strong>{{ selectedAyahObj.surahName }} — آية {{ toArDigits(selectedAyahObj.numberInSurah) }}</strong>
-            <button type="button" class="mini-btn" @click="selectedAyahKey = null"><i class="ti ti-x"></i></button>
+            <button type="button" class="mini-btn" aria-label="إغلاق" @click="selectedAyahKey = null"><i class="ti ti-x"></i></button>
           </div>
           <div class="ap-actions">
             <button type="button" class="pill-btn on" @click="playAyahAt(pageAyahs.findIndex(x => x.key === selectedAyahObj.key))">
@@ -676,9 +699,12 @@ onBeforeUnmount(() => {
               type="button"
               class="pill-btn"
               :class="{ on: qs.isBookmarked(selectedAyahObj.surahNumber, selectedAyahObj.numberInSurah) }"
-              @click="qs.toggleBookmark({ surah: selectedAyahObj.surahNumber, surahName: selectedAyahObj.surahName, ayah: selectedAyahObj.numberInSurah, text: selectedAyahObj.text })"
+              @click="qs.toggleBookmark({ surah: selectedAyahObj.surahNumber, surahName: selectedAyahObj.surahName, ayah: selectedAyahObj.numberInSurah, page: currentPage, text: selectedAyahObj.text })"
             >
               <i class="ti ti-bookmark"></i> {{ qs.isBookmarked(selectedAyahObj.surahNumber, selectedAyahObj.numberInSurah) ? 'محفوظة' : 'علامة' }}
+            </button>
+            <button type="button" class="pill-btn" @click="shareAyahCard(selectedAyahObj)">
+              <i class="ti ti-photo-share"></i> بطاقة
             </button>
             <button type="button" class="pill-btn" @click="copyAyah(selectedAyahObj)">
               <i class="ti" :class="copiedAyah === selectedAyahObj.key ? 'ti-check' : 'ti-copy'"></i> نسخ
@@ -713,12 +739,13 @@ onBeforeUnmount(() => {
                 type="button"
                 class="vc-btn"
                 :class="{ on: qs.isBookmarked(a.surahNumber, a.numberInSurah) }"
-                @click="qs.toggleBookmark({ surah: a.surahNumber, surahName: a.surahName, ayah: a.numberInSurah, text: a.text })"
+                :aria-label="qs.isBookmarked(a.surahNumber, a.numberInSurah) ? 'إزالة العلامة' : 'حفظ علامة'"
+                @click="qs.toggleBookmark({ surah: a.surahNumber, surahName: a.surahName, ayah: a.numberInSurah, page: currentPage, text: a.text })"
               >
                 <i class="ti" :class="qs.isBookmarked(a.surahNumber, a.numberInSurah) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
               </button>
-              <button type="button" class="vc-btn" title="بطاقة صورة" @click="shareAyahCard(a)"><i class="ti ti-photo-share"></i></button>
-              <button type="button" class="vc-btn" @click="copyAyah(a)"><i class="ti ti-copy"></i></button>
+              <button type="button" class="vc-btn" title="بطاقة صورة" aria-label="مشاركة الآية كبطاقة صورة" @click="shareAyahCard(a)"><i class="ti ti-photo-share"></i></button>
+              <button type="button" class="vc-btn" aria-label="نسخ الآية" @click="copyAyah(a)"><i class="ti ti-copy"></i></button>
             </div>
           </div>
           <p class="vc-text" :style="{ fontSize: qs.prefs.fontSize + 'px' }">{{ a.text }} <span class="ayah-end">﴿{{ toArDigits(a.numberInSurah) }}﴾</span></p>
@@ -1009,7 +1036,7 @@ onBeforeUnmount(() => {
 .ayah-end { color: var(--primary); font-size: 0.78em; margin-inline: 4px; white-space: nowrap; }
 
 .ayah-popover {
-  position: sticky; bottom: 84px; z-index: 12;
+  position: sticky; bottom: var(--bottom-offset, 84px); z-index: 12;
   background: var(--card); color: var(--text);
   border: 1px solid var(--primary); border-radius: 16px; padding: 14px 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; gap: 10px;
@@ -1025,7 +1052,7 @@ onBeforeUnmount(() => {
 .vc-top { display: flex; align-items: center; justify-content: space-between; }
 .vc-num { font-size: 12.5px; opacity: .7; font-weight: 600; }
 .vc-acts { display: flex; gap: 4px; }
-.vc-btn { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; opacity: .8; }
+.vc-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; opacity: .85; }
 .vc-btn:hover, .vc-btn.on { background: var(--primary); color: var(--on-primary); opacity: 1; }
 .vc-text { font-family: 'Amiri Quran', var(--font-quote); line-height: 2.2; margin: 0; }
 .vc-tafsir { margin: 0; padding-top: 10px; border-top: 1px dashed rgba(128, 128, 128, 0.25); font-size: 15px; line-height: 1.85; opacity: .85; }
@@ -1056,7 +1083,7 @@ onBeforeUnmount(() => {
   display: flex; align-items: center; justify-content: space-between;
   padding: 16px 20px; border-bottom: 1px solid var(--border); font-size: 16px;
 }
-.d-body { padding: 16px 20px 26px; overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
+.d-body { padding: 16px 20px calc(26px + env(safe-area-inset-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .jump-row { display: flex; gap: 8px; }
 .d-input {
   width: 100%; height: 42px; padding: 0 12px; border-radius: 10px;

@@ -43,7 +43,7 @@ const pct = computed(() => (totalCount.value ? Math.min(100, Math.round((doneCou
         <template v-if="series.topic"> · {{ series.topic.name }}</template>
       </p>
       <div v-if="doneCount > 0" class="s-prog">
-        <div class="s-bar"><span :style="{ width: pct + '%' }"></span></div>
+        <div class="s-bar"><span :style="{ transform: `scaleX(${pct / 100})` }"></span></div>
         <span class="s-lbl">أتممت {{ toArDigits(doneCount) }} من {{ toArDigits(totalCount) }} ({{ toArDigits(pct) }}٪)</span>
       </div>
     </div>
@@ -83,6 +83,6 @@ h3 { font-size: 16px; font-weight: 500; }
 .meta { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 4px; margin-top: 4px; }
 .s-prog { margin-top: auto; padding-top: 8px; display: flex; flex-direction: column; gap: 4px; }
 .s-bar { height: 5px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
-.s-bar span { display: block; height: 100%; background: var(--primary); border-radius: 999px; transition: width 0.25s ease; }
+.s-bar span { display: block; width: 100%; height: 100%; background: var(--primary); border-radius: 999px; transform-origin: right center; transition: transform 0.25s ease; }
 .s-lbl { font-size: 11.5px; color: var(--primary); font-weight: 500; }
 </style>

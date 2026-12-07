@@ -113,7 +113,7 @@ const audioQueue = computed(() => filteredFeed.value.filter((x) => x.type === 'a
   display: flex; flex-direction: column; gap: 6px;
   padding: 14px 16px; border-radius: 14px;
   background: var(--card); border: 1px solid var(--border);
-  border-inline-start: 4px solid var(--primary);
+  box-shadow: var(--shadow-sm);
   transition: border-color 0.15s ease, transform 0.15s ease;
 }
 .b-card:hover { border-color: var(--primary); transform: translateY(-2px); }

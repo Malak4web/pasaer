@@ -113,7 +113,7 @@ async function submit() {
   padding: 14px 16px; border-radius: 14px; font-size: 14.5px;
 }
 .alert.ok { background: var(--primary-soft); color: var(--primary); }
-.alert.err { background: #fee2e2; color: #b91c1c; }
+.alert.err { background: var(--danger-bg); color: var(--danger-text); }
 
 .ask-card {
   background: var(--card); border: 1px solid var(--border);

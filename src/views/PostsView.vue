@@ -50,6 +50,7 @@ const toDate = ref('')
 const sort = ref('')
 const showRange = ref(false)
 const showSavedOnly = ref(false)
+const mobileFiltersOpen = ref(false)
 
 const postTopics = ref(null)
 const postYears = ref([])
@@ -154,7 +155,15 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
 
     <!-- شريط فلترة التاريخ والترتيب -->
     <section class="date-bar" aria-label="تصفية المنشورات بالتاريخ">
-      <div class="db-controls">
+      <div class="db-mobile-head">
+        <button type="button" class="db-toggle" :class="{ on: mobileFiltersOpen || hasActiveFilters }" @click="mobileFiltersOpen = !mobileFiltersOpen">
+          <i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>
+          <span>تصفية وترتيب</span>
+        </button>
+        <span v-if="totalCount !== null" class="db-count">{{ toArDigits(totalCount) }} منشور</span>
+      </div>
+
+      <div class="db-controls" :class="{ 'm-open': mobileFiltersOpen }">
         <label class="db-field">
           <i class="ti ti-calendar-event" aria-hidden="true"></i>
           <select v-model="year" aria-label="تصفية حسب السنة">
@@ -214,7 +223,7 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
       @retry="list.reload"
     >
       <!-- المنشور المميّز (Hero Editorial Card) -->
-      <a v-if="heroPost" :href="`/posts/${heroPost.id}`" class="hero-post" @click.prevent="openPost(heroPost)">
+      <article v-if="heroPost" class="hero-post" @click="openPost(heroPost)">
         <div class="hp-meta">
           <span class="hp-badge"><i class="ti ti-sparkles"></i> أحدث منشور</span>
           <span v-if="heroPost.topic" class="topic-pill">{{ heroPost.topic.name }}</span>
@@ -223,31 +232,32 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
             type="button"
             class="ico-btn"
             :class="{ on: isSaved(heroPost.id) }"
-            aria-label="حفظ"
+            :aria-label="isSaved(heroPost.id) ? 'إزالة من المحفوظات' : 'حفظ المنشور'"
             @click="toggleSave(heroPost, $event)"
           >
             <i class="ti" :class="isSaved(heroPost.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
           </button>
         </div>
-        <h2>{{ heroPost.title }}</h2>
+        <h2>
+          <a :href="`/posts/${heroPost.id}`" @click.prevent.stop="openPost(heroPost)">{{ heroPost.title }}</a>
+        </h2>
         <p v-if="heroPost.excerpt" class="hp-excerpt">{{ heroPost.excerpt }}</p>
         <div class="hp-foot">
           <span class="read-more">اقرأ المنشور كاملًا <i class="ti ti-arrow-left"></i></span>
-          <button type="button" class="share-mini" @click="sharePost(heroPost, $event)">
+          <button type="button" class="share-mini" aria-label="مشاركة المنشور" @click="sharePost(heroPost, $event)">
             <i class="ti" :class="copiedId === heroPost.id ? 'ti-check' : 'ti-share'"></i>
             {{ copiedId === heroPost.id ? 'تم النسخ' : 'مشاركة' }}
           </button>
         </div>
-      </a>
+      </article>
 
       <!-- شبكة بطاقات تحريرية مريحة للعين -->
       <div class="editorial-grid">
-        <a
+        <article
           v-for="p in gridPosts"
           :key="p.key || p.id"
-          :href="`/posts/${p.id}`"
           class="post-card"
-          @click.prevent="openPost(p)"
+          @click="openPost(p)"
         >
           <div class="pc-top">
             <span v-if="p.topic" class="topic-pill">{{ p.topic.name }}</span>
@@ -257,25 +267,28 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
               class="ico-btn"
               :class="{ on: isSaved(p.id) }"
               :title="isSaved(p.id) ? 'إزالة من المحفوظات' : 'حفظ للقراءة لاحقًا'"
+              :aria-label="isSaved(p.id) ? 'إزالة من المحفوظات' : 'حفظ للقراءة لاحقًا'"
               @click="toggleSave(p, $event)"
             >
               <i class="ti" :class="isSaved(p.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
             </button>
           </div>
 
-          <h3>{{ p.title }}</h3>
+          <h3>
+            <a :href="`/posts/${p.id}`" @click.prevent.stop="openPost(p)">{{ p.title }}</a>
+          </h3>
           <p v-if="p.excerpt" class="pc-excerpt">{{ p.excerpt }}</p>
 
           <div class="pc-foot">
             <span class="pc-date"><i class="ti ti-calendar"></i> {{ formatDate(p.date) }}</span>
             <div class="pc-foot-acts">
-              <button type="button" class="share-mini" @click="sharePost(p, $event)">
+              <button type="button" class="share-mini" aria-label="مشاركة المنشور" @click="sharePost(p, $event)">
                 <i class="ti" :class="copiedId === p.id ? 'ti-check' : 'ti-share'"></i>
               </button>
               <span class="read-more sm">اقرأ <i class="ti ti-arrow-left"></i></span>
             </div>
           </div>
-        </a>
+        </article>
       </div>
     </StateView>
 
@@ -364,12 +377,14 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
 .saved-btn.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
 .saved-btn .cnt { background: rgba(0, 0, 0, 0.12); padding: 0 7px; border-radius: 999px; font-size: 12px; }
 
+.db-mobile-head { display: none; align-items: center; justify-content: space-between; gap: 10px; }
+
 /* بطاقة المنشور المميّز */
 .hero-post {
   display: flex; flex-direction: column; gap: 14px;
-  padding: 26px 28px; border-radius: 20px;
+  padding: 26px 28px; border-radius: 20px; cursor: pointer;
   background: linear-gradient(135deg, var(--primary-soft), var(--card) 65%);
-  border: 1px solid var(--border); border-inline-start: 4px solid var(--primary);
+  border: 1px solid var(--border);
   box-shadow: var(--shadow-sm); transition: transform .16s var(--ease), box-shadow .16s var(--ease);
 }
 .hero-post:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
@@ -391,7 +406,7 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
   gap: 16px;
 }
 .post-card {
-  display: flex; flex-direction: column; gap: 12px;
+  display: flex; flex-direction: column; gap: 12px; cursor: pointer;
   padding: 20px 22px; border-radius: 18px;
   background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
   transition: transform .16s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease);
@@ -404,8 +419,8 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
 }
 .pc-time { font-size: 12.5px; color: var(--text-3); display: inline-flex; align-items: center; gap: 3px; }
 .ico-btn {
-  margin-inline-start: auto; width: 32px; height: 32px; border-radius: 50%;
-  display: grid; place-items: center; font-size: 17px; color: var(--text-3);
+  margin-inline-start: auto; width: 38px; height: 38px; border-radius: 50%;
+  display: grid; place-items: center; font-size: 18px; color: var(--text-3);
   transition: background .15s ease, color .15s ease;
 }
 .ico-btn:hover { background: var(--surface); color: var(--primary); }
@@ -441,5 +456,11 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
   .post-card { padding: 16px 18px; }
   .p-acts { width: 100%; }
   .p-search { flex: 1; min-width: 0; }
+}
+@media (max-width: 640px) {
+  .db-mobile-head { display: flex; }
+  .db-controls { display: none; padding-top: 8px; }
+  .db-controls.m-open { display: flex; }
+  .db-controls .db-count { display: none; }
 }
 </style>

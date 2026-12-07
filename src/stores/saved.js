@@ -6,6 +6,7 @@ const KEYS = {
   audios: 'basaer:audios:saved',
   books: 'basaer:books:saved',
   lessonsRead: 'basaer:lessons:read',
+  notes: 'basaer:notes',
 }
 
 const ALL_BACKUP_KEYS = [
@@ -13,6 +14,7 @@ const ALL_BACKUP_KEYS = [
   'basaer:audios:saved',
   'basaer:books:saved',
   'basaer:lessons:read',
+  'basaer:notes',
   'basaer:videos:saved',
   'basaer:videos:watched',
   'basaer:library:recents',
@@ -44,6 +46,25 @@ export const useSavedStore = defineStore('saved', () => {
   const audios = ref(readJson(KEYS.audios, []))
   const books = ref(readJson(KEYS.books, []))
   const readLessons = ref(readJson(KEYS.lessonsRead, []))
+  const notes = ref(readJson(KEYS.notes, []))
+
+  function getNote(key) {
+    return notes.value.find((n) => n.key === key) || null
+  }
+  function saveNote({ key, title, kind, url, text }) {
+    const clean = String(text || '').trim()
+    if (!clean) {
+      notes.value = notes.value.filter((n) => n.key !== key)
+    } else {
+      const next = { key, title, kind, url, text: clean, updatedAt: Date.now() }
+      notes.value = [next, ...notes.value.filter((n) => n.key !== key)]
+    }
+    writeJson(KEYS.notes, notes.value)
+  }
+  function removeNote(key) {
+    notes.value = notes.value.filter((n) => n.key !== key)
+    writeJson(KEYS.notes, notes.value)
+  }
 
   function isPostSaved(id) {
     return posts.value.some((p) => p.id === id)
@@ -121,6 +142,7 @@ export const useSavedStore = defineStore('saved', () => {
     audios.value = readJson(KEYS.audios, [])
     books.value = readJson(KEYS.books, [])
     readLessons.value = readJson(KEYS.lessonsRead, [])
+    notes.value = readJson(KEYS.notes, [])
     return count
   }
 
@@ -129,6 +151,7 @@ export const useSavedStore = defineStore('saved', () => {
     audios,
     books,
     readLessons,
+    notes,
     totalSaved,
     isPostSaved,
     togglePost,
@@ -138,6 +161,9 @@ export const useSavedStore = defineStore('saved', () => {
     toggleBook,
     markLessonRead,
     isLessonRead,
+    getNote,
+    saveNote,
+    removeNote,
     exportBackup,
     importBackup,
   }

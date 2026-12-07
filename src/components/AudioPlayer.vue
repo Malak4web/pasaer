@@ -46,8 +46,12 @@ function openExpanded(e) {
   }
 }
 
-// مسافة = تشغيل/إيقاف (خارج حقول الكتابة)
+// مسافة = تشغيل/إيقاف (خارج حقول الكتابة) + Escape لإغلاق قائمة المؤقت
 function onKey(e) {
+  if (e.key === 'Escape' && sleepMenuOpen.value) {
+    sleepMenuOpen.value = false
+    return
+  }
   if (!p.track) return
   const tag = e.target.tagName
   if (tag === 'INPUT' || tag === 'TEXTAREA' || e.target.isContentEditable) return
@@ -57,8 +61,20 @@ function onKey(e) {
   }
 }
 
-onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+function onDocClick(e) {
+  if (sleepMenuOpen.value && !e.target.closest?.('.sleep-wrap')) {
+    sleepMenuOpen.value = false
+  }
+}
+
+onMounted(() => {
+  window.addEventListener('keydown', onKey)
+  document.addEventListener('click', onDocClick)
+})
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  document.removeEventListener('click', onDocClick)
+})
 
 // Media Session: التحكم من شاشة القفل وأزرار الوسائط
 watch(
@@ -121,11 +137,11 @@ watch(
 
         <div class="fp-controls">
           <button v-if="!p.isLive" class="ctl lg" aria-label="السابق" @click="p.prev"><i class="ti ti-player-skip-forward"></i></button>
-          <button v-if="!p.isLive" class="ctl lg" aria-label="ترجيع ١٥ ثانية" @click="p.skip(-15)"><i class="ti ti-rewind-forward-15"></i></button>
+          <button v-if="!p.isLive" class="ctl lg" aria-label="ترجيع ١٥ ثانية" @click="p.skip(-15)"><i class="ti ti-rewind-backward-15"></i></button>
           <button class="main lg" :aria-label="p.playing ? 'إيقاف مؤقت' : 'تشغيل'" @click="p.toggle">
             <i class="ti" :class="p.playing ? 'ti-player-pause' : 'ti-player-play'"></i>
           </button>
-          <button v-if="!p.isLive" class="ctl lg" aria-label="تقديم ١٥ ثانية" @click="p.skip(15)"><i class="ti ti-rewind-backward-15"></i></button>
+          <button v-if="!p.isLive" class="ctl lg" aria-label="تقديم ١٥ ثانية" @click="p.skip(15)"><i class="ti ti-rewind-forward-15"></i></button>
           <button v-if="!p.isLive" class="ctl lg" aria-label="التالي" @click="p.next"><i class="ti ti-player-skip-back"></i></button>
         </div>
 
@@ -203,11 +219,11 @@ watch(
 
         <div class="controls">
           <button v-if="!p.isLive" class="ctl hide-sm" aria-label="السابق" @click="p.prev"><i class="ti ti-player-skip-forward" aria-hidden="true"></i></button>
-          <button v-if="!p.isLive" class="ctl hide-sm" aria-label="ترجيع ١٥ ثانية" @click="p.skip(-15)"><i class="ti ti-rewind-forward-15" aria-hidden="true"></i></button>
+          <button v-if="!p.isLive" class="ctl hide-sm" aria-label="ترجيع ١٥ ثانية" @click="p.skip(-15)"><i class="ti ti-rewind-backward-15" aria-hidden="true"></i></button>
           <button class="main" :aria-label="p.playing ? 'إيقاف مؤقت' : 'تشغيل'" @click="p.toggle">
             <i class="ti" :class="p.playing ? 'ti-player-pause' : 'ti-player-play'" aria-hidden="true"></i>
           </button>
-          <button v-if="!p.isLive" class="ctl hide-sm" aria-label="تقديم ١٥ ثانية" @click="p.skip(15)"><i class="ti ti-rewind-backward-15" aria-hidden="true"></i></button>
+          <button v-if="!p.isLive" class="ctl hide-sm" aria-label="تقديم ١٥ ثانية" @click="p.skip(15)"><i class="ti ti-rewind-forward-15" aria-hidden="true"></i></button>
           <button v-if="!p.isLive" class="ctl hide-sm" aria-label="التالي" @click="p.next"><i class="ti ti-player-skip-back" aria-hidden="true"></i></button>
         </div>
 
@@ -239,8 +255,7 @@ watch(
             </div>
           </div>
           <button v-if="!p.isLive" class="rate" :aria-label="`سرعة التشغيل ${rateLabel}`" @click="p.cycleRate">{{ rateLabel }}</button>
-          <button class="ctl show-sm" aria-label="توسيع المشغّل" @click="p.expanded = true"><i class="ti ti-chevron-up" aria-hidden="true"></i></button>
-          <button class="ctl" aria-label="إغلاق المشغّل" @click="close"><i class="ti ti-x" aria-hidden="true"></i></button>
+          <button class="ctl close-ctl" aria-label="إغلاق المشغّل" @click="close"><i class="ti ti-x" aria-hidden="true"></i></button>
         </div>
       </div>
     </section>
@@ -314,7 +329,7 @@ watch(
 .now:hover .title { color: var(--primary); }
 .sub { font-size: 12px; color: var(--text-3); display: flex; align-items: center; gap: 6px; white-space: nowrap; overflow: hidden; }
 .demo { background: var(--sand); color: var(--sand-text); font-size: 11px; padding: 0 6px; border-radius: 4px; }
-.live-badge { display: inline-flex; align-items: center; gap: 5px; background: #fee2e2; color: #b91c1c; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
+.live-badge { display: inline-flex; align-items: center; gap: 5px; background: var(--danger-bg); color: var(--danger-text); font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; }
 .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #dc2626; animation: livePulse 1.4s infinite; }
 @keyframes livePulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
 
@@ -454,10 +469,10 @@ watch(
     overflow: hidden;
   }
   .seek input { top: 0; height: 4px; pointer-events: none; }
-  .row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 6px; padding: 0 10px; }
-  .art { width: 40px; height: 40px; border-radius: 10px; font-size: 20px; }
+  .row { grid-template-columns: minmax(0, 1fr) auto auto; gap: 8px; padding: 0 10px; }
+  .art { width: 42px; height: 42px; border-radius: 10px; font-size: 20px; }
   .hide-sm, .time, .rate { display: none; }
-  .show-sm { display: grid; }
-  .main { width: 40px; height: 40px; font-size: 20px; margin: 0; }
+  .main { width: 44px; height: 44px; font-size: 21px; margin: 0; }
+  .close-ctl { width: 44px; height: 44px; }
 }
 </style>

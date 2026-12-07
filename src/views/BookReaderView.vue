@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
 import { useSiteStore } from '@/stores/site'
 import { useSavedStore } from '@/stores/saved'
+import { useThemeStore } from '@/stores/theme'
 import { usePageTitle } from '@/utils/usePageTitle'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { toArDigits } from '@/utils/format'
@@ -14,7 +15,17 @@ const route = useRoute()
 const router = useRouter()
 const site = useSiteStore()
 const savedStore = useSavedStore()
+const themeStore = useThemeStore()
 const cardBusy = ref(false)
+const focusMode = ref(false)
+const noteOpen = ref(false)
+const noteDraft = ref('')
+const noteSaved = ref(false)
+
+function toggleFocusMode() {
+  focusMode.value = !focusMode.value
+  document.body.classList.toggle('focus-reading', focusMode.value)
+}
 
 const bookId = computed(() => Number(route.params.id))
 const book = ref(null)
@@ -29,7 +40,7 @@ const pageError = ref(null)
 const pageCache = new Map()
 
 const fontSize = ref(20)
-const warmPaper = ref(true)
+const warmPaper = ref(!themeStore.isDark)
 const copied = ref(false)
 
 // الشريط الجانبي: الفهرس أو البحث داخل الكتاب
@@ -176,13 +187,37 @@ async function savePageAsCard() {
   }
 }
 
+const pageNoteKey = computed(() => `book:${bookId.value}:p${currentPage.value}`)
+watch([bookId, currentPage], () => {
+  const existing = savedStore.getNote(pageNoteKey.value)
+  noteDraft.value = existing?.text || ''
+  noteSaved.value = false
+}, { immediate: true })
+
+function savePageNote() {
+  if (!book.value) return
+  savedStore.saveNote({
+    key: pageNoteKey.value,
+    title: `${book.value.title} — ص ${toArDigits(currentPage.value)}`,
+    kind: 'book',
+    url: `/books/${book.value.id}?pg=${currentPage.value}`,
+    text: noteDraft.value,
+  })
+  noteSaved.value = true
+  setTimeout(() => (noteSaved.value = false), 1800)
+}
+
 function onKey(e) {
   if (e.target && ['INPUT', 'TEXTAREA'].includes(e.target.tagName)) return
   if (e.key === 'ArrowLeft') goToPage(currentPage.value + 1)
   else if (e.key === 'ArrowRight') goToPage(currentPage.value - 1)
+  else if (e.key === 'Escape' && focusMode.value) toggleFocusMode()
 }
 onMounted(() => window.addEventListener('keydown', onKey))
-onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
+onBeforeUnmount(() => {
+  window.removeEventListener('keydown', onKey)
+  document.body.classList.remove('focus-reading')
+})
 </script>
 
 <template>
@@ -211,8 +246,14 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
             </button>
             <button type="button" class="tool-btn" title="تصغير الخط" @click="fontSize = Math.max(16, fontSize - 2)">أ-</button>
             <button type="button" class="tool-btn" title="تكبير الخط" @click="fontSize = Math.min(30, fontSize + 2)">أ+</button>
-            <button type="button" class="tool-btn" :class="{ on: warmPaper }" title="خلفية ورقية" @click="warmPaper = !warmPaper">
+            <button type="button" class="tool-btn" :class="{ on: warmPaper }" title="خلفية ورقية" aria-label="تبديل الخلفية الورقية" @click="warmPaper = !warmPaper">
               <i class="ti ti-book-2"></i>
+            </button>
+            <button type="button" class="tool-btn" :class="{ on: focusMode }" title="وضع القراءة المركّز" aria-label="وضع القراءة المركّز" @click="toggleFocusMode">
+              <i class="ti" :class="focusMode ? 'ti-minimize' : 'ti-maximize'"></i>
+            </button>
+            <button type="button" class="tool-btn" :class="{ on: noteOpen || !!savedStore.getNote(pageNoteKey) }" title="دفتر فوائد الصفحة" aria-label="إضافة فائدة أو ملاحظة" @click="noteOpen = !noteOpen">
+              <i class="ti ti-notebook"></i>
             </button>
             <button
               type="button"
@@ -299,7 +340,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
           </aside>
 
           <!-- لوحة القراءة الرئيسية -->
-          <main class="r-main">
+          <div class="r-main">
             <article class="paper" :class="{ warm: warmPaper }">
               <div class="paper-bar">
                 <span class="loc-badge">
@@ -333,6 +374,21 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
                 v-html="pageData?.text || '<p>لا يوجد نص في هذه الصفحة.</p>'"
               ></div>
 
+              <!-- دفتر فوائد الصفحة -->
+              <section v-if="noteOpen" class="note-box" aria-label="ملاحظاتك على الصفحة">
+                <div class="note-head">
+                  <strong><i class="ti ti-notebook"></i> فائدة / ملاحظة شخصية على هذه الصفحة</strong>
+                  <span class="note-hint">تُحفظ محليًا في محفوظاتك وتُصدَّر مع النسخة الاحتياطية</span>
+                </div>
+                <textarea v-model="noteDraft" rows="3" placeholder="دوّن فائدة أو تلخيصًا أو موضعًا تريد الرجوع إليه..."></textarea>
+                <div class="note-acts">
+                  <button type="button" class="nav-btn primary" @click="savePageNote">
+                    <i class="ti" :class="noteSaved ? 'ti-check' : 'ti-device-floppy'"></i>
+                    {{ noteSaved ? 'تم الحفظ' : 'حفظ الفائدة' }}
+                  </button>
+                </div>
+              </section>
+
               <!-- أزرار التقليب السفلية -->
               <footer class="paper-nav">
                 <button type="button" class="nav-btn" :disabled="currentPage <= 1" @click="goToPage(currentPage - 1)">
@@ -344,7 +400,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
                 </button>
               </footer>
             </article>
-          </main>
+          </div>
         </div>
       </template>
     </StateView>
@@ -437,7 +493,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 .res-item:hover { border-color: var(--primary); }
 .res-meta { font-size: 11.5px; font-weight: 600; color: var(--primary); }
 .res-snip { font-size: 13px; line-height: 1.7; color: var(--text-2); }
-.res-snip :deep(em) { background: #fef08a; color: #1f2937; font-style: normal; padding: 0 3px; border-radius: 4px; }
+.res-snip :deep(em) { background: var(--mark-bg); color: var(--mark-text); font-style: normal; padding: 0 3px; border-radius: 4px; }
 .side-empty { text-align: center; color: var(--text-3); font-size: 13px; padding: 16px 0; }
 
 .paper {
@@ -448,7 +504,30 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   min-height: 68dvh;
   transition: background .2s ease, color .2s ease;
 }
-.paper.warm { background: #fbf6eb; color: #2b2316; }
+.paper.warm {
+  --card: #fbf6eb;
+  --surface: #f2ead8;
+  --border: #e4d8be;
+  --text: #2b2316;
+  --text-2: #524532;
+  --text-3: #6c5d47;
+  --primary: #26604f;
+  --primary-soft: #e2efe9;
+  --on-primary: #ffffff;
+  background: var(--card);
+  color: var(--text);
+}
+.note-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px;
+}
+.note-head { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px; font-size: 13.5px; color: var(--text); }
+.note-hint { font-size: 12px; color: var(--text-3); }
+.note-box textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font: inherit; font-size: 14px; line-height: 1.75; resize: vertical;
+}
+.note-acts { display: flex; justify-content: flex-end; }
 
 .paper-bar {
   display: flex; align-items: center; justify-content: space-between;
@@ -509,6 +588,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
   .r-side {
     display: none; position: fixed; inset: 0; z-index: 1100;
     max-height: 100dvh; border-radius: 0;
+    padding-top: env(safe-area-inset-top);
+    padding-bottom: env(safe-area-inset-bottom);
   }
   .r-side.open { display: flex; }
   .paper { padding: 18px 16px; }

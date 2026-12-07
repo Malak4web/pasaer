@@ -213,9 +213,9 @@ function playRadio() {
   .sheet-head { display: flex; align-items: center; justify-content: space-between; }
   .sheet-head strong { font-size: 17px; }
   .sheet-close {
-    width: 34px; height: 34px; border-radius: 50%;
+    width: 44px; height: 44px; border-radius: 50%;
     background: var(--surface); color: var(--text-2);
-    display: grid; place-items: center; font-size: 18px;
+    display: grid; place-items: center; font-size: 20px;
   }
   .sheet-quick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .q-tile {

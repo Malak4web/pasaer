@@ -28,9 +28,37 @@ watch(item, (v) => {
 
 const fontSize = ref(19)
 const warmPaper = ref(false)
+const focusMode = ref(false)
 const copied = ref(false)
 const cardBusy = ref(false)
 const scrollPct = ref(0)
+const noteOpen = ref(false)
+const noteDraft = ref('')
+const noteSaved = ref(false)
+
+const noteKey = computed(() => `${props.kind}:${route.params.id}`)
+watch(noteKey, () => {
+  noteDraft.value = savedStore.getNote(noteKey.value)?.text || ''
+  noteSaved.value = false
+}, { immediate: true })
+
+function saveArticleNote() {
+  if (!item.value) return
+  savedStore.saveNote({
+    key: noteKey.value,
+    title: item.value.title,
+    kind: props.kind,
+    url: `/${props.kind === 'lesson' ? 'lessons' : 'posts'}/${item.value.id}`,
+    text: noteDraft.value,
+  })
+  noteSaved.value = true
+  setTimeout(() => (noteSaved.value = false), 1800)
+}
+
+function toggleFocusMode() {
+  focusMode.value = !focusMode.value
+  document.body.classList.toggle('focus-reading', focusMode.value)
+}
 
 function onScroll() {
   const doc = document.documentElement
@@ -38,7 +66,10 @@ function onScroll() {
   scrollPct.value = total > 0 ? Math.min(100, Math.round((doc.scrollTop / total) * 100)) : 0
 }
 onMounted(() => window.addEventListener('scroll', onScroll, { passive: true }))
-onBeforeUnmount(() => window.removeEventListener('scroll', onScroll))
+onBeforeUnmount(() => {
+  window.removeEventListener('scroll', onScroll)
+  document.body.classList.remove('focus-reading')
+})
 
 async function copyArticle() {
   if (!item.value) return
@@ -84,7 +115,7 @@ async function saveAsCard() {
 </script>
 
 <template>
-  <div class="read-progress" :style="{ width: scrollPct + '%' }" aria-hidden="true"></div>
+  <div class="read-progress" :style="{ transform: `scaleX(${scrollPct / 100})` }" aria-hidden="true"></div>
 
   <div class="page read">
     <StateView :loading="loading" :error="error" skeleton="page" @retry="reload">
@@ -96,8 +127,14 @@ async function saveAsCard() {
           <div class="r-ctls">
             <button type="button" class="r-btn" aria-label="تصغير الخط" @click="fontSize = Math.max(16, fontSize - 2)">أ-</button>
             <button type="button" class="r-btn" aria-label="تكبير الخط" @click="fontSize = Math.min(28, fontSize + 2)">أ+</button>
-            <button type="button" class="r-btn" :class="{ on: warmPaper }" title="خلفية ورقية مريحة" @click="warmPaper = !warmPaper">
+            <button type="button" class="r-btn" :class="{ on: warmPaper }" title="خلفية ورقية مريحة" aria-label="خلفية ورقية مريحة" @click="warmPaper = !warmPaper">
               <i class="ti ti-book-2"></i>
+            </button>
+            <button type="button" class="r-btn" :class="{ on: focusMode }" title="وضع القراءة المركّز" aria-label="وضع القراءة المركّز" @click="toggleFocusMode">
+              <i class="ti" :class="focusMode ? 'ti-minimize' : 'ti-maximize'"></i>
+            </button>
+            <button type="button" class="r-btn" :class="{ on: noteOpen || !!savedStore.getNote(noteKey) }" title="دفتر الفوائد" aria-label="إضافة فائدة أو ملاحظة" @click="noteOpen = !noteOpen">
+              <i class="ti ti-notebook"></i>
             </button>
           </div>
         </div>
@@ -120,6 +157,17 @@ async function saveAsCard() {
           <div class="prose" :style="{ fontSize: fontSize + 'px' }">
             <p v-for="(para, i) in item.body" :key="i">{{ para }}</p>
           </div>
+
+          <section v-if="noteOpen" class="note-box" aria-label="فائدتك الشخصية">
+            <strong><i class="ti ti-notebook"></i> فائدة / ملاحظة شخصية</strong>
+            <textarea v-model="noteDraft" rows="3" placeholder="اكتب فائدة أو خلاصة من هذا النص لتحفظها في دفتر فوائدك..."></textarea>
+            <div class="note-acts">
+              <button type="button" class="btn btn-primary" @click="saveArticleNote">
+                <i class="ti" :class="noteSaved ? 'ti-check' : 'ti-device-floppy'"></i>
+                {{ noteSaved ? 'تم الحفظ' : 'حفظ الفائدة' }}
+              </button>
+            </div>
+          </section>
 
           <footer class="tools">
             <button type="button" class="btn btn-primary" @click="share">
@@ -154,8 +202,11 @@ async function saveAsCard() {
 
 <style scoped>
 .read-progress {
-  position: fixed; top: 0; inset-inline-start: 0; height: 3px;
-  background: var(--primary); z-index: 40; transition: width 0.1s linear;
+  position: fixed; top: 0; inset-inline: 0; height: 3px;
+  background: var(--primary); z-index: 40;
+  transform-origin: right center;
+  transition: transform 0.1s linear;
+  will-change: transform;
 }
 .read { max-width: 800px; gap: 16px; }
 .read-bar { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
@@ -174,7 +225,27 @@ async function saveAsCard() {
   border-radius: 20px; padding: 30px 34px;
   display: flex; flex-direction: column; gap: 24px; transition: background .2s ease;
 }
-.article-card.warm { background: #fbf6ea; color: #2b2113; border-color: #e9dec5; }
+.article-card.warm {
+  --card: #fbf6ea;
+  --surface: #f2ead8;
+  --border: #e9dec5;
+  --text: #2b2113;
+  --text-2: #524532;
+  --text-3: #6c5d47;
+  --primary: #26604f;
+  --primary-soft: #e2efe9;
+  --on-primary: #ffffff;
+  background: var(--card); color: var(--text); border-color: var(--border);
+}
+.note-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+  padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; font-size: 14px;
+}
+.note-box textarea {
+  width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid var(--border);
+  background: var(--card); color: var(--text); font: inherit; font-size: 14px; line-height: 1.75; resize: vertical;
+}
+.note-acts { display: flex; justify-content: flex-end; }
 .ahead { display: flex; flex-direction: column; gap: 10px; padding-bottom: 20px; border-bottom: 1px solid rgba(128, 128, 128, 0.2); }
 .ahead-tags { display: flex; align-items: center; gap: 8px; }
 .topic-tag { font-size: 12.5px; font-weight: 600; color: var(--primary); background: var(--primary-soft); padding: 2px 10px; border-radius: 999px; }
