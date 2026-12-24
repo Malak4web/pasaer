@@ -275,6 +275,18 @@ jobs:
             set -e
             cd "${BACKEND_PATH}"
 
+            # Auto-detect PHP 8.4+ on Hostinger if default CLI is older
+            PHP_CMD="${PHP_BIN}"
+            if [ "\$PHP_CMD" = "php" ]; then
+              for cand in /opt/alt/php84/usr/bin/php /usr/bin/php84 php84 /opt/alt/php85/usr/bin/php php; do
+                if command -v "\$cand" >/dev/null 2>&1; then
+                  PHP_CMD="\$cand"
+                  break
+                fi
+              done
+            fi
+            echo "Using PHP binary: \$PHP_CMD (\$(\$PHP_CMD -r 'echo PHP_VERSION;'))"
+
             # 1. Storage & cache directories
             mkdir -p storage/framework/sessions storage/framework/views storage/framework/cache storage/logs storage/app/public bootstrap/cache
             chmod -R ug+rwx storage bootstrap/cache
@@ -282,7 +294,7 @@ jobs:
             # 2. First-time .env creation if missing (DB settings can be edited on server later)
             if [ ! -f .env ]; then
               cp .env.example .env
-              ${PHP_BIN} -r '
+              \$PHP_CMD -r '
                 \$env = file_get_contents(".env");
                 \$vars = [
                   "APP_ENV" => "production",
@@ -300,12 +312,12 @@ jobs:
                 }
                 file_put_contents(".env", \$env);
               '
-              ${PHP_BIN} artisan key:generate --force
+              \$PHP_CMD artisan key:generate --force
             fi
 
             # Generate APP_KEY if still empty
             if grep -qE '^APP_KEY=\s*$' .env; then
-              ${PHP_BIN} artisan key:generate --force
+              \$PHP_CMD artisan key:generate --force
             fi
 
             # 3. Upload limits for audio files (.user.ini in public_html if missing)
@@ -315,28 +327,28 @@ jobs:
 
             # 4. Storage symlinks (both backend/public/storage and public_html/storage)
             if [ ! -L public/storage ]; then
-              ${PHP_BIN} artisan storage:link
+              \$PHP_CMD artisan storage:link
             fi
             ln -sfn "${BACKEND_PATH}/storage/app/public" "${PUBLIC_PATH}/storage"
 
             # 5. Run migrations if DB is already configured in .env
-            ${PHP_BIN} artisan migrate --force || echo "::warning::Migrations skipped/failed — configure DB in .env and re-run if this is the first deploy."
+            \$PHP_CMD artisan migrate --force || echo "::warning::Migrations skipped/failed — configure DB in .env and re-run if this is the first deploy."
 
             # 6. Import classified Archive.org audios & YouTube videos (links only — zero media files on server; idempotent)
             if [ -f database/data/mahmoud_azhary_audios.json ]; then
-              ${PHP_BIN} artisan audios:import database/data/mahmoud_azhary_audios.json --status=published || echo "::warning::Audio import skipped/failed."
+              \$PHP_CMD artisan audios:import database/data/mahmoud_azhary_audios.json --status=published || echo "::warning::Audio import skipped/failed."
             fi
             if [ -f database/data/mahmoud_azhary_videos.json ]; then
-              ${PHP_BIN} artisan videos:import database/data/mahmoud_azhary_videos.json --status=published || echo "::warning::Video import skipped/failed."
+              \$PHP_CMD artisan videos:import database/data/mahmoud_azhary_videos.json --status=published || echo "::warning::Video import skipped/failed."
             fi
             if [ -f database/data/mahmoud_azhary_posts.json ]; then
-              ${PHP_BIN} artisan posts:import database/data/mahmoud_azhary_posts.json --status=published || echo "::warning::Posts import skipped/failed."
+              \$PHP_CMD artisan posts:import database/data/mahmoud_azhary_posts.json --status=published || echo "::warning::Posts import skipped/failed."
             fi
 
             # 7. Cache & optimize (gracefully handle DB cache when DB is not yet configured)
-            ${PHP_BIN} artisan config:clear
-            ${PHP_BIN} artisan route:clear
-            ${PHP_BIN} artisan view:clear
-            ${PHP_BIN} artisan cache:clear || echo "::warning::Cache clear skipped/failed — check DB credentials in .env."
-            ${PHP_BIN} artisan optimize
+            \$PHP_CMD artisan config:clear
+            \$PHP_CMD artisan route:clear
+            \$PHP_CMD artisan view:clear
+            \$PHP_CMD artisan cache:clear || echo "::warning::Cache clear skipped/failed — check DB credentials in .env."
+            \$PHP_CMD artisan optimize
           EOF
