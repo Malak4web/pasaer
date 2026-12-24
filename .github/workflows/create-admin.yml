@@ -1,0 +1,65 @@
+name: Admin — Create or Reset Live Admin
+
+on:
+  workflow_dispatch:
+
+jobs:
+  create-admin:
+    name: Create / Update Admin on Hostinger
+    runs-on: ubuntu-latest
+    environment: production
+
+    steps:
+      - name: Install sshpass
+        run: sudo apt-get update && sudo apt-get install -y sshpass
+
+      - name: Provision admin account on Hostinger
+        env:
+          SSHPASS: ${{ secrets.HOSTINGER_SSH_PASSWORD }}
+          SSH_USER: ${{ secrets.HOSTINGER_SSH_USER }}
+          SSH_HOST: ${{ secrets.HOSTINGER_SSH_HOST }}
+          SSH_PORT: ${{ secrets.HOSTINGER_SSH_PORT || '65002' }}
+          DOMAIN: ${{ secrets.HOSTINGER_DOMAIN }}
+          ADMIN_EMAIL_VAL: ${{ secrets.ADMIN_SEED_EMAIL }}
+          ADMIN_PASS_VAL: ${{ secrets.ADMIN_SEED_PASSWORD }}
+        run: |
+          if [ -z "$ADMIN_EMAIL_VAL" ] || [ -z "$ADMIN_PASS_VAL" ]; then
+            echo "::error::Missing ADMIN_SEED_EMAIL or ADMIN_SEED_PASSWORD secrets."
+            exit 1
+          fi
+
+          BACKEND_PATH="/home/${SSH_USER}/domains/${DOMAIN}/backend"
+          EMAIL_B64=$(printf '%s' "$ADMIN_EMAIL_VAL" | base64 -w0)
+          PASS_B64=$(printf '%s' "$ADMIN_PASS_VAL" | base64 -w0)
+
+          sshpass -e ssh -o StrictHostKeyChecking=accept-new -p "$SSH_PORT" "${SSH_USER}@${SSH_HOST}" \
+            "EMAIL_B64='${EMAIL_B64}' PASS_B64='${PASS_B64}' bash -s" <<EOF
+            set -e
+            cd "${BACKEND_PATH}"
+
+            PHP_CMD="php"
+            for cand in /opt/alt/php84/usr/bin/php /usr/bin/php84 php84 /opt/alt/php85/usr/bin/php php; do
+              if command -v "\$cand" >/dev/null 2>&1; then
+                PHP_CMD="\$cand"
+                break
+              fi
+            done
+
+            \$PHP_CMD -r '
+              require "vendor/autoload.php";
+              \$app = require "bootstrap/app.php";
+              \$app->make(Illuminate\Contracts\Console\Kernel::class)->bootstrap();
+              \$email = base64_decode(getenv("EMAIL_B64"));
+              \$password = base64_decode(getenv("PASS_B64"));
+              App\Models\User::updateOrCreate(
+                ["email" => \$email],
+                [
+                  "name" => "مدير الموقع",
+                  "password" => \$password,
+                  "role" => "admin",
+                  "is_active" => true,
+                ]
+              );
+              echo "Admin provisioned successfully.\n";
+            '
+          EOF
