@@ -7,7 +7,7 @@ export const useSiteStore = defineStore('site', () => {
   const site = ref({
     name: 'بصائر',
     tagline: 'مرئيات وصوتيات ودروس ومنشورات دعوية في مكان واحد',
-    speaker: '',
+    speaker: 'محمود الأزهري',
     youtubeChannelUrl: '',
     verse: { text: 'قَدْ جَاءَكُم بَصَائِرُ مِن رَّبِّكُمْ', ref: '' },
     topics: []
@@ -16,7 +16,11 @@ export const useSiteStore = defineStore('site', () => {
 
   async function load() {
     try {
-      site.value = await api.site()
+      const data = await api.site()
+      if (!data.speaker || data.speaker.trim() === 'اسم الشيخ') {
+        data.speaker = 'محمود الأزهري'
+      }
+      site.value = data
       loaded.value = true
     } catch {
       /* نكمّل بالقيم الافتراضية */
