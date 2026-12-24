@@ -333,7 +333,10 @@ jobs:
               ${PHP_BIN} artisan posts:import database/data/mahmoud_azhary_posts.json --status=published || echo "::warning::Posts import skipped/failed."
             fi
 
-            # 7. Cache & optimize
-            ${PHP_BIN} artisan optimize:clear
+            # 7. Cache & optimize (gracefully handle DB cache when DB is not yet configured)
+            ${PHP_BIN} artisan config:clear
+            ${PHP_BIN} artisan route:clear
+            ${PHP_BIN} artisan view:clear
+            ${PHP_BIN} artisan cache:clear || echo "::warning::Cache clear skipped/failed — check DB credentials in .env."
             ${PHP_BIN} artisan optimize
           EOF
