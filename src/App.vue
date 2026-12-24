@@ -1,18 +1,24 @@
 <script setup>
+import { defineAsyncComponent } from 'vue'
 import AppSidebar from './components/AppSidebar.vue'
 import TopBar from './components/TopBar.vue'
 import MobileNav from './components/MobileNav.vue'
 import AudioPlayer from './components/AudioPlayer.vue'
 import { usePlayerStore } from './stores/player'
 import { useSiteStore } from './stores/site'
+import { useMobile } from './composables/useMobile'
+
+const MobileAppShell = defineAsyncComponent(() => import('./mobile/MobileAppShell.vue'))
 
 const player = usePlayerStore()
+const { isMobile } = useMobile()
 useSiteStore().load()
 </script>
 
 <template>
   <a href="#main" class="skip">تخطَّ إلى المحتوى</a>
-  <div class="shell" :class="{ 'has-player': player.track }">
+  <MobileAppShell v-if="isMobile" />
+  <div v-else class="shell" :class="{ 'has-player': player.track }">
     <AppSidebar />
     <div class="main-col">
       <TopBar />

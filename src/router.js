@@ -20,6 +20,7 @@ const routes = [
   { path: '/ask', name: 'ask', component: () => import('./views/AskView.vue'), meta: { title: 'اسأل الشيخ' } },
   { path: '/topics/:id', name: 'topic', component: () => import('./views/TopicView.vue') },
   { path: '/search', name: 'search', component: () => import('./views/SearchView.vue'), meta: { title: 'البحث' } },
+  { path: '/explore', name: 'explore', component: () => import('./views/HomeView.vue'), meta: { title: 'استكشف بصائر' } },
   { path: '/:pathMatch(.*)*', name: 'not-found', component: () => import('./views/NotFound.vue'), meta: { title: 'الصفحة غير موجودة' } }
 ]
 
