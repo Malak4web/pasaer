@@ -230,13 +230,13 @@ const SPINE_COLORS = {
   gap: 16px;
 }
 .book-card {
-  display: flex; border-radius: 18px; overflow: hidden;
+  display: flex; border-radius: 18px 6px 6px 18px; overflow: hidden;
   background: var(--card); border: 1px solid var(--border);
   box-shadow: var(--shadow-sm);
   transition: transform .16s var(--ease), border-color .16s var(--ease), box-shadow .16s var(--ease);
 }
-.book-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
-.bk-spine { width: 7px; flex-shrink: 0; background: var(--spine); }
+.book-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+.bk-spine { width: 11px; flex-shrink: 0; background: var(--spine); }
 .bk-body { flex: 1; padding: 18px 18px 16px; display: flex; flex-direction: column; gap: 10px; min-width: 0; }
 .bk-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .bk-cat {

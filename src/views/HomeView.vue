@@ -1,6 +1,5 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { useRouter } from 'vue-router'
 import { api } from '@/api'
 import { useFetch } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
@@ -17,7 +16,6 @@ import SeriesCard from '@/components/SeriesCard.vue'
 import StateView from '@/components/StateView.vue'
 import PostModal from '@/components/PostModal.vue'
 
-const router = useRouter()
 const player = usePlayerStore()
 const store = useSiteStore()
 const quran = useQuranStore()
@@ -40,15 +38,9 @@ const isMorning = computed(() => {
   const h = new Date().getHours()
   return h >= 4 && h < 15
 })
+const greeting = computed(() => (isMorning.value ? 'صباح النور والبركة' : 'مساء السكينة والطمأنينة'))
 const dailyGreeting = computed(() => (isMorning.value ? 'أذكار الصباح' : 'أذكار المساء'))
 const cardBusy = ref(false)
-
-const q = ref('')
-function submitSearch() {
-  const term = q.value.trim()
-  if (!term) return
-  router.push({ path: '/search', query: { q: term } })
-}
 
 function toggleRadio() {
   if (player.isLive && player.playing) player.pause()
@@ -66,7 +58,9 @@ const featuredBooks = computed(() => home.data.value?.featuredBooks || [])
 const series = computed(() => home.data.value?.series || [])
 const resume = computed(() => player.continueListening[0])
 
-async function playAudioItem(audio) {
+const SPINE_COLORS = ['#1b6b52', '#215a7a', '#6b4c2a', '#5c4b7d', '#7a3b44', '#2f6d5d']
+
+function playAudioItem(audio) {
   if (!audio) return
   if (player.track?.id === audio.id && !player.isLive) {
     player.toggle()
@@ -82,7 +76,6 @@ async function playLatestAudio() {
   player.play(res?.item || a, res?.queue || latestAudios.value)
 }
 
-// فتح المنشور في البوب أب مباشرة من الرئيسية
 const isSaved = (id) => savedStore.isPostSaved(id)
 const toggleSave = (post) => savedStore.togglePost(post)
 
@@ -114,156 +107,167 @@ async function shareDailyQuoteCard() {
 </script>
 
 <template>
-  <div class="page home-page">
+  <div class="page home-bento">
     <ContinueCard v-if="resume" :entry="resume" />
 
-    <!-- ١. البطاقة الترحيبية التعريفية -->
-    <section class="welcome-hero" aria-labelledby="welcome-title">
-      <div class="wh-top">
-        <span class="wh-badge">
-          <i class="ti ti-sparkles" aria-hidden="true"></i>
-          المنصة العلمية والدعوية للشيخ {{ store.site.speaker || 'محمود الأزهري' }}
-        </span>
-        <h1 id="welcome-title">{{ store.site.name || 'بصائر' }} — علمٌ نافع، وقلبٌ مطمئن</h1>
-        <p class="wh-lead">
-          مساحتك الهادئة لمتابعة خطب ودروس وخواطر الشيخ، مع مصحف كامل بـ ٨ روايات، ومكتبة أزهرية وتراثية للبحث والقراءة الفورية.
-        </p>
+    <!-- ١. شبكة Bento الرئيسية: البطاقة الزمردية + بوابة يومك في بصائر -->
+    <section class="bento-hero" aria-labelledby="welcome-title">
+      <!-- البطاقة الزمردية الرئيسية (الترحيب + فائدة اليوم) -->
+      <div class="bento-main">
+        <div class="bm-top">
+          <span class="bm-pill">
+            <i class="ti ti-sparkles" aria-hidden="true"></i>
+            {{ greeting }} · الشيخ {{ store.site.speaker || 'محمود الأزهري' }}
+          </span>
+          <span v-if="dailyQuote?.topic" class="bm-topic">{{ dailyQuote.topic.name }}</span>
+        </div>
 
-        <form class="wh-search" @submit.prevent="submitSearch">
-          <i class="ti ti-search" aria-hidden="true"></i>
-          <input v-model="q" type="search" placeholder="ابحث في الدروس، المنشورات، المرئيات، أو السلاسل..." aria-label="ابحث في الموقع" />
-          <button type="submit">بحث</button>
-        </form>
+        <template v-if="dailyQuote">
+          <span class="bm-kicker">فائدة اليوم</span>
+          <h1 id="welcome-title">{{ dailyQuote.title }}</h1>
+          <p v-if="dailyQuote.excerpt" class="bm-lead">{{ dailyQuote.excerpt }}</p>
+        </template>
+        <template v-else>
+          <h1 id="welcome-title">{{ store.site.name || 'بصائر' }} — علمٌ نافع، وقلبٌ مطمئن</h1>
+          <p class="bm-lead">
+            مساحتك الهادئة لمتابعة خطب ودروس وخواطر الشيخ، مع مصحف كامل بـ ٨ روايات، ومكتبة أزهرية وتراثية للبحث والقراءة الفورية.
+          </p>
+        </template>
 
-        <div class="wh-acts">
-          <button v-if="home.data.value?.latestAudio" type="button" class="btn btn-primary" @click="playLatestAudio">
-            <i class="ti ti-headphones" aria-hidden="true"></i> استمع لأحدث درس
+        <div class="bm-acts">
+          <button v-if="dailyQuote" type="button" class="bm-btn solid" @click="activePostId = dailyQuote.id">
+            <i class="ti ti-book-2"></i> اقرأ الفائدة كاملة
           </button>
-          <button type="button" class="btn btn-soft" :class="{ 'is-live': player.isLive && player.playing }" @click="toggleRadio">
-            <i class="ti" :class="player.isLive && player.playing ? 'ti-player-pause' : 'ti-radio'" aria-hidden="true"></i>
-            {{ player.isLive && player.playing ? 'إيقاف إذاعة القرآن' : 'إذاعة القرآن مباشر' }}
+          <button v-if="dailyQuote" type="button" class="bm-btn glass" :disabled="cardBusy" @click="shareDailyQuoteCard">
+            <i class="ti ti-photo-share"></i> {{ cardBusy ? 'جاري...' : 'بطاقة صورة' }}
+          </button>
+          <button v-if="home.data.value?.latestAudio" type="button" class="bm-btn glass" @click="playLatestAudio">
+            <i class="ti ti-headphones"></i> أحدث درس صوتي
           </button>
         </div>
       </div>
 
-      <div v-if="counts.audios || counts.posts || counts.books" class="wh-stats">
-        <RouterLink to="/audio" class="stat-pill">
-          <strong>{{ toArDigits(counts.audios || 0) }}</strong>
-          <span>صوتية وخطبة</span>
-        </RouterLink>
-        <RouterLink to="/videos" class="stat-pill">
-          <strong>{{ toArDigits(counts.videos || 0) }}</strong>
-          <span>درس مرئي</span>
-        </RouterLink>
-        <RouterLink to="/posts" class="stat-pill">
-          <strong>{{ toArDigits(counts.posts || 0) }}</strong>
-          <span>منشور وخاطرة</span>
-        </RouterLink>
-        <RouterLink to="/books" class="stat-pill">
-          <strong>{{ toArDigits(counts.books || 0) }}</strong>
-          <span>كتاب تراثي</span>
-        </RouterLink>
-      </div>
-    </section>
+      <!-- العمود الجانبي: اختصارات يومك + إحصائيات المنصة -->
+      <div class="bento-side">
+        <div class="bs-tiles">
+          <RouterLink to="/quran" class="bs-tile emerald">
+            <span class="bst-ico"><i class="ti ti-book-2"></i></span>
+            <div class="bst-txt">
+              <strong>المصحف الشريف</strong>
+              <small>{{ quran.lastRead ? `وردك: ص ${toArDigits(quran.lastRead.page || 1)}` : '٨ روايات وتفسير' }}</small>
+            </div>
+          </RouterLink>
 
-    <!-- ١.٥ بطاقة «يومك في بصائر» (العادة اليومية) -->
-    <section class="daily-card" aria-labelledby="daily-title">
-      <div class="dc-head">
-        <h2 id="daily-title"><i class="ti ti-sun-high" aria-hidden="true"></i> يومك في {{ store.site.name || 'بصائر' }}</h2>
-        <div class="dc-links">
-          <RouterLink to="/quran" class="dc-pill">
-            <i class="ti ti-book-2" aria-hidden="true"></i>
-            {{ quran.lastRead ? `وردك: صفحة ${toArDigits(quran.lastRead.page || 1)}` : 'ابدأ ورد المصحف' }}
+          <RouterLink to="/tools?tab=azkar" class="bs-tile amber">
+            <span class="bst-ico"><i class="ti" :class="isMorning ? 'ti-sunrise' : 'ti-moon-stars'"></i></span>
+            <div class="bst-txt">
+              <strong>{{ dailyGreeting }}</strong>
+              <small>حصن المسلم اليومي</small>
+            </div>
           </RouterLink>
-          <RouterLink to="/tools?tab=azkar" class="dc-pill">
-            <i class="ti" :class="isMorning ? 'ti-sunrise' : 'ti-moon-stars'" aria-hidden="true"></i>
-            {{ dailyGreeting }}
+
+          <RouterLink to="/tools?tab=prayer" class="bs-tile teal">
+            <span class="bst-ico"><i class="ti ti-clock"></i></span>
+            <div class="bst-txt">
+              <strong>مواقيت الصلاة</strong>
+              <small>والسبحة وحاسبة الزكاة</small>
+            </div>
           </RouterLink>
-          <RouterLink to="/tools?tab=prayer" class="dc-pill">
-            <i class="ti ti-clock" aria-hidden="true"></i>
-            مواقيت الصلاة
-          </RouterLink>
-          <RouterLink to="/ask" class="dc-pill accent">
-            <i class="ti ti-message-question" aria-hidden="true"></i>
-            اسأل الشيخ / اقترح موضوعًا
+
+          <RouterLink to="/ask" class="bs-tile gold">
+            <span class="bst-ico"><i class="ti ti-message-question"></i></span>
+            <div class="bst-txt">
+              <strong>اسأل الشيخ</strong>
+              <small>أو اقترح موضوعًا</small>
+            </div>
           </RouterLink>
         </div>
-      </div>
 
-      <div v-if="dailyQuote" class="dc-quote">
-        <div class="dc-q-body">
-          <span class="dc-q-lbl">فائدة اليوم</span>
-          <h3>{{ dailyQuote.title }}</h3>
-          <p v-if="dailyQuote.excerpt">{{ dailyQuote.excerpt }}</p>
-        </div>
-        <div class="dc-q-acts">
-          <button type="button" class="btn btn-primary" @click="activePostId = dailyQuote.id">
-            اقرأ كاملة
-          </button>
-          <button type="button" class="btn btn-soft" :disabled="cardBusy" @click="shareDailyQuoteCard">
-            <i class="ti ti-photo-share" aria-hidden="true"></i>
-            {{ cardBusy ? 'جاري...' : 'بطاقة صورة' }}
-          </button>
+        <div v-if="counts.audios || counts.posts || counts.books" class="bs-stats">
+          <RouterLink to="/audio" class="bs-stat">
+            <strong>{{ toArDigits(counts.audios || 0) }}</strong>
+            <span>صوتية</span>
+          </RouterLink>
+          <RouterLink to="/videos" class="bs-stat">
+            <strong>{{ toArDigits(counts.videos || 0) }}</strong>
+            <span>مرئية</span>
+          </RouterLink>
+          <RouterLink to="/posts" class="bs-stat">
+            <strong>{{ toArDigits(counts.posts || 0) }}</strong>
+            <span>منشور</span>
+          </RouterLink>
+          <RouterLink to="/books" class="bs-stat">
+            <strong>{{ toArDigits(counts.books || 0) }}</strong>
+            <span>كتاب</span>
+          </RouterLink>
         </div>
       </div>
     </section>
 
     <StateView :loading="home.loading.value" :error="home.error.value" skeleton="page" @retry="home.reload">
-      <!-- ٣. أحدث المنشورات والخواطر (تفتح في البوب أب مباشرة) -->
-      <section v-if="latestPosts.length" class="section" aria-labelledby="posts-title">
-        <div class="section-head">
-          <h2 id="posts-title">أحدث الخواطر والمنشورات</h2>
-          <RouterLink to="/posts">كل المنشورات ←</RouterLink>
-        </div>
-        <div class="posts-row">
-          <a
-            v-for="p in latestPosts"
-            :key="p.id"
-            :href="`/posts/${p.id}`"
-            class="mini-post"
-            @click.prevent="activePostId = p.id"
-          >
-            <div class="mp-meta">
-              <span v-if="p.topic" class="pill">{{ p.topic.name }}</span>
-              <span class="mp-date"><i class="ti ti-calendar"></i> {{ formatDate(p.date) }}</span>
-            </div>
-            <h3>{{ p.title }}</h3>
-            <p v-if="p.excerpt">{{ p.excerpt }}</p>
-            <span class="mp-more">اقرأ الآن <i class="ti ti-arrow-left"></i></span>
-          </a>
-        </div>
-      </section>
-
-      <!-- ٤. أحدث الصوتيات (تشغيل بضغطة واحدة) -->
-      <section v-if="latestAudios.length" class="section" aria-labelledby="audios-title">
-        <div class="section-head">
-          <h2 id="audios-title">أحدث الصوتيات</h2>
-          <RouterLink to="/audio">كل الصوتيات ←</RouterLink>
-        </div>
-        <div class="audio-list">
-          <div v-for="a in latestAudios" :key="a.id" class="audio-row">
-            <button
-              type="button"
-              class="play-dot"
-              :class="{ on: player.track?.id === a.id && player.playing && !player.isLive }"
-              :aria-label="`تشغيل ${a.title}`"
-              @click="playAudioItem(a)"
-            >
-              <i class="ti" :class="player.track?.id === a.id && player.playing && !player.isLive ? 'ti-player-pause-filled' : 'ti-player-play-filled'"></i>
-            </button>
-            <RouterLink :to="`/audio/${a.id}`" class="ar-info">
-              <strong>{{ a.title }}</strong>
-              <span>
-                <template v-if="a.topic">{{ a.topic.name }} · </template>
-                {{ formatDate(a.date) }}
-              </span>
-            </RouterLink>
-            <span v-if="a.duration" class="ar-dur">{{ clock(a.duration) }}</span>
+      <!-- ٢. صف ذكي: أحدث الصوتيات + أحدث الخواطر -->
+      <div class="split-2">
+        <section v-if="latestAudios.length" class="section" aria-labelledby="audios-title">
+          <div class="section-head">
+            <h2 id="audios-title">أحدث الصوتيات</h2>
+            <RouterLink to="/audio">كل الصوتيات ←</RouterLink>
           </div>
-        </div>
-      </section>
+          <div class="audio-list">
+            <div
+              v-for="a in latestAudios.slice(0, 6)"
+              :key="a.id"
+              class="audio-row"
+              :class="{ playing: player.track?.id === a.id && !player.isLive }"
+            >
+              <button
+                type="button"
+                class="play-dot"
+                :class="{ on: player.track?.id === a.id && player.playing && !player.isLive }"
+                :aria-label="`تشغيل ${a.title}`"
+                @click="playAudioItem(a)"
+              >
+                <span v-if="player.track?.id === a.id && player.playing && !player.isLive" class="h-eq" aria-hidden="true">
+                  <i></i><i></i><i></i>
+                </span>
+                <i v-else class="ti ti-player-play-filled"></i>
+              </button>
+              <RouterLink :to="`/audio/${a.id}`" class="ar-info">
+                <strong>{{ a.title }}</strong>
+                <span>
+                  <template v-if="a.topic">{{ a.topic.name }} · </template>
+                  {{ formatDate(a.date) }}
+                </span>
+              </RouterLink>
+              <span v-if="a.duration" class="ar-dur">{{ clock(a.duration) }}</span>
+            </div>
+          </div>
+        </section>
 
-      <!-- ٥. أحدث المرئيات -->
+        <section v-if="latestPosts.length" class="section" aria-labelledby="posts-title">
+          <div class="section-head">
+            <h2 id="posts-title">أحدث الخواطر والمنشورات</h2>
+            <RouterLink to="/posts">كل المنشورات ←</RouterLink>
+          </div>
+          <div class="posts-stack">
+            <a
+              v-for="p in latestPosts.slice(0, 3)"
+              :key="p.id"
+              :href="`/posts/${p.id}`"
+              class="mini-post"
+              @click.prevent="activePostId = p.id"
+            >
+              <div class="mp-meta">
+                <span v-if="p.topic" class="pill">{{ p.topic.name }}</span>
+                <span class="mp-date">{{ formatDate(p.date) }}</span>
+              </div>
+              <h3>{{ p.title }}</h3>
+              <p v-if="p.excerpt">{{ p.excerpt }}</p>
+            </a>
+          </div>
+        </section>
+      </div>
+
+      <!-- ٣. أحدث المرئيات -->
       <section v-if="latestVideos.length" class="section" aria-labelledby="videos-title">
         <div class="section-head">
           <h2 id="videos-title">أحدث المرئيات</h2>
@@ -280,29 +284,38 @@ async function shareDailyQuoteCard() {
         </div>
       </section>
 
-      <!-- ٦. مختارات من المكتبة الأزهرية والتراثية -->
+      <!-- ٤. مختارات من المكتبة الأزهرية والتراثية (بأغلفة الكتب ذات الكعب الملوّن) -->
       <section v-if="featuredBooks.length" class="section" aria-labelledby="books-title">
         <div class="section-head">
           <h2 id="books-title">من المكتبة الأزهرية والتراثية</h2>
           <RouterLink to="/books">تصفح المكتبة ←</RouterLink>
         </div>
         <div class="books-row">
-          <RouterLink v-for="b in featuredBooks" :key="b.id" :to="`/books/${b.id}`" class="mini-book">
-            <span class="pill">{{ b.category_name }}</span>
-            <h3>{{ b.title }}</h3>
-            <p>{{ b.author }} <span v-if="b.author_death">(ت {{ toArDigits(b.author_death) }} هـ)</span></p>
-            <span class="mp-more">افتح الكتاب <i class="ti ti-arrow-left"></i></span>
+          <RouterLink
+            v-for="(b, idx) in featuredBooks"
+            :key="b.id"
+            :to="`/books/${b.id}`"
+            class="book-cover"
+            :style="{ '--spine': SPINE_COLORS[idx % SPINE_COLORS.length] }"
+          >
+            <span class="bc-spine" aria-hidden="true"></span>
+            <div class="bc-inner">
+              <span class="pill">{{ b.category_name }}</span>
+              <h3>{{ b.title }}</h3>
+              <p>{{ b.author }} <span v-if="b.author_death">(ت {{ toArDigits(b.author_death) }} هـ)</span></p>
+              <span class="mp-more">افتح الكتاب <i class="ti ti-arrow-left"></i></span>
+            </div>
           </RouterLink>
         </div>
       </section>
 
-      <!-- ٧. السلاسل العلمية المختارة -->
+      <!-- ٥. السلاسل العلمية المختارة -->
       <section v-if="series.length" class="section" aria-labelledby="series-title">
         <div class="section-head">
           <h2 id="series-title">سلاسل علمية مختارة</h2>
           <RouterLink to="/lessons">كل السلاسل ←</RouterLink>
         </div>
-        <div class="grid-cards series-row">
+        <div class="grid-cards">
           <SeriesCard v-for="s in series" :key="s.id" :series="s" />
         </div>
       </section>
@@ -322,157 +335,184 @@ async function shareDailyQuoteCard() {
 </template>
 
 <style scoped>
-.home-page { gap: 28px; }
+.home-bento { gap: 28px; }
 
-/* ١. البطاقة الترحيبية */
-.welcome-hero {
-  background: linear-gradient(135deg, var(--primary-soft), var(--card) 68%);
-  border: 1px solid var(--border);
+/* ١. Bento Hero */
+.bento-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 16px;
+}
+
+.bento-main {
+  padding: 26px 28px;
   border-radius: 24px;
-  padding: 28px 30px;
-  box-shadow: var(--shadow-sm);
-  display: flex; flex-direction: column; gap: 22px;
+  background: linear-gradient(140deg, #1b5241 0%, #26604f 58%, #163d31 100%);
+  color: #f4faf7;
+  box-shadow: 0 14px 36px rgba(24, 66, 53, 0.24);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
 }
-.wh-top { display: flex; flex-direction: column; gap: 12px; max-width: 720px; }
-.wh-badge {
-  display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
-  font-size: 13px; font-weight: 600; color: var(--primary);
-  background: var(--card); border: 1px solid var(--border);
-  padding: 4px 12px; border-radius: 999px;
+.bm-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
 }
-.welcome-hero h1 { font-size: clamp(22px, 3vw, 30px); line-height: 1.4; margin: 0; color: var(--text); }
-.wh-lead { font-size: 15.5px; line-height: 1.8; color: var(--text-2); margin: 0; }
+.bm-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+}
+.bm-topic { font-size: 12.5px; opacity: 0.82; }
+.bm-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  color: #b7e6d6;
+  margin-top: 6px;
+}
+.bento-main h1 {
+  font-size: clamp(22px, 2.4vw, 27px);
+  line-height: 1.4;
+  color: #ffffff;
+  margin: 0;
+}
+.bm-lead {
+  font-size: 14.5px;
+  line-height: 1.8;
+  color: rgba(244, 250, 247, 0.88);
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  margin: 0;
+}
+.bm-acts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 10px;
+}
+.bm-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 39px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: transform 0.14s var(--ease), background 0.15s ease;
+}
+.bm-btn:active { transform: scale(0.97); }
+.bm-btn.solid { background: #ffffff; color: #1b5241; }
+.bm-btn.solid:hover { background: #edf7f3; }
+.bm-btn.glass {
+  background: rgba(255, 255, 255, 0.14);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.bm-btn.glass:hover { background: rgba(255, 255, 255, 0.22); }
 
-.wh-search {
-  display: flex; align-items: center; gap: 8px;
-  height: 46px; padding: 0 6px 0 14px; border-radius: 999px;
-  background: var(--card); border: 1px solid var(--border);
-  max-width: 540px; margin-top: 4px;
+/* Bento Side Column */
+.bento-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
 }
-.wh-search:focus-within { border-color: var(--primary); }
-.wh-search .ti { color: var(--text-3); font-size: 19px; margin-inline-start: 6px; }
-.wh-search input { flex: 1; min-width: 0; border: 0; background: none; outline: none; font-size: 14.5px; color: var(--text); }
-.wh-search button {
-  height: 34px; padding: 0 18px; border-radius: 999px;
-  background: var(--primary); color: var(--on-primary); font-size: 13.5px; font-weight: 600;
+.bs-tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  flex: 1;
 }
-
-.wh-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 2px; }
-.btn {
-  display: inline-flex; align-items: center; gap: 7px;
-  height: 40px; padding: 0 18px; border-radius: 999px;
-  font-size: 14px; font-weight: 600;
-  transition: transform .12s ease, background .15s ease;
-}
-.btn:active { transform: scale(0.98); }
-.btn-primary { background: var(--primary); color: var(--on-primary); }
-.btn-soft { background: var(--card); color: var(--primary); border: 1px solid var(--border); }
-.btn-soft.is-live { background: var(--primary-soft); border-color: var(--primary); }
-
-.wh-stats {
-  display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px;
-  padding-top: 16px; border-top: 1px solid var(--border);
-}
-.stat-pill {
-  display: flex; flex-direction: column; gap: 2px;
-  padding: 10px 14px; border-radius: 14px;
-  background: color-mix(in srgb, var(--card) 82%, transparent);
-  border: 1px solid var(--border);
-  transition: border-color .15s ease;
-}
-.stat-pill:hover { border-color: var(--primary); }
-.stat-pill strong { font-size: 20px; font-weight: 700; color: var(--primary); }
-.stat-pill span { font-size: 12.5px; color: var(--text-3); }
-
-/* ١.٥ بطاقة يومك في بصائر */
-.daily-card {
+.bs-tile {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  padding: 14px;
+  border-radius: 18px;
   background: var(--card);
   border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 20px 22px;
   box-shadow: var(--shadow-sm);
-  display: flex; flex-direction: column; gap: 16px;
+  transition: transform 0.15s var(--ease), border-color 0.15s ease, box-shadow 0.15s ease;
 }
-.dc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
-.dc-head h2 { font-size: 17px; display: inline-flex; align-items: center; gap: 7px; color: var(--text); margin: 0; }
-.dc-head h2 .ti { color: var(--primary); font-size: 20px; }
-.dc-links { display: flex; flex-wrap: wrap; gap: 8px; }
-.dc-pill {
-  display: inline-flex; align-items: center; gap: 6px;
-  padding: 6px 12px; border-radius: 999px;
-  background: var(--surface); border: 1px solid var(--border);
-  font-size: 13px; font-weight: 500; color: var(--text-2);
-  transition: border-color .15s ease, color .15s ease;
+.bs-tile:hover {
+  transform: translateY(-2px);
+  border-color: var(--primary);
+  box-shadow: var(--shadow-md);
 }
-.dc-pill:hover { border-color: var(--primary); color: var(--primary); }
-.dc-pill.accent { background: var(--primary-soft); border-color: transparent; color: var(--primary); }
-.dc-quote {
-  display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap;
-  padding: 16px 18px; border-radius: 15px;
-  background: var(--surface); border: 1px solid var(--border);
-}
-.dc-q-body { flex: 1; min-width: 220px; display: flex; flex-direction: column; gap: 4px; }
-.dc-q-lbl { font-size: 11.5px; font-weight: 700; color: var(--primary); }
-.dc-q-body h3 { font-size: 16px; margin: 0; color: var(--text); }
-.dc-q-body p {
-  font-size: 13.5px; color: var(--text-2); margin: 0; line-height: 1.75;
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.dc-q-acts { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
-
-/* ٢. خريطة الموقع (٦ بوابات) */
-.portal-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.portal-card {
-  display: flex; align-items: center; gap: 12px;
-  padding: 15px 16px; border-radius: 16px;
-  background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
-  transition: transform .14s ease, border-color .15s ease, box-shadow .15s ease;
-}
-.portal-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
-.p-ico {
-  width: 44px; height: 44px; border-radius: 13px; flex-shrink: 0;
-  background: var(--primary-soft); color: var(--primary);
+.bst-ico {
+  width: 42px; height: 42px; border-radius: 13px; flex-shrink: 0;
   display: grid; place-items: center; font-size: 21px;
 }
-.p-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.p-txt strong { font-size: 15px; font-weight: 700; color: var(--text); }
-.p-txt small { font-size: 12.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bs-tile.emerald .bst-ico { background: #dff2eb; color: #1f6450; }
+.bs-tile.amber .bst-ico { background: #fdf1d6; color: #9a6700; }
+.bs-tile.teal .bst-ico { background: #dcf1f3; color: #0f6b78; }
+.bs-tile.gold .bst-ico { background: #f3ecd9; color: #7d5f27; }
 
-/* الأقسام المشتركة */
+:root[data-theme="dark"] .bs-tile.emerald .bst-ico { background: #19362c; color: #82cbb3; }
+:root[data-theme="dark"] .bs-tile.amber .bst-ico { background: #362a14; color: #f0c975; }
+:root[data-theme="dark"] .bs-tile.teal .bst-ico { background: #143238; color: #7bd2de; }
+:root[data-theme="dark"] .bs-tile.gold .bst-ico { background: #332b19; color: #dfc282; }
+
+.bst-txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.bst-txt strong { font-size: 14px; font-weight: 700; color: var(--text); }
+.bst-txt small { font-size: 11.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.bs-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow-sm);
+}
+.bs-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  padding: 4px;
+  border-radius: 10px;
+  transition: background 0.14s ease;
+}
+.bs-stat:hover { background: var(--surface); }
+.bs-stat strong { font-size: 18px; font-weight: 700; color: var(--primary); }
+.bs-stat span { font-size: 11.5px; color: var(--text-3); }
+
+/* ٢. Split Audios + Posts */
+.split-2 {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
 .section { display: flex; flex-direction: column; gap: 14px; }
 .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.section-head h2 { font-size: 19px; margin: 0; color: var(--text); }
+.section-head h2 { font-size: 19px; font-weight: 700; margin: 0; color: var(--text); }
 .section-head a { font-size: 13.5px; font-weight: 600; color: var(--primary); }
 .pill {
   font-size: 11.5px; font-weight: 600; color: var(--primary);
   background: var(--primary-soft); padding: 2px 10px; border-radius: 999px; align-self: flex-start;
 }
 
-/* ٣. المنشورات */
-.posts-row { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
-.mini-post {
-  display: flex; flex-direction: column; gap: 10px;
-  padding: 18px 20px; border-radius: 18px;
-  background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
-  transition: transform .15s ease, border-color .15s ease;
-}
-.mini-post:hover { transform: translateY(-2px); border-color: var(--primary); }
-.mp-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.mp-date { font-size: 12px; color: var(--text-3); display: inline-flex; align-items: center; gap: 4px; }
-.mini-post h3 {
-  font-size: 16.5px; line-height: 1.5; margin: 0; color: var(--text);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
-}
-.mini-post p {
-  font-size: 13.5px; line-height: 1.8; color: var(--text-2); margin: 0; flex: 1;
-  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
-}
-.mp-more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--primary); margin-top: auto; }
-
-/* ٤. الصوتيات */
 .audio-list {
   display: flex; flex-direction: column;
-  background: var(--card); border: 1px solid var(--border); border-radius: 18px; overflow: hidden;
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: 20px; box-shadow: var(--shadow-sm); overflow: hidden;
 }
 .audio-row {
   display: flex; align-items: center; gap: 12px;
@@ -481,59 +521,82 @@ async function shareDailyQuoteCard() {
 }
 .audio-row:last-child { border-bottom: 0; }
 .audio-row:hover { background: var(--surface); }
+.audio-row.playing { background: color-mix(in srgb, var(--primary-soft) 55%, transparent); }
 .play-dot {
-  width: 38px; height: 38px; border-radius: 50%; flex-shrink: 0;
+  width: 40px; height: 40px; border-radius: 13px; flex-shrink: 0;
   background: var(--primary-soft); color: var(--primary);
   display: grid; place-items: center; font-size: 16px;
   transition: background .15s ease, color .15s ease;
 }
 .play-dot.on, .play-dot:hover { background: var(--primary); color: var(--on-primary); }
 .ar-info { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
-.ar-info strong { font-size: 14.5px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ar-info span { font-size: 12.5px; color: var(--text-3); }
-.ar-dur { font-size: 12.5px; color: var(--text-3); flex-shrink: 0; }
+.ar-info strong { font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ar-info span { font-size: 12px; color: var(--text-3); }
+.ar-dur { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; flex-shrink: 0; }
 
-/* ٥. المرئيات */
+.h-eq { display: inline-flex; align-items: flex-end; gap: 2px; height: 13px; }
+.h-eq i { display: block; width: 2.5px; border-radius: 2px; background: currentColor; animation: hEq 0.75s ease-in-out infinite alternate; }
+.h-eq i:nth-child(1) { height: 5px; animation-delay: 0s; }
+.h-eq i:nth-child(2) { height: 13px; animation-delay: 0.18s; }
+.h-eq i:nth-child(3) { height: 8px; animation-delay: 0.36s; }
+@keyframes hEq { from { transform: scaleY(0.32); } to { transform: scaleY(1); } }
+
+.posts-stack { display: flex; flex-direction: column; gap: 12px; }
+.mini-post {
+  display: flex; flex-direction: column; gap: 7px;
+  padding: 16px 18px; border-radius: 18px;
+  background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  transition: transform .15s var(--ease), border-color .15s ease, box-shadow .15s ease;
+}
+.mini-post:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+.mp-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.mp-date { font-size: 12px; color: var(--text-3); }
+.mini-post h3 {
+  font-size: 15.5px; font-weight: 700; line-height: 1.45; margin: 0; color: var(--text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.mini-post p {
+  font-size: 13px; line-height: 1.7; color: var(--text-2); margin: 0;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+
+/* ٣. المرئيات */
 .videos-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
 .v-card {
   display: flex; flex-direction: column; gap: 10px;
-  background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+  background: var(--card); border: 1px solid var(--border); border-radius: 18px;
   overflow: hidden; box-shadow: var(--shadow-sm);
-  transition: transform .15s ease, border-color .15s ease;
+  transition: transform .15s var(--ease), border-color .15s ease, box-shadow .15s ease;
 }
-.v-card:hover { transform: translateY(-2px); border-color: var(--primary); }
+.v-card:hover { transform: translateY(-2px); border-color: var(--primary); box-shadow: var(--shadow-md); }
 .v-body { padding: 0 14px 14px; display: flex; flex-direction: column; gap: 4px; }
 .v-body h3 {
-  font-size: 14.5px; line-height: 1.5; margin: 0; color: var(--text);
+  font-size: 14.5px; font-weight: 600; line-height: 1.5; margin: 0; color: var(--text);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .v-body span { font-size: 12px; color: var(--text-3); }
 
-/* ٦. المكتبة التراثية */
+/* ٤. أغلفة الكتب ذات الكعب الملوّن */
 .books-row { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; }
-.mini-book {
-  display: flex; flex-direction: column; gap: 8px;
-  padding: 16px 18px; border-radius: 16px;
+.book-cover {
+  display: flex;
+  border-radius: 18px 6px 6px 18px;
   background: var(--card); border: 1px solid var(--border);
-  box-shadow: var(--shadow-sm);
-  transition: transform .15s ease, border-color .15s ease;
+  box-shadow: var(--shadow-sm); overflow: hidden;
+  transition: transform .16s var(--ease), border-color .16s ease, box-shadow .16s ease;
 }
-.mini-book:hover { transform: translateY(-2px); border-color: var(--primary); }
-.mini-book h3 {
-  font-size: 15px; line-height: 1.5; margin: 0; color: var(--text);
+.book-cover:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: var(--shadow-md); }
+.bc-spine { width: 11px; flex-shrink: 0; background: var(--spine, var(--primary)); }
+.bc-inner { flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.bc-inner h3 {
+  font-size: 15px; font-weight: 700; line-height: 1.48; margin: 0; color: var(--text);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.mini-book p { font-size: 12.5px; color: var(--text-3); margin: 0; flex: 1; }
+.bc-inner p { font-size: 12.5px; color: var(--text-3); margin: 0; flex: 1; }
+.mp-more { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 600; color: var(--primary); margin-top: auto; }
 
-@media (max-width: 1024px) {
-  .portal-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .posts-row { grid-template-columns: 1fr; }
+@media (max-width: 1140px) {
+  .bento-hero, .split-2 { grid-template-columns: 1fr; }
   .videos-row, .books-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@media (max-width: 640px) {
-  .welcome-hero { padding: 20px 18px; border-radius: 18px; }
-  .wh-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .portal-card { padding: 12px; }
-  .videos-row, .books-row { grid-template-columns: 1fr; }
 }
 </style>
