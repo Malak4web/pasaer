@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useSiteStore } from '@/stores/site'
 import { usePlayerStore } from '@/stores/player'
 import { useSavedStore } from '@/stores/saved'
+import { useStudyNotesStore } from '@/stores/studyNotes'
 import { useVideoStore } from '@/stores/videos'
 import { useQuranStore } from '@/stores/quran'
 import { useThemeStore } from '@/stores/theme'
@@ -15,6 +16,7 @@ const route = useRoute()
 const store = useSiteStore()
 const player = usePlayerStore()
 const saved = useSavedStore()
+const studyNotes = useStudyNotesStore()
 const vs = useVideoStore()
 const quran = useQuranStore()
 const theme = useThemeStore()
@@ -68,6 +70,18 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
         <span v-if="player.isLive && player.playing" class="live-dot"></span>
         <i v-else class="ti ti-radio" aria-hidden="true"></i>
         <span>{{ player.isLive && player.playing ? 'بث مباشر · إيقاف' : 'إذاعة القرآن' }}</span>
+      </button>
+
+      <button
+        type="button"
+        class="icon-btn"
+        :class="{ active: studyNotes.isOpen }"
+        title="دفتر طالب العلم"
+        aria-label="دفتر طالب العلم"
+        @click="studyNotes.toggle()"
+      >
+        <i class="ti ti-notebook" aria-hidden="true"></i>
+        <span v-if="studyNotes.notes.length > 0" class="cnt-badge">{{ toArDigits(studyNotes.notes.length) }}</span>
       </button>
 
       <RouterLink to="/saved" class="icon-btn" title="محفوظاتي" aria-label="محفوظاتي">

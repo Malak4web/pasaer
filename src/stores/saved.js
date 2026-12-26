@@ -15,6 +15,7 @@ const ALL_BACKUP_KEYS = [
   'basaer:books:saved',
   'basaer:lessons:read',
   'basaer:notes',
+  'basaer:study-notes',
   'basaer:videos:saved',
   'basaer:videos:watched',
   'basaer:library:recents',

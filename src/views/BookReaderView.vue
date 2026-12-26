@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
 import { useSiteStore } from '@/stores/site'
 import { useSavedStore } from '@/stores/saved'
+import { useStudyNotesStore } from '@/stores/studyNotes'
 import { useThemeStore } from '@/stores/theme'
 import { usePageTitle, useJsonLd } from '@/utils/usePageTitle'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
@@ -15,12 +16,10 @@ const route = useRoute()
 const router = useRouter()
 const site = useSiteStore()
 const savedStore = useSavedStore()
+const studyNotes = useStudyNotesStore()
 const themeStore = useThemeStore()
 const cardBusy = ref(false)
 const focusMode = ref(false)
-const noteOpen = ref(false)
-const noteDraft = ref('')
-const noteSaved = ref(false)
 
 function toggleFocusMode() {
   focusMode.value = !focusMode.value
@@ -195,24 +194,40 @@ async function savePageAsCard() {
   }
 }
 
-const pageNoteKey = computed(() => `book:${bookId.value}:p${currentPage.value}`)
-watch([bookId, currentPage], () => {
-  const existing = savedStore.getNote(pageNoteKey.value)
-  noteDraft.value = existing?.text || ''
-  noteSaved.value = false
-}, { immediate: true })
+const bookNotesCount = computed(() => (book.value ? studyNotes.countForBook(book.value.id) : 0))
 
-function savePageNote() {
+watch(
+  () => [book.value, currentPage.value, pageData.value],
+  () => {
+    if (!book.value) return
+    studyNotes.setContext({
+      bookId: book.value.id,
+      bookTitle: book.value.title,
+      author: book.value.author || '',
+      page: currentPage.value,
+      vol: pageData.value?.meta?.vol || '',
+      bookPage: pageData.value?.meta?.page || currentPage.value,
+    })
+  },
+  { immediate: true }
+)
+
+function quickPinToNotebook() {
   if (!book.value) return
-  savedStore.saveNote({
-    key: pageNoteKey.value,
-    title: `${book.value.title} — ص ${toArDigits(currentPage.value)}`,
-    kind: 'book',
-    url: `/books/${book.value.id}?pg=${currentPage.value}`,
-    text: noteDraft.value,
-  })
-  noteSaved.value = true
-  setTimeout(() => (noteSaved.value = false), 1800)
+  const selected = (window.getSelection?.()?.toString() || '').trim()
+  studyNotes.open(`فوائد: ${book.value.title}`)
+  studyNotes.addCitationToActive(
+    {
+      bookId: book.value.id,
+      bookTitle: book.value.title,
+      author: book.value.author || '',
+      page: currentPage.value,
+      vol: pageData.value?.meta?.vol || '',
+      bookPage: pageData.value?.meta?.page || currentPage.value,
+      quote: selected,
+    },
+    { appendQuote: Boolean(selected) }
+  )
 }
 
 function onKey(e) {
@@ -225,11 +240,12 @@ onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => {
   window.removeEventListener('keydown', onKey)
   document.body.classList.remove('focus-reading')
+  studyNotes.clearContext()
 })
 </script>
 
 <template>
-  <div class="page reader-page">
+  <div class="page reader-page" :class="{ 'notebook-open': studyNotes.isOpen }">
     <StateView :loading="loadingBook" :error="bookError" skeleton="page" @retry="loadBook">
       <template v-if="book">
         <!-- شريط القارئ العلوي -->
@@ -260,8 +276,17 @@ onBeforeUnmount(() => {
             <button type="button" class="tool-btn" :class="{ on: focusMode }" title="وضع القراءة المركّز" aria-label="وضع القراءة المركّز" @click="toggleFocusMode">
               <i class="ti" :class="focusMode ? 'ti-minimize' : 'ti-maximize'"></i>
             </button>
-            <button type="button" class="tool-btn" :class="{ on: noteOpen || !!savedStore.getNote(pageNoteKey) }" title="دفتر فوائد الصفحة" aria-label="إضافة فائدة أو ملاحظة" @click="noteOpen = !noteOpen">
+            <button
+              type="button"
+              class="tool-btn"
+              :class="{ on: studyNotes.isOpen || bookNotesCount > 0 }"
+              title="فتح دفتر طالب العلم بجانب الكتاب"
+              aria-label="دفتر طالب العلم"
+              @click="studyNotes.toggle()"
+            >
               <i class="ti ti-notebook"></i>
+              <span>دفتر التدوين</span>
+              <span v-if="bookNotesCount > 0" class="tb-cnt">{{ toArDigits(bookNotesCount) }}</span>
             </button>
             <button
               type="button"
@@ -356,11 +381,22 @@ onBeforeUnmount(() => {
                   صفحة {{ toArDigits(pageData?.meta?.page || currentPage) }}
                   <span class="of-total">من {{ toArDigits(book.total_pages) }}</span>
                 </span>
-                <form class="jump-form" @submit.prevent="goToPage(pageInput)">
-                  <label>انتقال:</label>
-                  <input v-model="pageInput" type="number" min="1" :max="book.total_pages" />
-                  <button type="submit">اذهب</button>
-                </form>
+                <div class="paper-bar-acts">
+                  <button
+                    type="button"
+                    class="pin-note-btn"
+                    title="اربط هذه الصفحة (أو النص المحدد) بدفتر التدوين"
+                    @click="quickPinToNotebook"
+                  >
+                    <i class="ti ti-pin"></i>
+                    <span>ربط بالدفتر</span>
+                  </button>
+                  <form class="jump-form" @submit.prevent="goToPage(pageInput)">
+                    <label>انتقال:</label>
+                    <input v-model="pageInput" type="number" min="1" :max="book.total_pages" />
+                    <button type="submit">اذهب</button>
+                  </form>
+                </div>
               </div>
 
               <div v-if="loadingPage" class="page-loading">
@@ -382,21 +418,6 @@ onBeforeUnmount(() => {
                 v-html="pageData?.text || '<p>لا يوجد نص في هذه الصفحة.</p>'"
               ></div>
 
-              <!-- دفتر فوائد الصفحة -->
-              <section v-if="noteOpen" class="note-box" aria-label="ملاحظاتك على الصفحة">
-                <div class="note-head">
-                  <strong><i class="ti ti-notebook"></i> فائدة / ملاحظة شخصية على هذه الصفحة</strong>
-                  <span class="note-hint">تُحفظ محليًا في محفوظاتك وتُصدَّر مع النسخة الاحتياطية</span>
-                </div>
-                <textarea v-model="noteDraft" rows="3" placeholder="دوّن فائدة أو تلخيصًا أو موضعًا تريد الرجوع إليه..."></textarea>
-                <div class="note-acts">
-                  <button type="button" class="nav-btn primary" @click="savePageNote">
-                    <i class="ti" :class="noteSaved ? 'ti-check' : 'ti-device-floppy'"></i>
-                    {{ noteSaved ? 'تم الحفظ' : 'حفظ الفائدة' }}
-                  </button>
-                </div>
-              </section>
-
               <!-- أزرار التقليب السفلية -->
               <footer class="paper-nav">
                 <button type="button" class="nav-btn" :disabled="currentPage <= 1" @click="goToPage(currentPage - 1)">
@@ -416,7 +437,33 @@ onBeforeUnmount(() => {
 </template>
 
 <style scoped>
-.reader-page { gap: 18px; }
+.reader-page { gap: 18px; transition: padding-inline-end 0.22s var(--ease); }
+@media (min-width: 1180px) {
+  .reader-page.notebook-open { max-width: none; padding-inline-end: 420px; }
+}
+.tb-cnt {
+  font-size: 11px;
+  font-weight: 700;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--primary);
+  color: var(--on-primary);
+}
+.paper-bar-acts { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.pin-note-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 12.5px;
+  font-weight: 700;
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.pin-note-btn:hover { background: var(--primary); color: var(--on-primary); }
 .r-top {
   display: flex; align-items: center; justify-content: space-between;
   flex-wrap: wrap; gap: 12px;

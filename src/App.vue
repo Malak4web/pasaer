@@ -4,6 +4,7 @@ import AppSidebar from './components/AppSidebar.vue'
 import TopBar from './components/TopBar.vue'
 import MobileNav from './components/MobileNav.vue'
 import AudioPlayer from './components/AudioPlayer.vue'
+import StudyNotebook from './components/StudyNotebook.vue'
 import { usePlayerStore } from './stores/player'
 import { useSiteStore } from './stores/site'
 import { useMobile } from './composables/useMobile'
@@ -27,6 +28,7 @@ useSiteStore().load()
       </main>
     </div>
     <AudioPlayer />
+    <StudyNotebook />
     <MobileNav />
   </div>
 </template>

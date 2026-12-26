@@ -5,6 +5,7 @@ import { usePlayerStore } from '@/stores/player'
 import MobileHeader from './MobileHeader.vue'
 import MobileTabBar from './MobileTabBar.vue'
 import MobileAudioPlayer from './MobileAudioPlayer.vue'
+import StudyNotebook from '@/components/StudyNotebook.vue'
 import './mobile.css'
 
 const route = useRoute()
@@ -39,6 +40,7 @@ const isImmersive = computed(() => route.name === 'quran' || route.name === 'boo
     </main>
 
     <MobileAudioPlayer />
+    <StudyNotebook />
     <MobileTabBar />
   </div>
 </template>
