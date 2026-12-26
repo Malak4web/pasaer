@@ -338,7 +338,7 @@ async function loadPageTafsirIfNeeded(pageNum) {
   }
 }
 
-function goToPage(p, highlightKey = null, autoPlay = false) {
+function goToPage(p, highlightKey = null, autoPlay = false, { scrollTop = true } = {}) {
   const target = Math.min(604, Math.max(1, Number(p) || 1))
   stopRecitation()
   currentPage.value = target
@@ -360,8 +360,13 @@ function goToPage(p, highlightKey = null, autoPlay = false) {
     if (highlightKey) {
       const el = document.getElementById(`ayah-${highlightKey}`)
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' })
-    } else {
-      window.scrollTo({ top: 0, behavior: 'instant' })
+    } else if (scrollTop) {
+      if (document.activeElement instanceof HTMLElement && document.activeElement.closest('.page-nav')) {
+        document.activeElement.blur()
+      }
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: 0, behavior: 'instant' })
+      })
     }
     if (autoPlay && pageAyahs.value.length) playAyahAt(0)
   })
@@ -678,6 +683,32 @@ onBeforeUnmount(() => {
           رواية {{ rw.short }}
         </option>
       </select>
+
+      <div class="quick-pager" role="group" aria-label="تقليب الصفحات السريع">
+        <button
+          type="button"
+          class="qp-btn"
+          title="الصفحة السابقة"
+          aria-label="الصفحة السابقة"
+          :disabled="currentPage <= 1"
+          @click="goToPage(currentPage - 1, null, false, { scrollTop: false })"
+        >
+          <i class="ti ti-chevron-right" aria-hidden="true"></i>
+        </button>
+        <button type="button" class="qp-num" title="انتقال لصفحة" @click="openDrawer('index')">
+          {{ toArDigits(currentPage) }}
+        </button>
+        <button
+          type="button"
+          class="qp-btn"
+          title="الصفحة التالية"
+          aria-label="الصفحة التالية"
+          :disabled="currentPage >= 604"
+          @click="goToPage(currentPage + 1, null, false, { scrollTop: false })"
+        >
+          <i class="ti ti-chevron-left" aria-hidden="true"></i>
+        </button>
+      </div>
 
       <div class="bar-acts">
         <button
@@ -1162,12 +1193,48 @@ onBeforeUnmount(() => {
 <style scoped>
 .quran-page { gap: 14px; padding-top: 16px; }
 
-/* شريط واحد نظيف فقط */
+/* شريط واحد نظيف ومثبّت للتقليب السريع */
 .mushaf-bar {
+  position: sticky;
+  top: 8px;
+  z-index: 14;
   display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
   padding: 10px 12px; border-radius: var(--radius);
-  background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm);
+  background: color-mix(in srgb, var(--card) 92%, transparent);
+  backdrop-filter: saturate(1.6) blur(14px);
+  -webkit-backdrop-filter: saturate(1.6) blur(14px);
+  border: 1px solid var(--border); box-shadow: var(--shadow-sm);
   max-width: 820px; width: 100%; margin: 0 auto;
+}
+.quick-pager {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.qp-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  color: var(--text);
+  transition: background 0.14s ease, color 0.14s ease;
+}
+.qp-btn:hover:not(:disabled) { background: var(--primary); color: var(--on-primary); }
+.qp-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+.qp-num {
+  min-width: 34px;
+  height: 34px;
+  padding: 0 6px;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: var(--primary);
+  font-variant-numeric: tabular-nums;
 }
 .index-btn {
   display: flex; align-items: center; gap: 10px;
@@ -1208,6 +1275,7 @@ onBeforeUnmount(() => {
   display: flex; flex-direction: column; gap: 20px;
   max-width: 820px; width: 100%; margin: 0 auto;
   box-shadow: var(--shadow-md);
+  overflow-anchor: none;
 }
 .mushaf-sheet.theme-light { background: #ffffff; color: #1b2420; }
 .mushaf-sheet.theme-paper { background: #fbf6ea; color: #2b2113; border-color: #e9dec5; }

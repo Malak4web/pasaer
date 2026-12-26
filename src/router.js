@@ -28,6 +28,7 @@ const router = createRouter({
   history: createWebHistory(),
   routes,
   scrollBehavior(to, from, saved) {
+    if (to.name === 'quran' && from.name === 'quran') return false
     return saved || { top: 0 }
   }
 })
