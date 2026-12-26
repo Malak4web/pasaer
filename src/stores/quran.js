@@ -24,6 +24,8 @@ export const useQuranStore = defineStore('quran', () => {
     riwayahId: 'ara-quranuthmanihaf',
     reciterId: 'ar.husary',
     tafsirId: 'ar.muyassar',
+    tafsirIds: ['ar.muyassar', 'ar.jalalayn'],
+    tafsirCompare: false,
     viewMode: 'mushaf', // 'mushaf' | 'verses'
     theme: 'paper', // 'light' | 'paper' | 'dark'
     fontSize: 28,
@@ -32,6 +34,12 @@ export const useQuranStore = defineStore('quran', () => {
     rate: 1
   })
   if (!savedPrefs.riwayahId) savedPrefs.riwayahId = 'ara-quranuthmanihaf'
+  if (!Array.isArray(savedPrefs.tafsirIds) || !savedPrefs.tafsirIds.length) {
+    savedPrefs.tafsirIds = [savedPrefs.tafsirId || 'ar.muyassar']
+  }
+  if (typeof savedPrefs.tafsirCompare !== 'boolean') {
+    savedPrefs.tafsirCompare = false
+  }
   if (savedPrefs.reciterId === 'ar.mahermuaiqly' || savedPrefs.reciterId === 'ar.yasseraldossari') {
     savedPrefs.reciterId = 'ar.husary'
   }

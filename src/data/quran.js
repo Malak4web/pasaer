@@ -34,11 +34,11 @@ export const JUZ_START_PAGES = [
 ]
 
 export const QURAN_TAFSIRS = [
-  { id: 'ar.muyassar', name: 'التفسير الميسّر' },
-  { id: 'ar.jalalayn', name: 'تفسير الجلالين' },
-  { id: 'ar.waseet', name: 'التفسير الوسيط' },
-  { id: 'ar.qurtubi', name: 'تفسير القرطبي' },
-  { id: 'ar.baghawi', name: 'تفسير البغوي' }
+  { id: 'ar.muyassar', name: 'التفسير الميسّر', short: 'الميسّر' },
+  { id: 'ar.jalalayn', name: 'تفسير الجلالين', short: 'الجلالين' },
+  { id: 'ar.waseet', name: 'التفسير الوسيط', short: 'الوسيط' },
+  { id: 'ar.qurtubi', name: 'تفسير القرطبي', short: 'القرطبي' },
+  { id: 'ar.baghawi', name: 'تفسير البغوي', short: 'البغوي' }
 ]
 
 // فهرس الأجزاء الثلاثين: رقم الجزء، السورة والآية الابتدائية، ونطاق السور للتحميل السريع

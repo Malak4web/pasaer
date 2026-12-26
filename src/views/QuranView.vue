@@ -181,7 +181,62 @@ const currentPage = ref(Math.min(604, Math.max(1, Number(route.query.page) || qs
 const pageInput = ref(currentPage.value)
 const selectedAyahKey = ref(null)
 const copiedAyah = ref(null)
-const pageTafsirMap = ref(new Map())
+// { [tafsirId]: Map<ayahKey, text> }
+const pageTafsirs = ref({})
+const tafsirLoading = ref(false)
+
+const activeTafsirIds = computed(() => {
+  if (qs.prefs.tafsirCompare) {
+    const list = qs.prefs.tafsirIds?.length ? qs.prefs.tafsirIds : [qs.prefs.tafsirId || 'ar.muyassar']
+    return list
+  }
+  return [qs.prefs.tafsirId || 'ar.muyassar']
+})
+
+function tafsirName(id) {
+  return QURAN_TAFSIRS.find((t) => t.id === id)?.name || ''
+}
+
+function isTafsirActive(id) {
+  return activeTafsirIds.value.includes(id)
+}
+
+function onTapTafsir(id) {
+  if (!qs.prefs.tafsirCompare) {
+    qs.prefs.tafsirId = id
+    return
+  }
+  const cur = [...(qs.prefs.tafsirIds || [])]
+  const idx = cur.indexOf(id)
+  if (idx >= 0) {
+    if (cur.length > 1) cur.splice(idx, 1)
+  } else {
+    cur.push(id)
+  }
+  qs.prefs.tafsirIds = cur
+  qs.prefs.tafsirId = cur[0]
+}
+
+function toggleTafsirCompare() {
+  qs.prefs.tafsirCompare = !qs.prefs.tafsirCompare
+  if (qs.prefs.tafsirCompare) {
+    const cur = [...(qs.prefs.tafsirIds || [qs.prefs.tafsirId || 'ar.muyassar'])]
+    if (qs.prefs.tafsirId && !cur.includes(qs.prefs.tafsirId)) cur.unshift(qs.prefs.tafsirId)
+    if (cur.length < 2) {
+      const second = QURAN_TAFSIRS.find((t) => !cur.includes(t.id))
+      if (second) cur.push(second.id)
+    }
+    qs.prefs.tafsirIds = cur
+  }
+}
+
+function selectAdjacentAyah(delta) {
+  if (!selectedAyahKey.value) return
+  const idx = pageAyahs.value.findIndex((a) => a.key === selectedAyahKey.value)
+  if (idx < 0) return
+  const next = pageAyahs.value[idx + delta]
+  if (next) selectedAyahKey.value = next.key
+}
 
 function stripLeadingBasmala(text, surahNumber, ayahInSurah) {
   if (surahNumber === 1 || surahNumber === 9 || ayahInSurah !== 1) return text
@@ -191,15 +246,27 @@ function stripLeadingBasmala(text, surahNumber, ayahInSurah) {
 const pageAyahs = computed(() => {
   const metaList = pagesMeta.value[currentPage.value] || []
   const rMap = activeRiwayahMap.value
-  const tMap = pageTafsirMap.value
+  const allTafsirs = pageTafsirs.value
+  const ids = activeTafsirIds.value
   const recId = qs.prefs.reciterId || 'ar.husary'
 
-  return metaList.map((m) => ({
-    ...m,
-    text: stripLeadingBasmala(rMap.get(m.key) || '', m.surahNumber, m.numberInSurah),
-    audio: `https://cdn.islamic.network/quran/audio/128/${recId}/${m.number}.mp3`,
-    tafsir: tMap.get(m.key) || ''
-  }))
+  return metaList.map((m) => {
+    const tafsirs = ids
+      .map((tid) => ({
+        id: tid,
+        name: tafsirName(tid),
+        text: allTafsirs[tid]?.get(m.key) || '',
+      }))
+      .filter((x) => x.text)
+
+    return {
+      ...m,
+      text: stripLeadingBasmala(rMap.get(m.key) || '', m.surahNumber, m.numberInSurah),
+      audio: `https://cdn.islamic.network/quran/audio/128/${recId}/${m.number}.mp3`,
+      tafsir: tafsirs[0]?.text || '',
+      tafsirs,
+    }
+  })
 })
 
 const pageSurahs = computed(() => {
@@ -233,25 +300,42 @@ const pageBlocks = computed(() => {
 })
 
 async function loadPageTafsirIfNeeded(pageNum) {
-  const tafId = qs.prefs.tafsirId || 'ar.muyassar'
-  const cacheKey = `${pageNum}:${tafId}`
-  if (tafsirCache.has(cacheKey)) {
-    pageTafsirMap.value = tafsirCache.get(cacheKey)
-    return
+  const ids = [...activeTafsirIds.value]
+  const missing = ids.filter((id) => !tafsirCache.has(`${pageNum}:${id}`))
+
+  const syncState = () => {
+    if (currentPage.value !== pageNum) return
+    const next = {}
+    for (const id of activeTafsirIds.value) {
+      const cached = tafsirCache.get(`${pageNum}:${id}`)
+      if (cached) next[id] = cached
+    }
+    pageTafsirs.value = next
   }
+
+  syncState()
+  if (!missing.length) return
+
+  tafsirLoading.value = true
   try {
-    const res = await fetch(`https://api.alquran.cloud/v1/page/${pageNum}/${tafId}`)
-    if (!res.ok) return
-    const json = await res.json()
-    const m = new Map()
-    for (const a of json.data?.ayahs || []) {
-      m.set(`${a.surah?.number}:${a.numberInSurah}`, a.text || '')
-    }
-    tafsirCache.set(cacheKey, m)
-    if (currentPage.value === pageNum && qs.prefs.tafsirId === tafId) {
-      pageTafsirMap.value = m
-    }
-  } catch {}
+    await Promise.all(
+      missing.map(async (tafId) => {
+        try {
+          const res = await fetch(`https://api.alquran.cloud/v1/page/${pageNum}/${tafId}`)
+          if (!res.ok) return
+          const json = await res.json()
+          const m = new Map()
+          for (const a of json.data?.ayahs || []) {
+            m.set(`${a.surah?.number}:${a.numberInSurah}`, a.text || '')
+          }
+          tafsirCache.set(`${pageNum}:${tafId}`, m)
+        } catch {}
+      })
+    )
+    syncState()
+  } finally {
+    tafsirLoading.value = false
+  }
 }
 
 function goToPage(p, highlightKey = null, autoPlay = false) {
@@ -298,9 +382,12 @@ function openJuzPage(juzNum) {
   goToPage(JUZ_START_PAGES[juzNum - 1] || 1)
 }
 
-watch(() => [qs.prefs.showTafsir, qs.prefs.tafsirId, selectedAyahKey.value], () => {
-  if (qs.prefs.showTafsir || selectedAyahKey.value) loadPageTafsirIfNeeded(currentPage.value)
-})
+watch(
+  () => [qs.prefs.showTafsir, qs.prefs.tafsirId, qs.prefs.tafsirCompare, (qs.prefs.tafsirIds || []).join(','), selectedAyahKey.value],
+  () => {
+    if (qs.prefs.showTafsir || selectedAyahKey.value) loadPageTafsirIfNeeded(currentPage.value)
+  }
+)
 
 let touchStartX = 0
 let touchStartY = 0
@@ -688,7 +775,27 @@ onBeforeUnmount(() => {
         <!-- بطاقة الآية عند الضغط عليها -->
         <div v-if="selectedAyahObj" class="ayah-popover">
           <div class="ap-head">
-            <strong>{{ selectedAyahObj.surahName }} — آية {{ toArDigits(selectedAyahObj.numberInSurah) }}</strong>
+            <div class="ap-title-nav">
+              <button
+                type="button"
+                class="mini-btn sm"
+                aria-label="الآية السابقة"
+                :disabled="pageAyahs.findIndex(x => x.key === selectedAyahObj.key) <= 0"
+                @click="selectAdjacentAyah(-1)"
+              >
+                <i class="ti ti-chevron-right"></i>
+              </button>
+              <strong>{{ selectedAyahObj.surahName }} — آية {{ toArDigits(selectedAyahObj.numberInSurah) }}</strong>
+              <button
+                type="button"
+                class="mini-btn sm"
+                aria-label="الآية التالية"
+                :disabled="pageAyahs.findIndex(x => x.key === selectedAyahObj.key) >= pageAyahs.length - 1"
+                @click="selectAdjacentAyah(1)"
+              >
+                <i class="ti ti-chevron-left"></i>
+              </button>
+            </div>
             <button type="button" class="mini-btn" aria-label="إغلاق" @click="selectedAyahKey = null"><i class="ti ti-x"></i></button>
           </div>
           <div class="ap-actions">
@@ -713,15 +820,85 @@ onBeforeUnmount(() => {
               <i class="ti ti-share"></i> مشاركة
             </button>
           </div>
-          <div v-if="selectedAyahObj.tafsir" class="ap-tafsir">
-            <small>{{ QURAN_TAFSIRS.find(t => t.id === qs.prefs.tafsirId)?.name }}:</small>
-            <p>{{ selectedAyahObj.tafsir }}</p>
+
+          <!-- شريط التنقل والمقارنة الفوري بين التفاسير -->
+          <div class="taf-switcher" role="group" aria-label="اختر التفسير">
+            <button
+              v-for="t in QURAN_TAFSIRS"
+              :key="t.id"
+              type="button"
+              class="taf-chip"
+              :class="{ on: isTafsirActive(t.id) }"
+              @click="onTapTafsir(t.id)"
+            >
+              <i v-if="qs.prefs.tafsirCompare && isTafsirActive(t.id)" class="ti ti-check" aria-hidden="true"></i>
+              <span>{{ t.short || t.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="taf-chip mode-btn"
+              :class="{ on: qs.prefs.tafsirCompare }"
+              :title="qs.prefs.tafsirCompare ? 'إيقاف عرض أكثر من تفسير' : 'عرض ومقارنة أكثر من تفسير معًا'"
+              @click="toggleTafsirCompare"
+            >
+              <i class="ti ti-columns-2" aria-hidden="true"></i>
+              <span>{{ qs.prefs.tafsirCompare ? 'مقارنة مفعّلة' : '+ مقارنة' }}</span>
+            </button>
+          </div>
+
+          <div v-if="tafsirLoading && !selectedAyahObj.tafsirs.length" class="ap-tafsir-loading">
+            جاري تحميل التفسير...
+          </div>
+          <div v-else-if="selectedAyahObj.tafsirs.length" class="ap-tafsirs-wrap" :class="{ multi: selectedAyahObj.tafsirs.length > 1 }">
+            <div v-for="tf in selectedAyahObj.tafsirs" :key="tf.id" class="ap-tafsir">
+              <div class="ap-taf-head">
+                <small>{{ tf.name }}</small>
+                <span v-if="tafsirLoading" class="taf-spin">جاري التحديث...</span>
+              </div>
+              <p>{{ tf.text }}</p>
+            </div>
           </div>
         </div>
       </template>
 
       <!-- وضع آية بآية مع التفسير -->
       <div v-else class="verses-list">
+        <!-- شريط تحكم فوري في التفاسير داخل وضع الآيات -->
+        <div class="verses-taf-bar">
+          <button
+            type="button"
+            class="taf-chip"
+            :class="{ on: qs.prefs.showTafsir }"
+            @click="qs.prefs.showTafsir = !qs.prefs.showTafsir"
+          >
+            <i class="ti ti-book" aria-hidden="true"></i>
+            <span>{{ qs.prefs.showTafsir ? 'التفسير مفعّل' : 'إظهار التفسير' }}</span>
+          </button>
+
+          <template v-if="qs.prefs.showTafsir">
+            <button
+              v-for="t in QURAN_TAFSIRS"
+              :key="t.id"
+              type="button"
+              class="taf-chip"
+              :class="{ on: isTafsirActive(t.id) }"
+              @click="onTapTafsir(t.id)"
+            >
+              <i v-if="qs.prefs.tafsirCompare && isTafsirActive(t.id)" class="ti ti-check" aria-hidden="true"></i>
+              <span>{{ t.short || t.name }}</span>
+            </button>
+            <button
+              type="button"
+              class="taf-chip mode-btn"
+              :class="{ on: qs.prefs.tafsirCompare }"
+              @click="toggleTafsirCompare"
+            >
+              <i class="ti ti-columns-2" aria-hidden="true"></i>
+              <span>{{ qs.prefs.tafsirCompare ? 'مقارنة مفعّلة' : '+ مقارنة' }}</span>
+            </button>
+          </template>
+        </div>
+
         <div
           v-for="(a, idx) in pageAyahs"
           :id="`ayah-${a.key}`"
@@ -749,7 +926,12 @@ onBeforeUnmount(() => {
             </div>
           </div>
           <p class="vc-text" :style="{ fontSize: qs.prefs.fontSize + 'px' }">{{ a.text }} <span class="ayah-end">﴿{{ toArDigits(a.numberInSurah) }}﴾</span></p>
-          <p v-if="qs.prefs.showTafsir && a.tafsir" class="vc-tafsir">{{ a.tafsir }}</p>
+          <div v-if="qs.prefs.showTafsir && a.tafsirs.length" class="vc-tafsirs" :class="{ multi: a.tafsirs.length > 1 }">
+            <div v-for="tf in a.tafsirs" :key="tf.id" class="vc-tafsir-item">
+              <span class="vc-taf-lbl">{{ tf.name }}</span>
+              <p class="vc-tafsir">{{ tf.text }}</p>
+            </div>
+          </div>
         </div>
       </div>
 
@@ -864,13 +1046,27 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="s-group">
-            <label>التفسير</label>
-            <div style="display:flex;gap:8px;align-items:center">
-              <select v-model="qs.prefs.tafsirId" class="d-input" style="flex:1">
-                <option v-for="t in QURAN_TAFSIRS" :key="t.id" :value="t.id">{{ t.name }}</option>
-              </select>
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <label>التفسير</label>
               <button type="button" class="pill-btn" :class="{ on: qs.prefs.showTafsir }" @click="qs.prefs.showTafsir = !qs.prefs.showTafsir">
-                {{ qs.prefs.showTafsir ? 'مُفعّل' : 'مخفي' }}
+                {{ qs.prefs.showTafsir ? 'مُفعّل في وضع الآيات' : 'مخفي في وضع الآيات' }}
+              </button>
+            </div>
+            <div class="seg full">
+              <button type="button" :class="{ on: !qs.prefs.tafsirCompare }" @click="qs.prefs.tafsirCompare = false">تفسير واحد (تنقل سريع)</button>
+              <button type="button" :class="{ on: qs.prefs.tafsirCompare }" @click="toggleTafsirCompare">أكثر من تفسير (مقارنة)</button>
+            </div>
+            <div class="taf-switcher" style="flex-wrap:wrap">
+              <button
+                v-for="t in QURAN_TAFSIRS"
+                :key="t.id"
+                type="button"
+                class="taf-chip"
+                :class="{ on: isTafsirActive(t.id) }"
+                @click="onTapTafsir(t.id)"
+              >
+                <i v-if="qs.prefs.tafsirCompare && isTafsirActive(t.id)" class="ti ti-check" aria-hidden="true"></i>
+                <span>{{ t.name }}</span>
               </button>
             </div>
           </div>
@@ -1041,12 +1237,77 @@ onBeforeUnmount(() => {
   border: 1px solid var(--primary); border-radius: 16px; padding: 14px 16px;
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; gap: 10px;
 }
-.ap-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; }
+.ap-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; gap: 8px; }
+.ap-title-nav { display: flex; align-items: center; gap: 6px; }
+.mini-btn.sm { width: 28px; height: 28px; font-size: 15px; }
+.mini-btn:disabled { opacity: 0.3; cursor: not-allowed; }
 .ap-actions { display: flex; flex-wrap: wrap; gap: 6px; }
-.ap-tafsir { background: var(--surface); padding: 10px 12px; border-radius: 10px; font-size: 14px; line-height: 1.8; color: var(--text-2); }
-.ap-tafsir small { display: block; color: var(--primary); font-weight: 600; margin-bottom: 4px; }
+
+.taf-switcher {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding-bottom: 2px;
+}
+.taf-switcher::-webkit-scrollbar { display: none; }
+.taf-chip {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  transition: background 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+}
+.taf-chip:hover { border-color: var(--primary); color: var(--primary); }
+.taf-chip.on { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.taf-chip.mode-btn {
+  margin-inline-start: auto;
+  background: var(--primary-soft);
+  border-color: transparent;
+  color: var(--primary);
+}
+.taf-chip.mode-btn.on { background: var(--primary); color: var(--on-primary); }
+
+.ap-tafsir-loading { font-size: 13px; color: var(--text-3); padding: 8px 4px; }
+.ap-tafsirs-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 240px;
+  overflow-y: auto;
+}
+.ap-tafsirs-wrap.multi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 8px;
+}
+.ap-tafsir { background: var(--surface); padding: 10px 12px; border-radius: 12px; border: 1px solid var(--border); font-size: 14px; line-height: 1.8; color: var(--text-2); }
+.ap-taf-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.ap-tafsir small { display: block; color: var(--primary); font-weight: 700; font-size: 12.5px; }
+.taf-spin { font-size: 11px; color: var(--text-3); }
 
 .verses-list { display: flex; flex-direction: column; gap: 12px; }
+.verses-taf-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid rgba(128, 128, 128, 0.18);
+}
+.verses-taf-bar::-webkit-scrollbar { display: none; }
 .verse-card { padding: 16px; border-radius: 14px; border: 1px solid rgba(128, 128, 128, 0.2); display: flex; flex-direction: column; gap: 10px; }
 .verse-card.active { border-color: var(--primary); background: rgba(38, 96, 79, 0.08); }
 .vc-top { display: flex; align-items: center; justify-content: space-between; }
@@ -1055,7 +1316,32 @@ onBeforeUnmount(() => {
 .vc-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; opacity: .85; }
 .vc-btn:hover, .vc-btn.on { background: var(--primary); color: var(--on-primary); opacity: 1; }
 .vc-text { font-family: 'Amiri Quran', var(--font-quote); line-height: 2.2; margin: 0; }
-.vc-tafsir { margin: 0; padding-top: 10px; border-top: 1px dashed rgba(128, 128, 128, 0.25); font-size: 15px; line-height: 1.85; opacity: .85; }
+.vc-tafsirs {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed rgba(128, 128, 128, 0.25);
+}
+.vc-tafsirs.multi {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 10px;
+}
+.vc-tafsir-item {
+  background: rgba(128, 128, 128, 0.07);
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.vc-taf-lbl {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary);
+}
+.vc-tafsir { margin: 0; font-size: 14.5px; line-height: 1.85; opacity: .88; }
 
 .page-nav {
   display: flex; align-items: center; justify-content: space-between; gap: 10px;
