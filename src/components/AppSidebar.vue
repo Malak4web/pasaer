@@ -23,7 +23,6 @@ const vs = useVideoStore()
 const theme = useThemeStore()
 
 const site = computed(() => store.site)
-const topics = computed(() => store.topics)
 const radioPlaying = computed(() => player.isLive && player.playing)
 
 const totalSaved = computed(
@@ -39,6 +38,9 @@ const totalSaved = computed(
 function toggleRadio() {
   if (radioPlaying.value) player.pause()
   else player.play(RADIO_STATIONS[0])
+}
+function logoutReader() {
+  reader.logout(() => studyNotes.clearOnLogout())
 }
 </script>
 
@@ -107,19 +109,32 @@ function toggleRadio() {
       </nav>
     </div>
 
-    <div v-if="topics.length" class="group">
-      <span class="group-label">المواضيع</span>
-      <div class="nav">
-        <RouterLink
-          v-for="t in topics"
-          :key="t.slug"
-          :to="`/topics/${t.slug}`"
-          class="nav-item small"
-          active-class="active"
-        >
-          <i class="ti" :class="t.icon" aria-hidden="true"></i>
-          <span class="ni-lbl">{{ t.name }}</span>
+    <!-- حساب طالب العلم (تسجيل / تسجيل دخول) -->
+    <div class="group">
+      <span class="group-label">حساب طالب العلم</span>
+
+      <div v-if="reader.isLoggedIn" class="sb-account">
+        <RouterLink to="/notebook" class="sba-user">
+          <span class="sba-avatar">{{ (reader.user.name || 'ق').slice(0, 1) }}</span>
+          <span class="sba-info">
+            <strong>{{ reader.user.name }}</strong>
+            <small dir="ltr">{{ reader.user.phone }}</small>
+          </span>
         </RouterLink>
+        <button type="button" class="sba-logout" title="تسجيل الخروج" aria-label="تسجيل الخروج" @click="logoutReader">
+          <i class="ti ti-logout"></i>
+        </button>
+      </div>
+
+      <div v-else class="sb-auth-box">
+        <button type="button" class="sba-btn primary" @click="reader.promptAuth(null, 'register')">
+          <i class="ti ti-user-plus" aria-hidden="true"></i>
+          <span>إنشاء حساب جديد</span>
+        </button>
+        <button type="button" class="sba-btn" @click="reader.promptAuth(null, 'login')">
+          <i class="ti ti-login" aria-hidden="true"></i>
+          <span>تسجيل الدخول</span>
+        </button>
       </div>
     </div>
 
@@ -292,6 +307,85 @@ function toggleRadio() {
   color: var(--text-3);
   padding: 0 11px 5px;
 }
+
+.sb-auth-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 2px 4px;
+}
+.sba-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 13.5px;
+  font-weight: 600;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+}
+.sba-btn:hover { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+.sba-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+  box-shadow: 0 4px 12px rgba(38, 96, 79, 0.2);
+}
+.sba-btn.primary:hover { background: var(--primary-hover); color: var(--on-primary); }
+
+.sb-account {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 10px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.sba-user {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.sba-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  background: var(--primary);
+  color: var(--on-primary);
+  display: grid;
+  place-items: center;
+  font-size: 15px;
+  font-weight: 700;
+}
+.sba-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.3;
+}
+.sba-info strong { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sba-info small { font-size: 11px; color: var(--text-3); text-align: right; }
+.sba-logout {
+  width: 32px;
+  height: 32px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  color: var(--text-3);
+  display: grid;
+  place-items: center;
+  font-size: 17px;
+}
+.sba-logout:hover { background: var(--danger-bg); color: var(--danger-text); }
 
 .foot {
   margin-top: auto;

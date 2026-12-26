@@ -3,6 +3,8 @@ import { computed } from 'vue'
 import { useSiteStore } from '@/stores/site'
 import { usePlayerStore } from '@/stores/player'
 import { useSavedStore } from '@/stores/saved'
+import { useReaderStore } from '@/stores/reader'
+import { useStudyNotesStore } from '@/stores/studyNotes'
 import { useVideoStore } from '@/stores/videos'
 import { useQuranStore } from '@/stores/quran'
 import { useThemeStore } from '@/stores/theme'
@@ -13,6 +15,8 @@ import BrandMark from '@/components/BrandMark.vue'
 const store = useSiteStore()
 const player = usePlayerStore()
 const saved = useSavedStore()
+const reader = useReaderStore()
+const studyNotes = useStudyNotesStore()
 const vs = useVideoStore()
 const quran = useQuranStore()
 const theme = useThemeStore()
@@ -119,21 +123,34 @@ function toggleRadio() {
       </div>
     </section>
 
-    <!-- 4. Topics Browser -->
-    <section v-if="store.topics.length" class="me-sec">
+    <!-- 4. Reader Account (Register / Login) -->
+    <section class="me-sec">
       <div class="m-sec-head">
-        <h2>تصفح حسب الموضوع</h2>
+        <h2>حساب طالب العلم</h2>
       </div>
-      <div class="me-topics">
-        <RouterLink
-          v-for="t in store.topics"
-          :key="t.slug"
-          :to="`/topics/${t.slug}`"
-          class="me-topic-pill"
-        >
-          <i class="ti" :class="t.icon || 'ti-tag'"></i>
-          <span>{{ t.name }}</span>
+
+      <div v-if="reader.isLoggedIn" class="me-acc-card">
+        <RouterLink to="/notebook" class="mea-user">
+          <span class="mea-avatar">{{ (reader.user.name || 'ق').slice(0, 1) }}</span>
+          <div class="mea-txt">
+            <strong>{{ reader.user.name }}</strong>
+            <small dir="ltr" style="text-align:right">{{ reader.user.phone }} · {{ toArDigits(studyNotes.notes.length) }} ملاحظة</small>
+          </div>
         </RouterLink>
+        <button type="button" class="mea-logout" aria-label="تسجيل الخروج" @click="reader.logout(() => studyNotes.clearOnLogout())">
+          <i class="ti ti-logout"></i>
+        </button>
+      </div>
+
+      <div v-else class="me-auth-row">
+        <button type="button" class="me-auth-btn primary" @click="reader.promptAuth(null, 'register')">
+          <i class="ti ti-user-plus"></i>
+          <span>إنشاء حساب</span>
+        </button>
+        <button type="button" class="me-auth-btn" @click="reader.promptAuth(null, 'login')">
+          <i class="ti ti-login"></i>
+          <span>تسجيل الدخول</span>
+        </button>
       </div>
     </section>
 
@@ -312,24 +329,50 @@ function toggleRadio() {
 :root[data-theme="dark"] .bento-card.emerald .ti { background: #19362c; color: #82cbb3; }
 :root[data-theme="dark"] .bento-card.gold .ti { background: #332b19; color: #dfc282; }
 
-.me-topics {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-.me-topic-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 13px;
-  border-radius: 999px;
+.me-auth-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.me-auth-btn {
+  height: 44px;
+  border-radius: 14px;
   background: var(--m-card);
   border: 1px solid var(--m-border);
-  font-size: 13px;
-  font-weight: 500;
-  color: var(--text-2);
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  box-shadow: var(--m-shadow-sm);
 }
-.me-topic-pill .ti { color: var(--primary); font-size: 16px; }
+.me-auth-btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+.me-acc-card {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: var(--m-radius-lg);
+  background: var(--m-card);
+  border: 1px solid var(--m-border);
+  box-shadow: var(--m-shadow-sm);
+}
+.mea-user { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; }
+.mea-avatar {
+  width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0;
+  background: var(--primary); color: var(--on-primary);
+  display: grid; place-items: center; font-size: 17px; font-weight: 700;
+}
+.mea-txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.mea-txt strong { font-size: 14.5px; color: var(--text); }
+.mea-txt small { font-size: 12px; color: var(--text-3); }
+.mea-logout {
+  width: 38px; height: 38px; border-radius: 12px;
+  background: var(--m-surface); color: var(--text-2);
+  display: grid; place-items: center; font-size: 18px;
+}
 
 .me-yt {
   display: flex;
