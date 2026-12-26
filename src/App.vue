@@ -5,8 +5,11 @@ import TopBar from './components/TopBar.vue'
 import MobileNav from './components/MobileNav.vue'
 import AudioPlayer from './components/AudioPlayer.vue'
 import StudyNotebook from './components/StudyNotebook.vue'
+import ReaderAuthModal from './components/ReaderAuthModal.vue'
 import { usePlayerStore } from './stores/player'
 import { useSiteStore } from './stores/site'
+import { useReaderStore } from './stores/reader'
+import { useStudyNotesStore } from './stores/studyNotes'
 import { useMobile } from './composables/useMobile'
 
 const MobileAppShell = defineAsyncComponent(() => import('./mobile/MobileAppShell.vue'))
@@ -14,6 +17,8 @@ const MobileAppShell = defineAsyncComponent(() => import('./mobile/MobileAppShel
 const player = usePlayerStore()
 const { isMobile } = useMobile()
 useSiteStore().load()
+const studyNotes = useStudyNotesStore()
+useReaderStore().init((cloudNotes) => studyNotes.hydrateFromCloud(cloudNotes))
 </script>
 
 <template>
@@ -29,6 +34,7 @@ useSiteStore().load()
     </div>
     <AudioPlayer />
     <StudyNotebook />
+    <ReaderAuthModal />
     <MobileNav />
   </div>
 </template>

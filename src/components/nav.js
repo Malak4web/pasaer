@@ -9,6 +9,7 @@ export const contentNav = [
 
 export const dailyNav = [
   { to: '/quran', label: 'المصحف الشريف', icon: 'ti-book-2' },
+  { to: '/notebook', label: 'دفتر طالب العلم', icon: 'ti-notebook' },
   { to: '/tools', label: 'أدوات المسلم والإذاعة', icon: 'ti-compass' },
   { to: '/saved', label: 'محفوظاتي ومكتبتي', icon: 'ti-bookmark' },
   { to: '/ask', label: 'اسأل الشيخ', icon: 'ti-message-question' }

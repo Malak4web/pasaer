@@ -81,6 +81,12 @@ function toggleRadio() {
           <small>كتب التراث والأزهر</small>
         </RouterLink>
 
+        <RouterLink to="/notebook" class="bento-card emerald">
+          <i class="ti ti-notebook"></i>
+          <strong>دفتر طالب العلم</strong>
+          <small>تدوين وربط بالكتب</small>
+        </RouterLink>
+
         <RouterLink to="/lessons" class="bento-card slate">
           <i class="ti ti-stack-2"></i>
           <strong>الدروس والسلاسل</strong>

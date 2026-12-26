@@ -6,6 +6,7 @@ import MobileHeader from './MobileHeader.vue'
 import MobileTabBar from './MobileTabBar.vue'
 import MobileAudioPlayer from './MobileAudioPlayer.vue'
 import StudyNotebook from '@/components/StudyNotebook.vue'
+import ReaderAuthModal from '@/components/ReaderAuthModal.vue'
 import './mobile.css'
 
 const route = useRoute()
@@ -41,6 +42,7 @@ const isImmersive = computed(() => route.name === 'quran' || route.name === 'boo
 
     <MobileAudioPlayer />
     <StudyNotebook />
+    <ReaderAuthModal />
     <MobileTabBar />
   </div>
 </template>

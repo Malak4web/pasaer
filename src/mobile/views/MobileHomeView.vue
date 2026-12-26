@@ -181,6 +181,11 @@ async function shareDailyQuoteCard() {
           <span>المكتبة</span>
         </RouterLink>
 
+        <RouterLink to="/notebook" class="mh-app-ico">
+          <span class="ico-box emerald"><i class="ti ti-notebook"></i></span>
+          <span>دفتري</span>
+        </RouterLink>
+
         <RouterLink to="/posts" class="mh-app-ico">
           <span class="ico-box clay"><i class="ti ti-notes"></i></span>
           <span>المنشورات</span>

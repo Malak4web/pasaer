@@ -4,6 +4,8 @@ import { useSiteStore } from '@/stores/site'
 import { usePlayerStore } from '@/stores/player'
 import { useQuranStore } from '@/stores/quran'
 import { useSavedStore } from '@/stores/saved'
+import { useReaderStore } from '@/stores/reader'
+import { useStudyNotesStore } from '@/stores/studyNotes'
 import { useVideoStore } from '@/stores/videos'
 import { useThemeStore } from '@/stores/theme'
 import { RADIO_STATIONS } from '@/data/muslimTools'
@@ -15,6 +17,8 @@ const store = useSiteStore()
 const player = usePlayerStore()
 const quran = useQuranStore()
 const saved = useSavedStore()
+const reader = useReaderStore()
+const studyNotes = useStudyNotesStore()
 const vs = useVideoStore()
 const theme = useThemeStore()
 
@@ -92,6 +96,9 @@ function toggleRadio() {
           <span class="ni-lbl">{{ item.label }}</span>
           <span v-if="item.to === '/quran' && quran.lastRead?.page" class="ni-badge">
             ص {{ toArDigits(quran.lastRead.page) }}
+          </span>
+          <span v-else-if="item.to === '/notebook'" class="ni-badge">
+            {{ reader.isLoggedIn ? toArDigits(studyNotes.notes.length) : 'دخول' }}
           </span>
           <span v-else-if="item.to === '/saved' && totalSaved > 0" class="ni-badge">
             {{ toArDigits(totalSaved) }}

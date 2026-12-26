@@ -13,13 +13,14 @@ export class ApiError extends Error {
   }
 }
 
-async function request(path, { params, method = 'GET', body, signal } = {}) {
+async function request(path, { params, method = 'GET', body, token, signal } = {}) {
   const url = new URL(BASE + path, window.location.origin)
   Object.entries(params || {}).forEach(([k, v]) => {
     if (v !== undefined && v !== null && v !== '') url.searchParams.set(k, v)
   })
 
   const headers = { Accept: 'application/json' }
+  if (token) headers.Authorization = `Bearer ${token}`
   const init = { method, signal, headers }
   if (body !== undefined) {
     headers['Content-Type'] = 'application/json'
@@ -76,4 +77,13 @@ export const api = {
   librarySearchBook: (id, q) => request(`/library/books/${id}/search`, { params: { q } }),
 
   submitQuestion: (body) => request('/questions', { method: 'POST', body }),
+
+  // حسابات القراء ودفتر طالب العلم
+  readerRegister: (body) => request('/reader/register', { method: 'POST', body }),
+  readerLogin: (body) => request('/reader/login', { method: 'POST', body }),
+  readerMe: (token) => request('/reader/me', { token }),
+  readerLogout: (token) => request('/reader/logout', { method: 'POST', token }),
+  readerBulkSyncNotes: (token, notes) => request('/reader/notes/bulk', { method: 'POST', token, body: { notes } }),
+  readerUpsertNote: (token, clientId, note) => request(`/reader/notes/${encodeURIComponent(clientId)}`, { method: 'PUT', token, body: note }),
+  readerDeleteNote: (token, clientId) => request(`/reader/notes/${encodeURIComponent(clientId)}`, { method: 'DELETE', token }),
 }

@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Api\LibraryController as L;
 use App\Http\Controllers\Api\PublicController as P;
+use App\Http\Controllers\Api\ReaderController as R;
 use Illuminate\Support\Facades\Route;
 
 // API عام للواجهة — قراءة فقط
@@ -36,4 +37,13 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::get('library/books/{id}', [L::class, 'book'])->whereNumber('id');
     Route::get('library/books/{id}/page/{pg}', [L::class, 'page'])->whereNumber('id')->whereNumber('pg');
     Route::get('library/books/{id}/search', [L::class, 'searchBook'])->whereNumber('id');
+
+    // حسابات القراء ودفتر طالب العلم السحابي
+    Route::post('reader/register', [R::class, 'register'])->middleware('throttle:10,1');
+    Route::post('reader/login', [R::class, 'login'])->middleware('throttle:15,1');
+    Route::get('reader/me', [R::class, 'me']);
+    Route::post('reader/logout', [R::class, 'logout']);
+    Route::post('reader/notes/bulk', [R::class, 'bulkSync']);
+    Route::put('reader/notes/{clientId}', [R::class, 'upsertNote']);
+    Route::delete('reader/notes/{clientId}', [R::class, 'deleteNote']);
 });

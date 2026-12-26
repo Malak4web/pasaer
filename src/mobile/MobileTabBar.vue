@@ -20,6 +20,7 @@ const exploreActive = computed(() =>
   route.path.startsWith('/series') ||
   route.path.startsWith('/tools') ||
   route.path.startsWith('/saved') ||
+  route.path.startsWith('/notebook') ||
   route.path.startsWith('/ask') ||
   route.path.startsWith('/topics')
 )
