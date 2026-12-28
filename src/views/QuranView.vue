@@ -648,20 +648,267 @@ function onKey(e) {
     if (e.key === 'Escape') drawer.value = null
     return
   }
+  if (selectedAyahKey.value && e.key === 'Escape') {
+    if (popoverMaximized.value) togglePopoverMaximize()
+    else selectedAyahKey.value = null
+    return
+  }
   const tag = e.target.tagName
   if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return
   if (e.key === 'ArrowLeft' && currentPage.value < 604) goToPage(currentPage.value + 1)
   if (e.key === 'ArrowRight' && currentPage.value > 1) goToPage(currentPage.value - 1)
 }
 
+/* ==================== 6. تحكم حر في موضع وحجم بطاقة الآية والتفسير ==================== */
+const POPOVER_STORAGE_KEY = 'basaer_ayah_popover_rect'
+const popoverRect = ref({ x: 0, y: 0, w: 760, h: 420 })
+const popoverReady = ref(false)
+const popoverMaximized = ref(false)
+const popoverSavedRect = ref(null)
+const popoverDragging = ref(false)
+const popoverResizing = ref(false)
+const popoverCustomized = ref(false)
+
+let activePointerMode = null // 'drag' | 'resize'
+let activeResizeDir = ''
+let pointerStart = { x: 0, y: 0, rectX: 0, rectY: 0, rectW: 0, rectH: 0 }
+
+function getDefaultPopoverRect() {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const pad = vw <= 640 ? 8 : 16
+  const w = Math.min(760, vw - pad * 2)
+  const h = Math.min(430, Math.max(260, vh - 120))
+  const x = Math.round((vw - w) / 2)
+  const y = Math.max(pad, Math.round(vh - h - (vw <= 640 ? 12 : 24)))
+  return { x, y, w, h }
+}
+
+function clampPopoverRect(r) {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const pad = vw <= 640 ? 6 : 8
+  const minW = Math.min(300, vw - pad * 2)
+  const minH = Math.min(230, vh - pad * 2)
+  const maxW = vw - pad * 2
+  const maxH = vh - pad * 2
+
+  const w = Math.round(Math.max(minW, Math.min(maxW, r.w)))
+  const h = Math.round(Math.max(minH, Math.min(maxH, r.h)))
+  const x = Math.round(Math.max(pad, Math.min(vw - w - pad, r.x)))
+  const y = Math.round(Math.max(pad, Math.min(vh - h - pad, r.y)))
+  return { x, y, w, h }
+}
+
+function initPopoverRect() {
+  if (popoverReady.value) {
+    if (popoverMaximized.value) {
+      const vw = window.innerWidth
+      const vh = window.innerHeight
+      const pad = vw <= 640 ? 8 : 16
+      popoverRect.value = { x: pad, y: pad, w: vw - pad * 2, h: vh - pad * 2 }
+    } else {
+      popoverRect.value = clampPopoverRect(popoverRect.value)
+    }
+    return
+  }
+  try {
+    const raw = localStorage.getItem(POPOVER_STORAGE_KEY)
+    if (raw) {
+      const parsed = JSON.parse(raw)
+      if (parsed && typeof parsed.w === 'number' && typeof parsed.h === 'number') {
+        popoverRect.value = clampPopoverRect(parsed)
+        popoverCustomized.value = true
+        popoverReady.value = true
+        return
+      }
+    }
+  } catch {}
+  popoverRect.value = clampPopoverRect(getDefaultPopoverRect())
+  popoverCustomized.value = false
+  popoverReady.value = true
+}
+
+function persistPopoverRect() {
+  if (popoverMaximized.value) return
+  try {
+    localStorage.setItem(POPOVER_STORAGE_KEY, JSON.stringify(popoverRect.value))
+  } catch {}
+}
+
+function resetPopoverRect() {
+  popoverMaximized.value = false
+  popoverSavedRect.value = null
+  popoverCustomized.value = false
+  popoverRect.value = clampPopoverRect(getDefaultPopoverRect())
+  try { localStorage.removeItem(POPOVER_STORAGE_KEY) } catch {}
+}
+
+function togglePopoverMaximize() {
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const pad = vw <= 640 ? 8 : 16
+  if (!popoverMaximized.value) {
+    popoverSavedRect.value = { ...popoverRect.value }
+    popoverMaximized.value = true
+    popoverRect.value = {
+      x: pad,
+      y: pad,
+      w: vw - pad * 2,
+      h: vh - pad * 2,
+    }
+  } else {
+    popoverMaximized.value = false
+    popoverRect.value = clampPopoverRect(popoverSavedRect.value || getDefaultPopoverRect())
+    popoverSavedRect.value = null
+  }
+}
+
+function onPopoverDragStart(e) {
+  if (e.button !== undefined && e.button !== 0) return
+  if (e.target.closest('button, a, input, select, textarea')) return
+  if (popoverMaximized.value) return
+
+  e.preventDefault()
+  activePointerMode = 'drag'
+  popoverDragging.value = true
+  pointerStart = {
+    x: e.clientX,
+    y: e.clientY,
+    rectX: popoverRect.value.x,
+    rectY: popoverRect.value.y,
+    rectW: popoverRect.value.w,
+    rectH: popoverRect.value.h,
+  }
+  window.addEventListener('pointermove', onPopoverPointerMove)
+  window.addEventListener('pointerup', onPopoverPointerUp)
+  window.addEventListener('pointercancel', onPopoverPointerUp)
+}
+
+function onPopoverResizeStart(dir, e) {
+  if (e.button !== undefined && e.button !== 0) return
+  e.preventDefault()
+  e.stopPropagation()
+
+  if (popoverMaximized.value) {
+    popoverMaximized.value = false
+    popoverSavedRect.value = null
+  }
+  activePointerMode = 'resize'
+  activeResizeDir = dir
+  popoverResizing.value = true
+  pointerStart = {
+    x: e.clientX,
+    y: e.clientY,
+    rectX: popoverRect.value.x,
+    rectY: popoverRect.value.y,
+    rectW: popoverRect.value.w,
+    rectH: popoverRect.value.h,
+  }
+  window.addEventListener('pointermove', onPopoverPointerMove)
+  window.addEventListener('pointerup', onPopoverPointerUp)
+  window.addEventListener('pointercancel', onPopoverPointerUp)
+}
+
+function onPopoverPointerMove(e) {
+  if (!activePointerMode) return
+  const dx = e.clientX - pointerStart.x
+  const dy = e.clientY - pointerStart.y
+  const vw = window.innerWidth
+  const vh = window.innerHeight
+  const pad = vw <= 640 ? 6 : 8
+
+  if (activePointerMode === 'drag') {
+    popoverCustomized.value = true
+    popoverRect.value = clampPopoverRect({
+      x: pointerStart.rectX + dx,
+      y: pointerStart.rectY + dy,
+      w: pointerStart.rectW,
+      h: pointerStart.rectH,
+    })
+    return
+  }
+
+  if (activePointerMode === 'resize') {
+    popoverCustomized.value = true
+    const minW = Math.min(300, vw - pad * 2)
+    const minH = Math.min(230, vh - pad * 2)
+    let { rectX: x, rectY: y, rectW: w, rectH: h } = pointerStart
+    const right = x + w
+    const bottom = y + h
+
+    if (activeResizeDir.includes('e')) {
+      w = Math.max(minW, Math.min(vw - pad - x, w + dx))
+    }
+    if (activeResizeDir.includes('s')) {
+      h = Math.max(minH, Math.min(vh - pad - y, h + dy))
+    }
+    if (activeResizeDir.includes('w')) {
+      const nextX = Math.max(pad, Math.min(right - minW, x + dx))
+      w = right - nextX
+      x = nextX
+    }
+    if (activeResizeDir.includes('n')) {
+      const nextY = Math.max(pad, Math.min(bottom - minH, y + dy))
+      h = bottom - nextY
+      y = nextY
+    }
+
+    popoverRect.value = {
+      x: Math.round(x),
+      y: Math.round(y),
+      w: Math.round(w),
+      h: Math.round(h),
+    }
+  }
+}
+
+function onPopoverPointerUp() {
+  if (!activePointerMode) return
+  activePointerMode = null
+  activeResizeDir = ''
+  popoverDragging.value = false
+  popoverResizing.value = false
+  window.removeEventListener('pointermove', onPopoverPointerMove)
+  window.removeEventListener('pointerup', onPopoverPointerUp)
+  window.removeEventListener('pointercancel', onPopoverPointerUp)
+  persistPopoverRect()
+}
+
+function onWindowResizePopover() {
+  if (!popoverReady.value) return
+  if (popoverMaximized.value) {
+    const vw = window.innerWidth
+    const vh = window.innerHeight
+    const pad = vw <= 640 ? 8 : 16
+    popoverRect.value = { x: pad, y: pad, w: vw - pad * 2, h: vh - pad * 2 }
+  } else {
+    popoverRect.value = clampPopoverRect(popoverRect.value)
+  }
+}
+
+const popoverStyle = computed(() => ({
+  left: `${popoverRect.value.x}px`,
+  top: `${popoverRect.value.y}px`,
+  width: `${popoverRect.value.w}px`,
+  height: `${popoverRect.value.h}px`,
+}))
+
+watch(selectedAyahObj, (val) => {
+  if (val && typeof window !== 'undefined') initPopoverRect()
+}, { immediate: true })
+
 onMounted(async () => {
   await initMushaf()
   if (qs.prefs.showTafsir) loadPageTafsirIfNeeded(currentPage.value)
   window.addEventListener('keydown', onKey)
+  window.addEventListener('resize', onWindowResizePopover)
 })
 onBeforeUnmount(() => {
   stopRecitation()
+  onPopoverPointerUp()
   window.removeEventListener('keydown', onKey)
+  window.removeEventListener('resize', onWindowResizePopover)
 })
 </script>
 
@@ -803,10 +1050,46 @@ onBeforeUnmount(() => {
           </div>
         </div>
 
-        <!-- بطاقة الآية عند الضغط عليها -->
-        <div v-if="selectedAyahObj" class="ayah-popover">
-          <div class="ap-head">
+        <!-- بطاقة الآية عند الضغط عليها (قابلة للسحب وتغيير الحجم) -->
+        <div
+          v-if="selectedAyahObj"
+          class="ayah-popover"
+          :class="{
+            'is-dragging': popoverDragging,
+            'is-resizing': popoverResizing,
+            'is-maximized': popoverMaximized
+          }"
+          :style="popoverStyle"
+        >
+          <!-- مقابض تغيير الحجم من الحواف والزوايا -->
+          <div class="ap-resize n" @pointerdown="onPopoverResizeStart('n', $event)" aria-hidden="true"></div>
+          <div class="ap-resize s" @pointerdown="onPopoverResizeStart('s', $event)" aria-hidden="true"></div>
+          <div class="ap-resize e" @pointerdown="onPopoverResizeStart('e', $event)" aria-hidden="true"></div>
+          <div class="ap-resize w" @pointerdown="onPopoverResizeStart('w', $event)" aria-hidden="true"></div>
+          <div class="ap-resize ne" @pointerdown="onPopoverResizeStart('ne', $event)" aria-hidden="true"></div>
+          <div class="ap-resize nw" @pointerdown="onPopoverResizeStart('nw', $event)" aria-hidden="true"></div>
+          <div class="ap-resize se" @pointerdown="onPopoverResizeStart('se', $event)" aria-hidden="true"></div>
+          <div class="ap-resize sw" @pointerdown="onPopoverResizeStart('sw', $event)" title="اسحب لتغيير الحجم" aria-hidden="true">
+            <span class="ap-resize-grip"></span>
+          </div>
+
+          <!-- مقبض سحب علوي واضح -->
+          <div
+            class="ap-drag-bar"
+            title="اسحب لتحريك النافذة · نقرتان للتكبير"
+            @pointerdown="onPopoverDragStart"
+            @dblclick="togglePopoverMaximize"
+          >
+            <span class="ap-drag-pill" aria-hidden="true"></span>
+          </div>
+
+          <div
+            class="ap-head"
+            @pointerdown="onPopoverDragStart"
+            @dblclick="togglePopoverMaximize"
+          >
             <div class="ap-title-nav">
+              <i class="ti ti-grip-vertical ap-grip-ico" aria-hidden="true" title="اسحب لتحريك النافذة"></i>
               <button
                 type="button"
                 class="mini-btn sm"
@@ -827,7 +1110,30 @@ onBeforeUnmount(() => {
                 <i class="ti ti-chevron-left"></i>
               </button>
             </div>
-            <button type="button" class="mini-btn" aria-label="إغلاق" @click="selectedAyahKey = null"><i class="ti ti-x"></i></button>
+            <div class="ap-win-acts">
+              <button
+                v-if="popoverCustomized && !popoverMaximized"
+                type="button"
+                class="mini-btn sm"
+                aria-label="إعادة الموضع والحجم الافتراضي"
+                title="إعادة الموضع والحجم الافتراضي"
+                @click="resetPopoverRect"
+              >
+                <i class="ti ti-restore"></i>
+              </button>
+              <button
+                type="button"
+                class="mini-btn sm"
+                :aria-label="popoverMaximized ? 'استعادة الحجم' : 'تكبير الشاشة'"
+                :title="popoverMaximized ? 'استعادة الحجم' : 'تكبير الشاشة'"
+                @click="togglePopoverMaximize"
+              >
+                <i class="ti" :class="popoverMaximized ? 'ti-minimize' : 'ti-maximize'"></i>
+              </button>
+              <button type="button" class="mini-btn sm" aria-label="إغلاق" title="إغلاق" @click="selectedAyahKey = null">
+                <i class="ti ti-x"></i>
+              </button>
+            </div>
           </div>
           <div class="ap-actions">
             <button type="button" class="pill-btn on" @click="playAyahAt(pageAyahs.findIndex(x => x.key === selectedAyahObj.key))">
@@ -1300,16 +1606,99 @@ onBeforeUnmount(() => {
 .ayah-end { color: var(--primary); font-size: 0.78em; margin-inline: 4px; white-space: nowrap; }
 
 .ayah-popover {
-  position: sticky; bottom: var(--bottom-offset, 84px); z-index: 12;
-  background: var(--card); color: var(--text);
-  border: 1px solid var(--primary); border-radius: 16px; padding: 14px 16px;
-  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16); display: flex; flex-direction: column; gap: 10px;
+  position: fixed;
+  z-index: 42;
+  background: var(--card);
+  color: var(--text);
+  border: 1px solid var(--primary);
+  border-radius: 16px;
+  padding: 6px 16px 14px;
+  box-shadow: 0 14px 38px rgba(0, 0, 0, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: hidden;
+  will-change: left, top, width, height;
 }
-.ap-head { display: flex; align-items: center; justify-content: space-between; font-size: 14px; gap: 8px; }
-.ap-title-nav { display: flex; align-items: center; gap: 6px; }
+.ayah-popover.is-dragging,
+.ayah-popover.is-resizing {
+  user-select: none;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.28);
+  border-color: var(--primary);
+}
+.ayah-popover.is-dragging { cursor: grabbing; }
+.ayah-popover.is-maximized { border-radius: 14px; }
+
+.ap-drag-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 4px 0 2px;
+  margin-inline: -8px;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.ayah-popover.is-maximized .ap-drag-bar,
+.ayah-popover.is-maximized .ap-head { cursor: default; }
+.ap-drag-bar:active,
+.ayah-popover.is-dragging .ap-drag-bar,
+.ayah-popover.is-dragging .ap-head { cursor: grabbing; }
+.ap-drag-pill {
+  width: 44px;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--border-strong, rgba(128, 128, 128, 0.35));
+  transition: background 0.15s ease, width 0.15s ease;
+}
+.ap-drag-bar:hover .ap-drag-pill {
+  background: var(--primary);
+  width: 56px;
+}
+
+.ap-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 14px;
+  gap: 8px;
+  cursor: grab;
+  touch-action: none;
+  flex-shrink: 0;
+}
+.ap-title-nav { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.ap-title-nav strong { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ap-grip-ico { color: var(--text-3); font-size: 16px; flex-shrink: 0; opacity: 0.7; }
+.ap-head:hover .ap-grip-ico { color: var(--primary); opacity: 1; }
+.ap-win-acts { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
 .mini-btn.sm { width: 28px; height: 28px; font-size: 15px; }
 .mini-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-.ap-actions { display: flex; flex-wrap: wrap; gap: 6px; }
+.ap-actions { display: flex; flex-wrap: wrap; gap: 6px; flex-shrink: 0; }
+
+/* مقابض تغيير حجم نافذة التفسير */
+.ap-resize { position: absolute; z-index: 4; touch-action: none; }
+.ap-resize.n { top: 0; left: 14px; right: 14px; height: 7px; cursor: ns-resize; }
+.ap-resize.s { bottom: 0; left: 14px; right: 14px; height: 7px; cursor: ns-resize; }
+.ap-resize.e { top: 14px; bottom: 14px; right: 0; width: 7px; cursor: ew-resize; }
+.ap-resize.w { top: 14px; bottom: 14px; left: 0; width: 7px; cursor: ew-resize; }
+.ap-resize.ne { top: 0; right: 0; width: 14px; height: 14px; cursor: nesw-resize; }
+.ap-resize.nw { top: 0; left: 0; width: 14px; height: 14px; cursor: nwse-resize; }
+.ap-resize.se { bottom: 0; right: 0; width: 16px; height: 16px; cursor: nwse-resize; }
+.ap-resize.sw { bottom: 0; left: 0; width: 20px; height: 20px; cursor: nesw-resize; display: flex; align-items: flex-end; justify-content: flex-start; padding: 4px; }
+.ap-resize-grip {
+  width: 10px;
+  height: 10px;
+  border-bottom: 2px solid var(--text-3);
+  border-left: 2px solid var(--text-3);
+  border-bottom-left-radius: 3px;
+  opacity: 0.55;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+.ap-resize.sw:hover .ap-resize-grip,
+.ayah-popover.is-resizing .ap-resize-grip {
+  opacity: 1;
+  border-color: var(--primary);
+}
 
 .taf-switcher {
   display: flex;
@@ -1318,6 +1707,7 @@ onBeforeUnmount(() => {
   overflow-x: auto;
   scrollbar-width: none;
   padding-bottom: 2px;
+  flex-shrink: 0;
 }
 .taf-switcher::-webkit-scrollbar { display: none; }
 .taf-chip {
@@ -1350,8 +1740,10 @@ onBeforeUnmount(() => {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  max-height: 240px;
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  padding-inline-end: 2px;
 }
 .ap-tafsirs-wrap.multi {
   display: grid;
