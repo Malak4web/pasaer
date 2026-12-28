@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LessonController;
 use App\Http\Controllers\Admin\PostController;
 use App\Http\Controllers\Admin\QuestionController;
+use App\Http\Controllers\Admin\ReaderController;
 use App\Http\Controllers\Admin\SeriesController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TopicController;
@@ -56,6 +57,8 @@ Route::prefix('admin')->name('admin.')->group(function () {
 
         // للمدير فقط
         Route::middleware('admin')->group(function () {
+            Route::get('readers', [ReaderController::class, 'index'])->name('readers.index');
+            Route::delete('readers/{reader}', [ReaderController::class, 'destroy'])->name('readers.destroy');
             Route::resource('users', UserController::class)->except('show');
             Route::get('settings', [SettingController::class, 'edit'])->name('settings');
             Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

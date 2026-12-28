@@ -3,6 +3,9 @@
     $newQuestions = \Illuminate\Support\Facades\Schema::hasTable('questions')
         ? (\App\Models\Question::where('status', 'new')->count() ?: null)
         : null;
+    $readersCount = \Illuminate\Support\Facades\Schema::hasTable('readers')
+        ? (\App\Models\Reader::count() ?: null)
+        : null;
     $nav = [
         ['admin.dashboard', 'الرئيسية', 'ti-layout-dashboard', null],
         'المحتوى',
@@ -18,7 +21,8 @@
     ];
     if (auth()->user()->isAdmin()) {
         $nav[] = 'الإدارة';
-        $nav[] = ['admin.users.index', 'المستخدمون', 'ti-users', null];
+        $nav[] = ['admin.readers.index', 'الأعضاء المسجلون', 'ti-user-check', $readersCount];
+        $nav[] = ['admin.users.index', 'المشرفون', 'ti-users', null];
         $nav[] = ['admin.settings', 'إعدادات الموقع', 'ti-settings', null];
     }
 @endphp
