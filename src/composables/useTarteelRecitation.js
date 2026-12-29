@@ -3,7 +3,7 @@ import { tokenizePageAyahs, alignSpokenWords } from '@/utils/quranMatcher'
 import { useReaderStore } from '@/stores/reader'
 import { api } from '@/api'
 
-const ENGINE_STORAGE_KEY = 'basaer:tarteel:engine'
+const ENGINE_STORAGE_KEY = 'basaer:tarteel:engine:v2'
 const HIDEMODE_STORAGE_KEY = 'basaer:tarteel:hidemode'
 const HISTORY_STORAGE_KEY = 'basaer:tarteel:history'
 
@@ -42,8 +42,8 @@ export function useTarteelRecitation(pageAyahsRef, currentPageRef) {
     typeof window !== 'undefined' &&
     Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
 
-  // المحرك: 'tarteel' (نموذج ترتيل القرآني AI) أو 'webspeech' (فوري عبر المتصفح)
-  const engine = ref(loadStr(ENGINE_STORAGE_KEY, hasWebSpeech ? 'webspeech' : 'tarteel'))
+  // المحرك الافتراضي: 'tarteel' (نموذج ترتيل القرآني AI المحلي — يعمل على كل المتصفحات بدقة قرآنية)
+  const engine = ref(loadStr(ENGINE_STORAGE_KEY, 'tarteel'))
   // وضع الإخفاء: 'all' (إخفاء الكل) | 'first-word' (إظهار أول كلمة) | 'follow' (متابعة بدون إخفاء)
   const hideMode = ref(loadStr(HIDEMODE_STORAGE_KEY, 'all'))
 
@@ -413,12 +413,16 @@ export function useTarteelRecitation(pageAyahsRef, currentPageRef) {
       }
 
       recognition.onerror = (e) => {
-        if (e.error === 'not-allowed' || e.error === 'service-not-allowed') {
+        if (e.error === 'not-allowed') {
           errorMsg.value = 'يرجى السماح بالوصول إلى الميكروفون من إعدادات المتصفح.'
           stopListening()
-        } else if (e.error === 'network') {
-          errorMsg.value = 'تعذّر الاتصال بخدمة الصوت في المتصفح. جرّب «نموذج ترتيل AI» المحلي.'
-          stopListening()
+        } else if (e.error === 'network' || e.error === 'service-not-allowed') {
+          // تحويل تلقائي سلس إلى نموذج ترتيل القرآني المحلي (يعمل بدون الاعتماد على خدمة صوت المتصفح)
+          stopWebSpeech()
+          isListening.value = false
+          engine.value = 'tarteel'
+          errorMsg.value = ''
+          startTarteelAI()
         } else if (e.error !== 'no-speech' && e.error !== 'aborted') {
           errorMsg.value = `تعذّر التقاط الصوت (${e.error}).`
         }
