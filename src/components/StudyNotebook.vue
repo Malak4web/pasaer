@@ -225,7 +225,7 @@ async function copyNoteWithCitations() {
           <div class="sn-cite-list">
             <div v-for="c in active.citations" :key="c.id" class="sn-cite-item">
               <button type="button" class="sn-cite-go" @click="jumpToCitation(c)">
-                <i class="ti ti-bookmark-filled"></i>
+                <i class="ti ti-bookmark-check"></i>
                 <span class="sn-cite-txt">
                   <strong>{{ c.bookTitle }}</strong>
                   <small>{{ formatLoc(c) }}</small>

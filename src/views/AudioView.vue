@@ -116,13 +116,13 @@ function playAll() {
         </div>
 
         <button type="button" class="pill-btn" :class="{ on: showSavedOnly }" @click="showSavedOnly = !showSavedOnly">
-          <i class="ti" :class="showSavedOnly ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+          <i class="ti" :class="showSavedOnly ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
           <span>المحفوظات</span>
           <span v-if="savedAudios.length" class="cnt">{{ toArDigits(savedAudios.length) }}</span>
         </button>
 
         <button v-if="displayed.length" type="button" class="pill-btn primary" @click="playAll">
-          <i class="ti ti-player-play-filled"></i>
+          <i class="ti ti-player-play"></i>
           <span>تشغيل الكل</span>
         </button>
       </div>
@@ -194,7 +194,7 @@ function playAll() {
               @click="playItem(a)"
             >
               <span v-if="isPlaying(a)" class="eq" aria-hidden="true"><i></i><i></i><i></i></span>
-              <i v-else class="ti ti-player-play-filled"></i>
+              <i v-else class="ti ti-player-play"></i>
             </button>
 
             <div class="ac-main">
@@ -239,7 +239,7 @@ function playAll() {
                 :title="isSaved(a.id) ? 'إزالة من المحفوظات' : 'حفظ'"
                 @click="toggleSave(a, $event)"
               >
-                <i class="ti" :class="isSaved(a.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+                <i class="ti" :class="isSaved(a.id) ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
               </button>
             </div>
           </div>
@@ -257,7 +257,7 @@ function playAll() {
           <span class="c-num">{{ toArDigits(idx + 1) }}</span>
           <button type="button" class="c-play" :class="{ on: isPlaying(a) }" @click="playItem(a)">
             <span v-if="isPlaying(a)" class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>
-            <i v-else class="ti ti-player-play-filled"></i>
+            <i v-else class="ti ti-player-play"></i>
           </button>
           <RouterLink :to="`/audio/${a.id}`" class="c-info">
             <strong>{{ a.title }}</strong>
@@ -272,7 +272,7 @@ function playAll() {
             <i class="ti ti-download"></i>
           </a>
           <button type="button" class="mini-ico" :class="{ on: isSaved(a.id) }" @click="toggleSave(a, $event)">
-            <i class="ti" :class="isSaved(a.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+            <i class="ti" :class="isSaved(a.id) ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
           </button>
         </div>
       </div>

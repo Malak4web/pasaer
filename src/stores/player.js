@@ -24,6 +24,7 @@ export const usePlayerStore = defineStore('player', () => {
   const track = ref(null)
   const queue = ref([])
   const playing = ref(false)
+  const loading = ref(false)
   const position = ref(0)
   const duration = ref(0)
   const rate = ref(1)
@@ -47,8 +48,25 @@ export const usePlayerStore = defineStore('player', () => {
     audio.addEventListener('loadedmetadata', () => {
       if (isFinite(audio.duration)) duration.value = audio.duration
     })
+    audio.addEventListener('loadstart', () => (loading.value = true))
+    audio.addEventListener('waiting', () => (loading.value = true))
+    audio.addEventListener('stalled', () => (loading.value = true))
+    audio.addEventListener('seeking', () => (loading.value = true))
+    audio.addEventListener('canplay', () => (loading.value = false))
+    audio.addEventListener('seeked', () => (loading.value = false))
+    audio.addEventListener('playing', () => {
+      loading.value = false
+      playing.value = true
+    })
     audio.addEventListener('play', () => (playing.value = true))
-    audio.addEventListener('pause', () => (playing.value = false))
+    audio.addEventListener('pause', () => {
+      loading.value = false
+      playing.value = false
+    })
+    audio.addEventListener('error', () => {
+      loading.value = false
+      playing.value = false
+    })
     audio.addEventListener('ended', next)
   }
 
@@ -78,12 +96,17 @@ export const usePlayerStore = defineStore('player', () => {
     position.value = saved && saved.position < (saved.duration || Infinity) - 5 ? saved.position : 0
 
     if (t.src && audio) {
+      loading.value = true
       if (!t.isLive) api.audioPlayed(t.id) // إحصائية التشغيل في لوحة التحكم
       audio.src = t.src
       if (!t.isLive) audio.currentTime = position.value
       audio.playbackRate = t.isLive ? 1 : rate.value
-      audio.play().catch(() => (playing.value = false))
+      audio.play().catch(() => {
+        loading.value = false
+        playing.value = false
+      })
     } else {
+      loading.value = false
       startDemo()
     }
   }
@@ -91,7 +114,12 @@ export const usePlayerStore = defineStore('player', () => {
   function resume() {
     if (!track.value) return
     if (isDemo.value) startDemo()
-    else audio?.play().catch(() => {})
+    else if (audio) {
+      if (audio.readyState < 3) loading.value = true
+      audio.play().catch(() => {
+        loading.value = false
+      })
+    }
   }
 
   function pause() {
@@ -204,7 +232,7 @@ export const usePlayerStore = defineStore('player', () => {
   }
 
   return {
-    track, queue, playing, position, duration, rate, expanded, isDemo, isLive,
+    track, queue, playing, loading, position, duration, rate, expanded, isDemo, isLive,
     sleepMode, sleepRemaining, setSleepTimer, clearSleepTimer,
     continueListening, progress,
     play, pause, resume, toggle, seek, skip, next, prev, setRate, cycleRate,

@@ -192,7 +192,7 @@ async function onImportFile(e) {
               :aria-label="player.isCurrent(a.id) && player.playing ? `إيقاف ${a.title}` : `تشغيل ${a.title}`"
               @click="player.play(a, saved.audios)"
             >
-              <i class="ti" :class="player.isCurrent(a.id) && player.playing ? 'ti-player-pause-filled' : 'ti-player-play-filled'"></i>
+              <i class="ti" :class="player.isCurrent(a.id) && player.playing ? 'ti-player-pause' : 'ti-player-play'"></i>
             </button>
             <RouterLink :to="`/audio/${a.id}`" class="sv-info">
               <strong>{{ a.title }}</strong>
@@ -261,7 +261,7 @@ async function onImportFile(e) {
         <h2><i class="ti ti-book-2"></i> علامات المصحف الشريف</h2>
         <div class="sv-list">
           <div v-for="bm in quran.bookmarks" :key="`${bm.surah}:${bm.ayah}`" class="sv-row">
-            <span class="ico"><i class="ti ti-bookmark-filled"></i></span>
+            <span class="ico"><i class="ti ti-bookmark-check"></i></span>
             <RouterLink :to="bm.page ? `/quran?page=${bm.page}` : '/quran'" class="sv-info">
               <strong>{{ bm.surahName }} — الآية {{ toArDigits(bm.ayah) }}<template v-if="bm.page"> (ص {{ toArDigits(bm.page) }})</template></strong>
               <span v-if="bm.text">{{ bm.text.slice(0, 90) }}…</span>

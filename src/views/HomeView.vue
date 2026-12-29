@@ -229,7 +229,7 @@ async function shareDailyQuoteCard() {
                 <span v-if="player.track?.id === a.id && player.playing && !player.isLive" class="h-eq" aria-hidden="true">
                   <i></i><i></i><i></i>
                 </span>
-                <i v-else class="ti ti-player-play-filled"></i>
+                <i v-else class="ti ti-player-play"></i>
               </button>
               <RouterLink :to="`/audio/${a.id}`" class="ar-info">
                 <strong>{{ a.title }}</strong>

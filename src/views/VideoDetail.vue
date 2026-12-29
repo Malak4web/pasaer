@@ -101,7 +101,7 @@ async function shareVideo() {
               :class="vs.isSaved(video.id) ? 'btn-primary' : 'btn-soft'"
               @click="vs.toggleSave(video)"
             >
-              <i class="ti" :class="vs.isSaved(video.id) ? 'ti-bookmark-filled' : 'ti-bookmark'" aria-hidden="true"></i>
+              <i class="ti" :class="vs.isSaved(video.id) ? 'ti-bookmark-check' : 'ti-bookmark'" aria-hidden="true"></i>
               {{ vs.isSaved(video.id) ? 'محفوظ في شاهد لاحقًا' : 'شاهد لاحقًا' }}
             </button>
 

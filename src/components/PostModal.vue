@@ -156,7 +156,7 @@ async function saveAsCard() {
                 :title="saved ? 'إزالة من المحفوظات' : 'حفظ'"
                 @click="$emit('toggle-save', post)"
               >
-                <i class="ti" :class="saved ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+                <i class="ti" :class="saved ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
               </button>
               <button type="button" class="pm-btn pm-close" aria-label="إغلاق" @click="$emit('close')">
                 <i class="ti ti-x"></i>

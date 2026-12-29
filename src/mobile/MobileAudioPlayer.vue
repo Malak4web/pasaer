@@ -96,7 +96,8 @@ watch(
           <span class="mmp-txt">
             <strong>{{ p.track.title }}</strong>
             <small>
-              <span v-if="p.isLive" class="mmp-live"><i class="dot"></i> مباشر</span>
+              <span v-if="p.loading" class="mmp-loading">جاري التحميل…</span>
+              <span v-else-if="p.isLive" class="mmp-live"><i class="dot"></i> مباشر</span>
               {{ p.isLive ? (p.track.subtitle || 'إذاعة القرآن الكريم') : sub }}
             </small>
           </span>
@@ -106,10 +107,11 @@ watch(
           <button
             type="button"
             class="mmp-play"
-            :aria-label="p.playing ? 'إيقاف مؤقت' : 'تشغيل'"
+            :aria-label="p.loading ? 'جاري التحميل' : (p.playing ? 'إيقاف مؤقت' : 'تشغيل')"
             @click="p.toggle"
           >
-            <i class="ti" :class="p.playing ? 'ti-player-pause-filled' : 'ti-player-play-filled'"></i>
+            <span v-if="p.loading" class="m-play-spinner sm" aria-hidden="true"></span>
+            <i v-else class="ti" :class="p.playing ? 'ti-player-pause' : 'ti-player-play'"></i>
           </button>
           <button type="button" class="mmp-close" aria-label="إغلاق المشغّل" @click="closePlayer">
             <i class="ti ti-x"></i>
@@ -129,7 +131,8 @@ watch(
           <i class="ti ti-chevron-down"></i>
         </button>
         <div class="mfp-eyebrow">
-          <span v-if="p.isLive" class="mmp-live"><i class="dot"></i> بث مباشر</span>
+          <span v-if="p.loading" class="mmp-loading">جاري تحميل الصوت…</span>
+          <span v-else-if="p.isLive" class="mmp-live"><i class="dot"></i> بث مباشر</span>
           <span v-else>جاري التشغيل</span>
         </div>
         <button type="button" class="mfp-icon" aria-label="إغلاق" @click="closePlayer">
@@ -183,7 +186,7 @@ watch(
             :aria-label="isSaved ? 'إزالة من المحفوظات' : 'حفظ'"
             @click="toggleSaveCurrent"
           >
-            <i class="ti" :class="isSaved ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+            <i class="ti" :class="isSaved ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
           </button>
         </div>
 
@@ -211,8 +214,9 @@ watch(
           <button v-if="!p.isLive" type="button" class="mfp-ctl" aria-label="ترجيع ١٥ ثانية" @click="p.skip(-15)">
             <i class="ti ti-rewind-backward-15"></i>
           </button>
-          <button type="button" class="mfp-play-main" :aria-label="p.playing ? 'إيقاف مؤقت' : 'تشغيل'" @click="p.toggle">
-            <i class="ti" :class="p.playing ? 'ti-player-pause-filled' : 'ti-player-play-filled'"></i>
+          <button type="button" class="mfp-play-main" :aria-label="p.loading ? 'جاري التحميل' : (p.playing ? 'إيقاف مؤقت' : 'تشغيل')" @click="p.toggle">
+            <span v-if="p.loading" class="m-play-spinner" aria-hidden="true"></span>
+            <i v-else class="ti" :class="p.playing ? 'ti-player-pause' : 'ti-player-play'"></i>
           </button>
           <button v-if="!p.isLive" type="button" class="mfp-ctl" aria-label="تقديم ١٥ ثانية" @click="p.skip(15)">
             <i class="ti ti-rewind-forward-15"></i>
@@ -723,5 +727,31 @@ watch(
 .mfp-q-txt small {
   font-size: 12px;
   color: var(--text-3);
+}
+
+.m-play-spinner {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.32);
+  border-top-color: #ffffff;
+  animation: mPlaySpin 0.75s linear infinite;
+}
+.m-play-spinner.sm {
+  width: 17px;
+  height: 17px;
+  border-width: 2px;
+}
+@keyframes mPlaySpin { to { transform: rotate(360deg); } }
+
+.mmp-loading {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 700;
 }
 </style>

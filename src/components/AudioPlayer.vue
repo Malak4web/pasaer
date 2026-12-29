@@ -126,7 +126,8 @@ watch(
           <span class="txt">
             <span class="title">{{ p.track.title }}</span>
             <span class="sub">
-              <span v-if="p.isLive" class="live-badge"><span class="live-dot"></span> بث مباشر</span>
+              <span v-if="p.loading" class="loading-badge">جاري تحميل الصوت…</span>
+              <span v-else-if="p.isLive" class="live-badge"><span class="live-dot"></span> بث مباشر</span>
               {{ p.isLive ? (p.track.subtitle || 'إذاعة القرآن الكريم') : sub }}
               <span v-if="p.isDemo" class="demo" title="لم يُضف ملف صوتي بعد، التشغيل محاكاة">تجريبي</span>
             </span>
@@ -136,8 +137,9 @@ watch(
         <div class="controls">
           <button v-if="!p.isLive" class="ctl" aria-label="السابق" @click="p.prev"><i class="ti ti-player-skip-forward"></i></button>
           <button v-if="!p.isLive" class="ctl" aria-label="ترجيع ١٥ ثانية" @click="p.skip(-15)"><i class="ti ti-rewind-backward-15"></i></button>
-          <button class="main" :aria-label="p.playing ? 'إيقاف مؤقت' : 'تشغيل'" @click="p.toggle">
-            <i class="ti" :class="p.playing ? 'ti-player-pause-filled' : 'ti-player-play-filled'"></i>
+          <button class="main" :class="{ loading: p.loading }" :aria-label="p.loading ? 'جاري التحميل' : (p.playing ? 'إيقاف مؤقت' : 'تشغيل')" @click="p.toggle">
+            <span v-if="p.loading" class="play-spinner" aria-hidden="true"></span>
+            <i v-else class="ti" :class="p.playing ? 'ti-player-pause' : 'ti-player-play'"></i>
           </button>
           <button v-if="!p.isLive" class="ctl" aria-label="تقديم ١٥ ثانية" @click="p.skip(15)"><i class="ti ti-rewind-forward-15"></i></button>
           <button v-if="!p.isLive" class="ctl" aria-label="التالي" @click="p.next"><i class="ti ti-player-skip-back"></i></button>
@@ -154,7 +156,7 @@ watch(
             :title="isSaved ? 'إزالة من المحفوظات' : 'حفظ'"
             @click="toggleSave"
           >
-            <i class="ti" :class="isSaved ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+            <i class="ti" :class="isSaved ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
           </button>
 
           <div v-if="!p.isLive && p.queue.length > 1" class="queue-wrap">
@@ -332,6 +334,26 @@ watch(
 }
 .main:hover { background: var(--primary-hover); }
 .main:active { transform: scale(0.93); }
+.play-spinner {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2.5px solid rgba(255, 255, 255, 0.32);
+  border-top-color: #ffffff;
+  animation: playerSpin 0.75s linear infinite;
+}
+@keyframes playerSpin { to { transform: rotate(360deg); } }
+.loading-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 8px;
+  border-radius: 999px;
+}
 
 .extra { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 .time { font-size: 12px; color: var(--text-3); font-variant-numeric: tabular-nums; white-space: nowrap; }

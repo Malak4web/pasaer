@@ -68,7 +68,7 @@ async function shareAudio() {
                 :class="{ on: saved.isAudioSaved(track.id) }"
                 @click="saved.toggleAudio(track)"
               >
-                <i class="ti" :class="saved.isAudioSaved(track.id) ? 'ti-bookmark-filled' : 'ti-bookmark'" aria-hidden="true"></i>
+                <i class="ti" :class="saved.isAudioSaved(track.id) ? 'ti-bookmark-check' : 'ti-bookmark'" aria-hidden="true"></i>
                 {{ saved.isAudioSaved(track.id) ? 'محفوظ في مكتبتي' : 'حفظ للاستماع لاحقًا' }}
               </button>
 

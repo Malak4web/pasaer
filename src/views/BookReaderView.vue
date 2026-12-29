@@ -295,7 +295,7 @@ onBeforeUnmount(() => {
               :title="savedStore.isBookSaved(book.id) ? 'إزالة من المحفوظات' : 'حفظ الكتاب في مكتبتي'"
               @click="savedStore.toggleBook(book)"
             >
-              <i class="ti" :class="savedStore.isBookSaved(book.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+              <i class="ti" :class="savedStore.isBookSaved(book.id) ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
             </button>
             <button type="button" class="tool-btn" :disabled="cardBusy" title="مشاركة الصفحة (أو النص المحدد) كبطاقة صورة" @click="savePageAsCard">
               <i class="ti ti-photo-share"></i>

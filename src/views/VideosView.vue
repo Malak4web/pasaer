@@ -80,7 +80,7 @@ function clearFilters() {
           <input v-model="search" type="search" placeholder="ابحث في المرئيات..." aria-label="ابحث في المرئيات" />
         </div>
         <button type="button" class="saved-btn" :class="{ on: showSavedOnly }" @click="showSavedOnly = !showSavedOnly">
-          <i class="ti" :class="showSavedOnly ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+          <i class="ti" :class="showSavedOnly ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
           <span>شاهد لاحقًا</span>
           <span v-if="vs.saved.length" class="cnt">{{ toArDigits(vs.saved.length) }}</span>
         </button>

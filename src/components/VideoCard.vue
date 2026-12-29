@@ -25,7 +25,7 @@ function onSave(e) {
         :aria-label="vs.isSaved(video.id) ? 'إزالة من شاهد لاحقًا' : 'حفظ للمشاهدة لاحقًا'"
         @click="onSave"
       >
-        <i class="ti" :class="vs.isSaved(video.id) ? 'ti-bookmark-filled' : 'ti-bookmark'" aria-hidden="true"></i>
+        <i class="ti" :class="vs.isSaved(video.id) ? 'ti-bookmark-check' : 'ti-bookmark'" aria-hidden="true"></i>
       </button>
       <span v-if="vs.isWatched(video.id)" class="watched-pill">
         <i class="ti ti-check" aria-hidden="true"></i> شُوهد

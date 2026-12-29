@@ -64,7 +64,7 @@ function logoutReader() {
         <strong>إذاعة القرآن</strong>
         <small>{{ radioPlaying ? 'بث مباشر الآن' : 'القاهرة · مباشر' }}</small>
       </span>
-      <i class="ti sbr-act" :class="radioPlaying ? 'ti-player-pause-filled' : 'ti-player-play-filled'" aria-hidden="true"></i>
+      <i class="ti sbr-act" :class="radioPlaying ? 'ti-player-pause' : 'ti-player-play'" aria-hidden="true"></i>
     </button>
 
     <div class="group">

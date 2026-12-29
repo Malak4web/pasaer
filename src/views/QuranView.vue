@@ -1256,7 +1256,7 @@ onBeforeUnmount(() => {
                 :aria-label="qs.isBookmarked(a.surahNumber, a.numberInSurah) ? 'إزالة العلامة' : 'حفظ علامة'"
                 @click="qs.toggleBookmark({ surah: a.surahNumber, surahName: a.surahName, ayah: a.numberInSurah, page: currentPage, text: a.text })"
               >
-                <i class="ti" :class="qs.isBookmarked(a.surahNumber, a.numberInSurah) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+                <i class="ti" :class="qs.isBookmarked(a.surahNumber, a.numberInSurah) ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
               </button>
               <button type="button" class="vc-btn" title="بطاقة صورة" aria-label="مشاركة الآية كبطاقة صورة" @click="shareAyahCard(a)"><i class="ti ti-photo-share"></i></button>
               <button type="button" class="vc-btn" aria-label="نسخ الآية" @click="copyAyah(a)"><i class="ti ti-copy"></i></button>

@@ -144,7 +144,7 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
           </button>
         </div>
         <button type="button" class="saved-btn" :class="{ on: showSavedOnly }" @click="showSavedOnly = !showSavedOnly">
-          <i class="ti" :class="showSavedOnly ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+          <i class="ti" :class="showSavedOnly ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
           <span>المحفوظات</span>
           <span v-if="savedPosts.length" class="cnt">{{ toArDigits(savedPosts.length) }}</span>
         </button>
@@ -235,7 +235,7 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
             :aria-label="isSaved(heroPost.id) ? 'إزالة من المحفوظات' : 'حفظ المنشور'"
             @click="toggleSave(heroPost, $event)"
           >
-            <i class="ti" :class="isSaved(heroPost.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+            <i class="ti" :class="isSaved(heroPost.id) ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
           </button>
         </div>
         <h2>
@@ -270,7 +270,7 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
               :aria-label="isSaved(p.id) ? 'إزالة من المحفوظات' : 'حفظ للقراءة لاحقًا'"
               @click="toggleSave(p, $event)"
             >
-              <i class="ti" :class="isSaved(p.id) ? 'ti-bookmark-filled' : 'ti-bookmark'"></i>
+              <i class="ti" :class="isSaved(p.id) ? 'ti-bookmark-check' : 'ti-bookmark'"></i>
             </button>
           </div>
 
