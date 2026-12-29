@@ -64,9 +64,8 @@ self.addEventListener('message', async (e) => {
     try {
       const pipe = await ensureModelLoaded()
       const floatAudio = audio instanceof Float32Array ? audio : new Float32Array(audio)
+      // نموذج ترتيل مدرّب حصريًا على القرآن العربي فلا نمرر language/task حتى لا يرفضها generation_config
       const output = await pipe(floatAudio, {
-        language: 'arabic',
-        task: 'transcribe',
         chunk_length_s: 20,
         stride_length_s: 3,
       })

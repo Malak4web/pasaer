@@ -1537,7 +1537,7 @@ onBeforeUnmount(() => {
                 :aria-label="voiceSearching ? 'إيقاف البحث الصوتي' : 'بحث صوتي'"
                 @click="toggleVoiceSearch"
               >
-                <i class="ti" :class="voiceSearching ? 'ti-player-stop-filled' : 'ti-microphone'"></i>
+                <i class="ti" :class="voiceSearching ? 'ti-player-stop' : 'ti-microphone'"></i>
               </button>
             </div>
             <p v-if="voiceSearching" class="vs-hint"><i class="ti ti-wave-sine"></i> تكلّم بجزء من الآية الآن...</p>

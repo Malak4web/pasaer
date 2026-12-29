@@ -48,7 +48,7 @@ function promptCloudSync() {
         @click="tarteel.toggleListening()"
       >
         <span class="td-mic-ring" :style="{ '--lvl': (tarteel.micLevel.value || 0) / 100 }">
-          <i class="ti" :class="tarteel.isListening.value ? 'ti-player-stop-filled' : 'ti-microphone'"></i>
+          <i class="ti" :class="tarteel.isListening.value ? 'ti-player-stop' : 'ti-microphone'"></i>
         </span>
         <span class="td-mic-txt">
           <strong>{{ tarteel.isListening.value ? 'إيقاف التسميع' : 'ابدأ التسميع' }}</strong>
