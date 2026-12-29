@@ -1,3 +1,5 @@
+import { extractId } from './utils/slug'
+
 const API_ORIGIN = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '')
 const BASE = API_ORIGIN + '/api'
 
@@ -54,28 +56,29 @@ export const api = {
   search: (q) => request('/search', { params: { q } }),
 
   videos: (params) => request('/videos', { params }),
-  video: (id) => request(`/videos/${id}`),
+  video: (id) => request(`/videos/${extractId(id)}`),
 
   audios: (params) => request('/audios', { params }),
-  audio: (id) => request(`/audios/${id}`),
-  audioPlayed: (id) => request(`/audios/${id}/played`, { method: 'POST' }).catch(() => {}),
+  audio: (id) => request(`/audios/${extractId(id)}`),
+  audioPlayed: (id) => request(`/audios/${extractId(id)}/played`, { method: 'POST' }).catch(() => {}),
 
   lessons: (params) => request('/lessons', { params }),
-  lesson: (id) => request(`/lessons/${id}`),
+  lesson: (id) => request(`/lessons/${extractId(id)}`),
 
   posts: (params) => request('/posts', { params }),
-  post: (id) => request(`/posts/${id}`),
+  post: (id) => request(`/posts/${extractId(id)}`),
 
   seriesList: () => request('/series'),
-  series: (id) => request(`/series/${id}`),
+  series: (id) => request(`/series/${extractId(id)}`),
 
   topic: (slug, params) => request(`/topics/${slug}`, { params }),
 
   libraryBooks: (params) => request('/library/books', { params }),
-  libraryBook: (id) => request(`/library/books/${id}`),
-  libraryPage: (id, pg) => request(`/library/books/${id}/page/${pg}`),
-  librarySearchBook: (id, q) => request(`/library/books/${id}/search`, { params: { q } }),
+  libraryBook: (id) => request(`/library/books/${extractId(id)}`),
+  libraryPage: (id, pg) => request(`/library/books/${extractId(id)}/page/${pg}`),
+  librarySearchBook: (id, q) => request(`/library/books/${extractId(id)}/search`, { params: { q } }),
 
+  publicQuestions: (params) => request('/questions/public', { params }),
   submitQuestion: (body, token) => request('/questions', { method: 'POST', body, token }),
 
   // حسابات القراء، الأسئلة والردود، ودفتر طالب العلم

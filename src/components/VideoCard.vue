@@ -1,6 +1,7 @@
 <script setup>
 import VideoThumb from './VideoThumb.vue'
 import { relDate, compactNum } from '@/utils/format'
+import { slugPath } from '@/utils/slug'
 import { useVideoStore } from '@/stores/videos'
 
 const props = defineProps({ video: { type: Object, required: true } })
@@ -14,7 +15,7 @@ function onSave(e) {
 </script>
 
 <template>
-  <RouterLink :to="`/videos/${video.id}`" class="vcard">
+  <RouterLink :to="slugPath('videos', video.id, video.title)" class="vcard">
     <div class="thumb-box">
       <VideoThumb :video="video" />
       <button

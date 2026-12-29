@@ -26,6 +26,7 @@ class Question extends Model
         'kind',
         'body',
         'status',
+        'is_public',
         'admin_note',
         'answer',
         'answered_at',
@@ -35,6 +36,7 @@ class Question extends Model
     protected function casts(): array
     {
         return [
+            'is_public' => 'boolean',
             'answered_at' => 'datetime',
             'answer_read_at' => 'datetime',
         ];

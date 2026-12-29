@@ -471,6 +471,38 @@ class PublicController extends Controller
         ], 201);
     }
 
+    /** أرشيف الأسئلة والفتاوى العامة المجابة (بدون إظهار بيانات السائل) — للزوار ومحركات الإجابة AEO */
+    public function publicQuestions(Request $request)
+    {
+        $q = Question::with('topic')
+            ->where('is_public', true)
+            ->whereNotNull('answer')
+            ->where('answer', '!=', '')
+            ->latest('answered_at');
+
+        if ($request->filled('topic')) {
+            $slug = (string) $request->input('topic');
+            $q->whereHas('topic', fn ($t) => $t->where('slug', $slug));
+        }
+
+        $p = $q->paginate(20);
+
+        return [
+            'data' => collect($p->items())->map(fn (Question $item) => [
+                'id' => $item->id,
+                'question' => $item->body,
+                'answer' => $item->answer,
+                'topic' => $item->topic ? ['slug' => $item->topic->slug, 'name' => $item->topic->name] : null,
+                'answeredAt' => $item->answered_at?->toIso8601String(),
+            ])->values(),
+            'meta' => [
+                'page' => $p->currentPage(),
+                'lastPage' => $p->lastPage(),
+                'total' => $p->total(),
+            ],
+        ];
+    }
+
     /** دمج وبث نطاق آيات محدد كملف MP3 واحد مباشر بدون أي تخزين على السيرفر */
     public function quranDownloadRange(Request $request)
     {

@@ -4,6 +4,7 @@ import { api, shareUrl } from '@/api'
 import { usePaged } from '@/composables/useFetch'
 import { useSavedStore } from '@/stores/saved'
 import { date as formatDate, toArDigits } from '@/utils/format'
+import { slugPath } from '@/utils/slug'
 import TopicChips from '@/components/TopicChips.vue'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
@@ -239,7 +240,7 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
           </button>
         </div>
         <h2>
-          <a :href="`/posts/${heroPost.id}`" @click.prevent.stop="openPost(heroPost)">{{ heroPost.title }}</a>
+          <a :href="slugPath('posts', heroPost.id, heroPost.title)" @click.prevent.stop="openPost(heroPost)">{{ heroPost.title }}</a>
         </h2>
         <p v-if="heroPost.excerpt" class="hp-excerpt">{{ heroPost.excerpt }}</p>
         <div class="hp-foot">
@@ -275,7 +276,7 @@ const nextPost = () => { if (activeIndex.value >= 0 && activeIndex.value < allDi
           </div>
 
           <h3>
-            <a :href="`/posts/${p.id}`" @click.prevent.stop="openPost(p)">{{ p.title }}</a>
+            <a :href="slugPath('posts', p.id, p.title)" @click.prevent.stop="openPost(p)">{{ p.title }}</a>
           </h3>
           <p v-if="p.excerpt" class="pc-excerpt">{{ p.excerpt }}</p>
 

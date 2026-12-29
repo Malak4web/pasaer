@@ -5,6 +5,7 @@ import { usePaged } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
 import { useSavedStore } from '@/stores/saved'
 import { date as formatDate, clock, toArDigits } from '@/utils/format'
+import { slugPath } from '@/utils/slug'
 import TopicChips from '@/components/TopicChips.vue'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
@@ -209,7 +210,7 @@ function playAll() {
                   {{ a.series.title }}
                 </button>
               </div>
-              <RouterLink :to="`/audio/${a.id}`" class="ac-title">{{ a.title }}</RouterLink>
+              <RouterLink :to="slugPath('audio', a.id, a.title)" class="ac-title">{{ a.title }}</RouterLink>
             </div>
           </div>
 
@@ -259,7 +260,7 @@ function playAll() {
             <span v-if="isPlaying(a)" class="eq sm" aria-hidden="true"><i></i><i></i><i></i></span>
             <i v-else class="ti ti-player-play"></i>
           </button>
-          <RouterLink :to="`/audio/${a.id}`" class="c-info">
+          <RouterLink :to="slugPath('audio', a.id, a.title)" class="c-info">
             <strong>{{ a.title }}</strong>
             <span>
               <template v-if="a.series">{{ a.series.title }} · </template>

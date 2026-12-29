@@ -1,3 +1,5 @@
+import { slugify } from './slug'
+
 // أنواع المحتوى: التسمية والأيقونة ومسار صفحة التفاصيل
 export const typeMeta = {
   video: { label: 'مرئي', icon: 'ti-player-play', route: 'video' },
@@ -6,7 +8,10 @@ export const typeMeta = {
   post: { label: 'منشور', icon: 'ti-notes', route: 'post' }
 }
 
-export const itemLink = (item) => ({ name: typeMeta[item.type].route, params: { id: item.id } })
+export const itemLink = (item) => {
+  const slug = slugify(item?.title || item?.name)
+  return { name: typeMeta[item.type].route, params: { id: slug ? `${item.id}-${slug}` : String(item.id) } }
+}
 
 export const seriesKind = {
   video: { label: 'مرئي', icon: 'ti-player-play', cls: 'video' },

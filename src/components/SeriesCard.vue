@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue'
 import { seriesKind as kind } from '@/utils/types'
+import { slugPath } from '@/utils/slug'
 import { toArDigits } from '@/utils/format'
 import { useVideoStore } from '@/stores/videos'
 import { usePlayerStore } from '@/stores/player'
@@ -30,7 +31,7 @@ const pct = computed(() => (totalCount.value ? Math.min(100, Math.round((doneCou
 </script>
 
 <template>
-  <RouterLink :to="`/series/${series.id}`" class="scard">
+  <RouterLink :to="slugPath('series', series.id, series.title)" class="scard">
     <div class="cover" :class="kind[series.kind]?.cls" aria-hidden="true">
       <i class="ti ti-stack-2"></i>
     </div>

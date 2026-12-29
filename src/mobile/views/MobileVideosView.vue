@@ -5,6 +5,7 @@ import { usePaged } from '@/composables/useFetch'
 import { useSiteStore } from '@/stores/site'
 import { useVideoStore } from '@/stores/videos'
 import { toArDigits, relDate, compactNum } from '@/utils/format'
+import { slugPath } from '@/utils/slug'
 import VideoThumb from '@/components/VideoThumb.vue'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
@@ -123,7 +124,7 @@ function toggleSave(v, e) {
       @retry="list.reload"
     >
       <div class="mv-feed">
-        <RouterLink v-for="v in displayedItems" :key="v.key || v.id" :to="`/videos/${v.id}`" class="mv-card">
+        <RouterLink v-for="v in displayedItems" :key="v.key || v.id" :to="slugPath('videos', v.id, v.title)" class="mv-card">
           <div class="mv-thumb-wrap">
             <VideoThumb :video="v" />
             <span v-if="vs.isWatched(v.id)" class="mv-watched">

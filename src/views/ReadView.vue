@@ -1,11 +1,12 @@
 <script setup>
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api, shareUrl } from '@/api'
+import { extractId, slugPath } from '@/utils/slug'
 import { useFetch } from '@/composables/useFetch'
 import { useSiteStore } from '@/stores/site'
 import { useSavedStore } from '@/stores/saved'
-import { usePageTitle, useJsonLd } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd, useBreadcrumbJsonLd } from '@/utils/usePageTitle'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { date, toArDigits } from '@/utils/format'
 import TypeBadge from '@/components/TypeBadge.vue'
@@ -13,6 +14,7 @@ import StateView from '@/components/StateView.vue'
 
 const props = defineProps({ kind: { type: String, required: true } })
 const route = useRoute()
+const router = useRouter()
 const site = useSiteStore()
 const savedStore = useSavedStore()
 const { data, loading, error, reload } = useFetch(
@@ -21,19 +23,44 @@ const { data, loading, error, reload } = useFetch(
 )
 const item = computed(() => data.value?.item)
 usePageTitle(() => item.value?.title, () => item.value?.excerpt)
-useJsonLd(() => item.value && ({
-  '@type': 'Article',
-  headline: item.value.title,
-  description: item.value.excerpt || item.value.title,
-  inLanguage: 'ar',
-  datePublished: item.value.date,
-  author: { '@type': 'Person', name: site.site.speaker || site.site.name },
-  publisher: { '@type': 'Organization', name: site.site.name || 'بصائر' },
-  mainEntityOfPage: window.location.href,
-}))
+useJsonLd(() => {
+  if (!item.value) return null
+  const origin = window.location.origin
+  const logo = `${origin}/og-cover.png`
+  const words = (item.value.body || []).join(' ').trim().split(/\s+/).filter(Boolean).length
+  return {
+    '@type': 'Article',
+    headline: item.value.title,
+    description: item.value.excerpt || item.value.title,
+    inLanguage: 'ar',
+    image: logo,
+    datePublished: item.value.date,
+    articleSection: item.value.topic?.name || undefined,
+    wordCount: words || undefined,
+    author: {
+      '@type': 'Person',
+      name: site.site.speaker ? `الشيخ ${site.site.speaker}` : site.site.name,
+      url: `${origin}/about`,
+    },
+    publisher: {
+      '@type': 'Organization',
+      name: site.site.name || 'بصائر',
+      logo: { '@type': 'ImageObject', url: logo },
+    },
+    mainEntityOfPage: window.location.href,
+  }
+})
+useBreadcrumbJsonLd(() => item.value && [
+  { name: props.kind === 'lesson' ? 'الدروس والسلاسل' : 'المنشورات', url: props.kind === 'lesson' ? '/lessons' : '/posts' },
+  { name: item.value.title },
+])
 
 watch(item, (v) => {
   if (props.kind === 'lesson' && v?.id) savedStore.markLessonRead(v.id)
+  if (v?.id && v?.title) {
+    const expected = slugPath(props.kind === 'lesson' ? 'lessons' : 'posts', v.id, v.title)
+    if (decodeURIComponent(route.path) !== expected) router.replace(expected)
+  }
 })
 
 const fontSize = ref(19)
@@ -46,7 +73,7 @@ const noteOpen = ref(false)
 const noteDraft = ref('')
 const noteSaved = ref(false)
 
-const noteKey = computed(() => `${props.kind}:${route.params.id}`)
+const noteKey = computed(() => `${props.kind}:${extractId(route.params.id)}`)
 watch(noteKey, () => {
   noteDraft.value = savedStore.getNote(noteKey.value)?.text || ''
   noteSaved.value = false
@@ -155,7 +182,7 @@ async function saveAsCard() {
               <TypeBadge :type="kind" />
               <RouterLink v-if="item.topic" :to="`/topics/${item.topic.slug}`" class="topic-tag">{{ item.topic.name }}</RouterLink>
             </div>
-            <RouterLink v-if="item.series" :to="`/series/${item.series.id}`" class="eyebrow">
+            <RouterLink v-if="item.series" :to="slugPath('series', item.series.id, item.series.title)" class="eyebrow">
               {{ item.series.title }}<template v-if="data.position"> · الدرس {{ toArDigits(data.position) }} من {{ toArDigits(data.total) }}</template>
             </RouterLink>
             <h1>{{ item.title }}</h1>
@@ -195,12 +222,12 @@ async function saveAsCard() {
         </article>
 
         <nav v-if="data.prev || data.next" class="pager" aria-label="التنقل في السلسلة">
-          <RouterLink v-if="data.prev" :to="`/lessons/${data.prev.id}`" class="pg">
+          <RouterLink v-if="data.prev" :to="slugPath('lessons', data.prev.id, data.prev.title)" class="pg">
             <span class="lbl">السابق</span>
             <span>{{ data.prev.title }}</span>
           </RouterLink>
           <span v-else></span>
-          <RouterLink v-if="data.next" :to="`/lessons/${data.next.id}`" class="pg nx">
+          <RouterLink v-if="data.next" :to="slugPath('lessons', data.next.id, data.next.title)" class="pg nx">
             <span class="lbl">التالي</span>
             <span>{{ data.next.title }}</span>
           </RouterLink>

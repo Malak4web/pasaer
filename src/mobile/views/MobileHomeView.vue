@@ -10,6 +10,7 @@ import { useThemeStore } from '@/stores/theme'
 import { RADIO_STATIONS } from '@/data/muslimTools'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { date as formatDate, clock, toArDigits } from '@/utils/format'
+import { slugPath } from '@/utils/slug'
 import BrandMark from '@/components/BrandMark.vue'
 import VideoThumb from '@/components/VideoThumb.vue'
 import SeriesCard from '@/components/SeriesCard.vue'
@@ -254,7 +255,7 @@ async function shareDailyQuoteCard() {
                 </span>
                 <i v-else class="ti ti-player-play-filled"></i>
               </button>
-              <RouterLink :to="`/audio/${a.id}`" class="ma-info">
+              <RouterLink :to="slugPath('audio', a.id, a.title)" class="ma-info">
                 <strong>{{ a.title }}</strong>
                 <span>
                   <template v-if="a.topic">{{ a.topic.name }} · </template>
@@ -273,7 +274,7 @@ async function shareDailyQuoteCard() {
             <RouterLink to="/videos">الكل <i class="ti ti-chevron-left"></i></RouterLink>
           </div>
           <div class="m-hscroll">
-            <RouterLink v-for="v in latestVideos" :key="v.id" :to="`/videos/${v.id}`" class="mh-vid-card">
+            <RouterLink v-for="v in latestVideos" :key="v.id" :to="slugPath('videos', v.id, v.title)" class="mh-vid-card">
               <VideoThumb :video="v" />
               <div class="mv-body">
                 <h3>{{ v.title }}</h3>
@@ -293,7 +294,7 @@ async function shareDailyQuoteCard() {
             <a
               v-for="p in latestPosts"
               :key="p.id"
-              :href="`/posts/${p.id}`"
+              :href="slugPath('posts', p.id, p.title)"
               class="mh-post-card"
               @click.prevent="activePostId = p.id"
             >
@@ -318,7 +319,7 @@ async function shareDailyQuoteCard() {
             <RouterLink
               v-for="(b, idx) in featuredBooks"
               :key="b.id"
-              :to="`/books/${b.id}`"
+              :to="slugPath('books', b.id, b.title)"
               class="mh-book-card"
               :style="{ '--spine': SPINE_COLORS[idx % SPINE_COLORS.length] }"
             >

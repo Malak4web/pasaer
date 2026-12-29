@@ -6,6 +6,7 @@ import { useSiteStore } from '@/stores/site'
 import { usePlayerStore } from '@/stores/player'
 import { RADIO_STATIONS } from '@/data/muslimTools'
 import { typeMeta } from '@/utils/types'
+import { slugPath, itemPath } from '@/utils/slug'
 
 const RECENTS_KEY = 'basaer:search:recents'
 function loadRecents() {
@@ -90,10 +91,7 @@ const seriesPreview = computed(() => (results.value?.series || []).slice(0, 3))
 const hasResults = computed(() => feedPreview.value.length || booksPreview.value.length || seriesPreview.value.length)
 
 function itemLink(it) {
-  if (it.type === 'video') return `/videos/${it.id}`
-  if (it.type === 'audio') return `/audio/${it.id}`
-  if (it.type === 'lesson') return `/lessons/${it.id}`
-  return `/posts/${it.id}`
+  return itemPath(it)
 }
 
 function onKey(e) {
@@ -167,7 +165,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
               <template v-else>
                 <div v-if="seriesPreview.length" class="sp-sec">
                   <div class="sp-sec-head"><span>السلاسل العلمية</span></div>
-                  <button v-for="s in seriesPreview" :key="s.id" type="button" class="sp-res" @click="go(`/series/${s.id}`)">
+                  <button v-for="s in seriesPreview" :key="s.id" type="button" class="sp-res" @click="go(slugPath('series', s.id, s.title))">
                     <span class="sp-res-ico"><i class="ti ti-stack-2"></i></span>
                     <span class="sp-res-txt">
                       <strong>{{ s.title }}</strong>
@@ -179,7 +177,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
 
                 <div v-if="booksPreview.length" class="sp-sec">
                   <div class="sp-sec-head"><span>المكتبة التراثية</span></div>
-                  <button v-for="b in booksPreview" :key="b.id" type="button" class="sp-res" @click="go(`/books/${b.id}`)">
+                  <button v-for="b in booksPreview" :key="b.id" type="button" class="sp-res" @click="go(slugPath('books', b.id, b.title))">
                     <span class="sp-res-ico"><i class="ti ti-book"></i></span>
                     <span class="sp-res-txt">
                       <strong>{{ b.title }}</strong>

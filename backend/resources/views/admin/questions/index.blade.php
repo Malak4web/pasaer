@@ -73,6 +73,10 @@
                             @endforeach
                         </select>
                         <input type="text" name="admin_note" value="{{ $q->admin_note }}" placeholder="ملاحظة داخلية للفريق (لا تظهر للسائل)..." style="flex:1;min-width:200px">
+                        <label style="display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer;white-space:nowrap">
+                            <input type="checkbox" name="is_public" value="1" @checked($q->is_public)>
+                            نشر في الفتاوى العامة (بلا اسم السائل)
+                        </label>
                         <button class="btn btn-primary btn-sm"><i class="ti ti-send" aria-hidden="true"></i> حفظ وإرسال الرد</button>
                     </div>
                 </form>

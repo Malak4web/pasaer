@@ -5,6 +5,8 @@ import { useQuranStore } from '@/stores/quran'
 import { usePlayerStore } from '@/stores/player'
 import { useSiteStore } from '@/stores/site'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
+import { usePageTitle, useBreadcrumbJsonLd } from '@/utils/usePageTitle'
+import { extractId, slugPath } from '@/utils/slug'
 import { toArDigits } from '@/utils/format'
 import {
   QURAN_CDN,
@@ -898,8 +900,39 @@ watch(selectedAyahObj, (val) => {
   if (val && typeof window !== 'undefined') initPopoverRect()
 }, { immediate: true })
 
+const routeSurahObj = computed(() => {
+  const n = extractId(route.params.surah)
+  if (!n || n < 1 || n > 114) return null
+  return surahs.value.find((s) => s.number === n) || null
+})
+
+usePageTitle(
+  () => (routeSurahObj.value ? `سورة ${routeSurahObj.value.name} — المصحف الشريف` : null),
+  () => (routeSurahObj.value ? `اقرأ واستمع إلى سورة ${routeSurahObj.value.name} كاملة من المصحف الشريف بـ ٨ روايات متواترة مع التفسير الميسر.` : null)
+)
+useBreadcrumbJsonLd(() => (
+  routeSurahObj.value
+    ? [
+        { name: 'المصحف الشريف', url: '/quran' },
+        { name: `سورة ${routeSurahObj.value.name}`, url: slugPath('quran', routeSurahObj.value.number, `سورة ${routeSurahObj.value.name}`) },
+      ]
+    : [{ name: 'المصحف الشريف', url: '/quran' }]
+))
+
+watch(() => route.params.surah, (val) => {
+  const n = extractId(val)
+  if (!n || !surahs.value.length) return
+  const s = surahs.value.find((x) => x.number === n)
+  if (s) goToPage(s.startPage)
+})
+
 onMounted(async () => {
   await initMushaf()
+  const surahParam = extractId(route.params.surah)
+  if (surahParam >= 1 && surahParam <= 114) {
+    const s = surahs.value.find((x) => x.number === surahParam)
+    if (s) goToPage(s.startPage)
+  }
   if (qs.prefs.showTafsir) loadPageTafsirIfNeeded(currentPage.value)
   window.addEventListener('keydown', onKey)
   window.addEventListener('resize', onWindowResizePopover)

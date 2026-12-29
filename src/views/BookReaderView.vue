@@ -2,11 +2,12 @@
 import { ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
+import { extractId, slugPath } from '@/utils/slug'
 import { useSiteStore } from '@/stores/site'
 import { useSavedStore } from '@/stores/saved'
 import { useStudyNotesStore } from '@/stores/studyNotes'
 import { useThemeStore } from '@/stores/theme'
-import { usePageTitle, useJsonLd } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd, useBreadcrumbJsonLd } from '@/utils/usePageTitle'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { toArDigits } from '@/utils/format'
 import StateView from '@/components/StateView.vue'
@@ -26,8 +27,16 @@ function toggleFocusMode() {
   document.body.classList.toggle('focus-reading', focusMode.value)
 }
 
-const bookId = computed(() => Number(route.params.id))
+const bookId = computed(() => extractId(route.params.id))
 const book = ref(null)
+
+watch(book, (b) => {
+  if (!b?.id || !b?.title) return
+  const expected = slugPath('books', b.id, b.title)
+  if (decodeURIComponent(route.path) !== expected) {
+    router.replace({ path: expected, query: route.query })
+  }
+})
 const loadingBook = ref(true)
 const bookError = ref(null)
 
@@ -60,7 +69,13 @@ useJsonLd(() => book.value && ({
   inLanguage: 'ar',
   numberOfPages: book.value.total_pages,
   genre: book.value.category_name,
+  url: window.location.href,
+  publisher: { '@type': 'Organization', name: site.site.name || 'بصائر' },
 }))
+useBreadcrumbJsonLd(() => book.value && [
+  { name: 'المكتبة الأزهرية والتراثية', url: '/books' },
+  { name: book.value.title },
+])
 
 function saveRecent(b, pg) {
   if (!b) return

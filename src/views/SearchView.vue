@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { api } from '@/api'
 import { useFetch } from '@/composables/useFetch'
 import { typeMeta } from '@/utils/types'
+import { slugPath } from '@/utils/slug'
 import { toArDigits } from '@/utils/format'
 import FeedItem from '@/components/FeedItem.vue'
 import SeriesCard from '@/components/SeriesCard.vue'
@@ -75,7 +76,7 @@ const audioQueue = computed(() => filteredFeed.value.filter((x) => x.type === 'a
       <section v-if="showBooks" class="sub-sec">
         <h2 v-if="!type">المكتبة الأزهرية والتراثية</h2>
         <div class="books-grid">
-          <RouterLink v-for="b in booksList" :key="b.id" :to="`/books/${b.id}`" class="b-card">
+          <RouterLink v-for="b in booksList" :key="b.id" :to="slugPath('books', b.id, b.title)" class="b-card">
             <span class="b-cat">{{ b.category_name }}</span>
             <h3>{{ b.title }}</h3>
             <p>{{ b.author }} <span v-if="b.author_death">(ت {{ toArDigits(b.author_death) }} هـ)</span></p>

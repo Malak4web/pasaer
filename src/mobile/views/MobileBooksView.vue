@@ -3,6 +3,7 @@ import { ref, computed, watch } from 'vue'
 import { api } from '@/api'
 import { usePaged } from '@/composables/useFetch'
 import { toArDigits } from '@/utils/format'
+import { slugPath } from '@/utils/slug'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
 
@@ -75,7 +76,7 @@ const SPINE_COLORS = {
         <RouterLink
           v-for="r in recents.slice(0, 6)"
           :key="r.id"
-          :to="`/books/${r.id}?pg=${r.pg || 1}`"
+          :to="`${slugPath('books', r.id, r.title)}?pg=${r.pg || 1}`"
           class="mb-recent"
         >
           <span class="mbr-ico"><i class="ti ti-book"></i></span>
@@ -125,7 +126,7 @@ const SPINE_COLORS = {
         <RouterLink
           v-for="b in list.items.value"
           :key="b.id"
-          :to="`/books/${b.id}`"
+          :to="slugPath('books', b.id, b.title)"
           class="mb-cover"
           :style="{ '--spine': SPINE_COLORS[b.category_slug] || '#26604f' }"
         >

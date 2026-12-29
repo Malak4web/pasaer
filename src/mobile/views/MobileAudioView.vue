@@ -6,6 +6,7 @@ import { usePlayerStore } from '@/stores/player'
 import { useSavedStore } from '@/stores/saved'
 import { RADIO_STATIONS } from '@/data/muslimTools'
 import { date as formatDate, clock, toArDigits } from '@/utils/format'
+import { slugPath } from '@/utils/slug'
 import StateView from '@/components/StateView.vue'
 import LoadMore from '@/components/LoadMore.vue'
 
@@ -175,7 +176,7 @@ function toggleRadio() {
             <i v-else class="ti ti-player-play-filled"></i>
           </button>
 
-          <RouterLink :to="`/audio/${a.id}`" class="ma-body">
+          <RouterLink :to="slugPath('audio', a.id, a.title)" class="ma-body">
             <strong>{{ a.title }}</strong>
             <span class="ma-sub">
               <template v-if="a.series">{{ a.series.title }} · </template>

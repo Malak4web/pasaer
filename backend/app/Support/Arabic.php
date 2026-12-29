@@ -70,4 +70,37 @@ class Arabic
 
         return preg_match($pattern, $input, $m) ? $m[1] : null;
     }
+
+    /** توليد slug عربي نظيف للروابط (SEO-friendly URL) */
+    public static function slug(?string $text, int $maxLen = 75): string
+    {
+        $s = trim(strip_tags((string) $text));
+        if ($s === '') {
+            return '';
+        }
+
+        // إزالة التشكيل والتطويل
+        $s = preg_replace('/[\x{064B}-\x{065F}\x{0670}\x{0640}]/u', '', $s) ?? $s;
+        // الإبقاء على الحروف العربية والإنجليزية والأرقام واستبدال الباقي بـ -
+        $s = preg_replace('/[^\p{L}\p{N}]+/u', '-', $s) ?? $s;
+        $s = trim($s, '-');
+        $s = preg_replace('/-{2,}/', '-', $s) ?? $s;
+
+        if (mb_strlen($s, 'UTF-8') > $maxLen) {
+            $cut = mb_substr($s, 0, $maxLen, 'UTF-8');
+            $lastDash = mb_strrpos($cut, '-', 0, 'UTF-8');
+            $s = ($lastDash !== false && $lastDash > 20) ? mb_substr($cut, 0, $lastDash, 'UTF-8') : $cut;
+            $s = trim($s, '-');
+        }
+
+        return $s;
+    }
+
+    /** بناء مسار بصيغة {base}/{id}-{slug} */
+    public static function slugPath(string $base, int $id, ?string $title): string
+    {
+        $slug = self::slug($title);
+
+        return $slug !== '' ? "{$base}/{$id}-{$slug}" : "{$base}/{$id}";
+    }
 }

@@ -11,7 +11,7 @@ const player = usePlayerStore()
 const theme = useThemeStore()
 
 // Screens with their own custom native header or full-screen reader chrome
-const HIDE_ON = new Set(['home', 'search', 'quran', 'book-reader'])
+const HIDE_ON = new Set(['home', 'search', 'quran', 'quran-surah', 'book-reader'])
 const visible = computed(() => !HIDE_ON.has(route.name))
 
 // Root tab screens don't show a back button; inner/detail screens do
@@ -30,6 +30,7 @@ const TITLE_MAP = {
   notebook: 'دفتر طالب العلم',
   account: 'حسابي الشخصي',
   ask: 'اسأل الشيخ',
+  about: 'عن الشيخ والمنصة',
   video: 'مشاهدة المقطع',
   'audio-item': 'تفاصيل الصوتية',
   lesson: 'قراءة الدرس',
@@ -58,7 +59,7 @@ function toggleRadio() {
       <button v-if="showBack" type="button" class="mt-btn back" aria-label="رجوع" @click="goBack">
         <i class="ti ti-arrow-right" aria-hidden="true"></i>
       </button>
-      <h1 class="mt-title">{{ title }}</h1>
+      <span class="mt-title">{{ title }}</span>
     </div>
 
     <div class="mt-actions">

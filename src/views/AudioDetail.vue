@@ -1,34 +1,54 @@
 <script setup>
-import { ref, computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { ref, computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api, shareUrl } from '@/api'
+import { slugPath } from '@/utils/slug'
 import { useFetch } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
 import { useSavedStore } from '@/stores/saved'
-import { usePageTitle, useJsonLd, isoDuration } from '@/utils/usePageTitle'
+import { useSiteStore } from '@/stores/site'
+import { usePageTitle, useJsonLd, useBreadcrumbJsonLd, isoDuration } from '@/utils/usePageTitle'
 import { date, clock } from '@/utils/format'
 import PlayButton from '@/components/PlayButton.vue'
 import FeedItem from '@/components/FeedItem.vue'
 import StateView from '@/components/StateView.vue'
 
 const route = useRoute()
+const router = useRouter()
+const site = useSiteStore()
 const player = usePlayerStore()
 const saved = useSavedStore()
 const copied = ref(false)
 const { data, loading, error, reload } = useFetch(() => api.audio(route.params.id), [() => route.params.id])
 const track = computed(() => data.value?.item)
 const queue = computed(() => data.value?.queue || [])
+
+watch(track, (t) => {
+  if (!t?.id || !t?.title) return
+  const expected = slugPath('audio', t.id, t.title)
+  if (decodeURIComponent(route.path) !== expected) router.replace(expected)
+})
 usePageTitle(() => track.value?.title, () => track.value?.description)
-useJsonLd(() => track.value && ({
-  '@type': 'AudioObject',
-  name: track.value.title,
-  description: track.value.description || track.value.title,
-  inLanguage: 'ar',
-  datePublished: track.value.date,
-  duration: isoDuration(track.value.duration),
-  contentUrl: track.value.src || undefined,
-  encodingFormat: 'audio/mpeg',
-}))
+useJsonLd(() => {
+  if (!track.value) return null
+  const origin = window.location.origin
+  return {
+    '@type': 'AudioObject',
+    name: track.value.title,
+    description: track.value.description || track.value.title,
+    inLanguage: 'ar',
+    datePublished: track.value.date,
+    duration: isoDuration(track.value.duration),
+    contentUrl: track.value.src || undefined,
+    encodingFormat: 'audio/mpeg',
+    author: { '@type': 'Person', name: site.site.speaker ? `الشيخ ${site.site.speaker}` : site.site.name, url: `${origin}/about` },
+    publisher: { '@type': 'Organization', name: site.site.name || 'بصائر', logo: { '@type': 'ImageObject', url: `${origin}/og-cover.png` } },
+  }
+})
+useBreadcrumbJsonLd(() => track.value && [
+  { name: 'الصوتيات', url: '/audio' },
+  { name: track.value.title },
+])
 
 async function shareAudio() {
   if (!track.value) return
@@ -51,7 +71,7 @@ async function shareAudio() {
         <section class="head">
           <div class="art" aria-hidden="true"><i class="ti ti-headphones"></i></div>
           <div class="info">
-            <RouterLink v-if="track.series" :to="`/series/${track.series.id}`" class="eyebrow">{{ track.series.title }}</RouterLink>
+            <RouterLink v-if="track.series" :to="slugPath('series', track.series.id, track.series.title)" class="eyebrow">{{ track.series.title }}</RouterLink>
             <h1>{{ track.title }}</h1>
             <p class="meta">
               <template v-if="track.topic">{{ track.topic.name }} · </template>{{ clock(track.duration) }} · {{ date(track.date) }}

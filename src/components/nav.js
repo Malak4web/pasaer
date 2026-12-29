@@ -12,5 +12,6 @@ export const dailyNav = [
   { to: '/notebook', label: 'دفتر طالب العلم', icon: 'ti-notebook' },
   { to: '/tools', label: 'أدوات المسلم والإذاعة', icon: 'ti-compass' },
   { to: '/saved', label: 'محفوظاتي ومكتبتي', icon: 'ti-bookmark' },
-  { to: '/ask', label: 'اسأل الشيخ', icon: 'ti-message-question' }
+  { to: '/ask', label: 'اسأل الشيخ', icon: 'ti-message-question' },
+  { to: '/about', label: 'عن الشيخ والمنصة', icon: 'ti-info-circle' }
 ]

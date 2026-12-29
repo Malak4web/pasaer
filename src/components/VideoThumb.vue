@@ -11,8 +11,11 @@ defineProps({
     <img
       v-if="video.youtubeId"
       :src="`https://i.ytimg.com/vi/${video.youtubeId}/hqdefault.jpg`"
-      :alt="''"
+      :alt="video.title || 'صورة مصغرة للمقطع'"
+      width="480"
+      height="360"
       loading="lazy"
+      decoding="async"
     />
     <div v-else class="ph" aria-hidden="true">
       <svg viewBox="0 0 160 90" preserveAspectRatio="xMidYMid slice">

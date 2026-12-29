@@ -1,17 +1,19 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { api, shareUrl } from '@/api'
+import { slugPath } from '@/utils/slug'
 import { useFetch } from '@/composables/useFetch'
 import { useSiteStore } from '@/stores/site'
 import { useVideoStore } from '@/stores/videos'
-import { usePageTitle, useJsonLd, isoDuration } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd, useBreadcrumbJsonLd, isoDuration } from '@/utils/usePageTitle'
 import { date, num, clock } from '@/utils/format'
 import VideoThumb from '@/components/VideoThumb.vue'
 import FeedItem from '@/components/FeedItem.vue'
 import StateView from '@/components/StateView.vue'
 
 const route = useRoute()
+const router = useRouter()
 const store = useSiteStore()
 const vs = useVideoStore()
 
@@ -21,20 +23,44 @@ const copied = ref(false)
 const { data, loading, error, reload } = useFetch(() => api.video(route.params.id), [() => route.params.id])
 const video = computed(() => data.value?.item)
 const related = computed(() => data.value?.related || [])
-usePageTitle(() => video.value?.title, () => video.value?.description)
-useJsonLd(() => video.value && ({
-  '@type': 'VideoObject',
-  name: video.value.title,
-  description: video.value.description || video.value.title,
-  inLanguage: 'ar',
-  uploadDate: video.value.date,
-  duration: isoDuration(video.value.duration),
-  thumbnailUrl: video.value.youtubeId ? `https://i.ytimg.com/vi/${video.value.youtubeId}/hqdefault.jpg` : undefined,
-  embedUrl: video.value.youtubeId ? `https://www.youtube-nocookie.com/embed/${video.value.youtubeId}` : undefined,
-}))
+usePageTitle(
+  () => video.value?.title,
+  () => video.value?.description,
+  () => (video.value?.youtubeId ? `https://i.ytimg.com/vi/${video.value.youtubeId}/hqdefault.jpg` : null)
+)
+useJsonLd(() => {
+  if (!video.value) return null
+  const origin = window.location.origin
+  return {
+    '@type': 'VideoObject',
+    name: video.value.title,
+    description: video.value.description || video.value.title,
+    inLanguage: 'ar',
+    uploadDate: video.value.date,
+    duration: isoDuration(video.value.duration),
+    thumbnailUrl: video.value.youtubeId ? `https://i.ytimg.com/vi/${video.value.youtubeId}/hqdefault.jpg` : `${origin}/og-cover.png`,
+    embedUrl: video.value.youtubeId ? `https://www.youtube-nocookie.com/embed/${video.value.youtubeId}` : undefined,
+    contentUrl: video.value.youtubeId ? `https://www.youtube.com/watch?v=${video.value.youtubeId}` : undefined,
+    interactionStatistic: video.value.views
+      ? { '@type': 'InteractionCounter', interactionType: 'https://schema.org/WatchAction', userInteractionCount: video.value.views }
+      : undefined,
+    author: { '@type': 'Person', name: store.site.speaker ? `الشيخ ${store.site.speaker}` : store.site.name, url: `${origin}/about` },
+    publisher: { '@type': 'Organization', name: store.site.name || 'بصائر', logo: { '@type': 'ImageObject', url: `${origin}/og-cover.png` } },
+  }
+})
+useBreadcrumbJsonLd(() => video.value && [
+  { name: 'المرئيات', url: '/videos' },
+  { name: video.value.title },
+])
 
 watch(video, (v) => {
-  if (v?.id) vs.markWatched(v.id)
+  if (v?.id) {
+    vs.markWatched(v.id)
+    if (v.title) {
+      const expected = slugPath('videos', v.id, v.title)
+      if (decodeURIComponent(route.path) !== expected) router.replace(expected)
+    }
+  }
 })
 
 // استخراج الحلقة السابقة والتالية عند المشاهدة ضمن سلسلة
@@ -88,7 +114,7 @@ async function shareVideo() {
 
           <div class="meta">
             <RouterLink v-if="video.topic" :to="`/topics/${video.topic.slug}`" class="tag">{{ video.topic.name }}</RouterLink>
-            <RouterLink v-if="video.series" :to="`/series/${video.series.id}`" class="tag series">{{ video.series.title }}</RouterLink>
+            <RouterLink v-if="video.series" :to="slugPath('series', video.series.id, video.series.title)" class="tag series">{{ video.series.title }}</RouterLink>
             <span v-if="video.duration"><i class="ti ti-clock" aria-hidden="true"></i> {{ clock(video.duration) }}</span>
             <span>{{ num(video.views) }} مشاهدة</span>
             <span>{{ date(video.date) }}</span>
@@ -128,11 +154,11 @@ async function shareVideo() {
 
           <!-- التنقل بين حلقات السلسلة -->
           <div v-if="seriesNav.prev || seriesNav.next" class="ep-nav">
-            <RouterLink v-if="seriesNav.prev" :to="`/videos/${seriesNav.prev.id}`" class="ep-btn">
+            <RouterLink v-if="seriesNav.prev" :to="slugPath('videos', seriesNav.prev.id, seriesNav.prev.title)" class="ep-btn">
               <i class="ti ti-chevron-right" aria-hidden="true"></i>
               <span><small>الحلقة السابقة</small><strong>{{ seriesNav.prev.title }}</strong></span>
             </RouterLink>
-            <RouterLink v-if="seriesNav.next" :to="`/videos/${seriesNav.next.id}`" class="ep-btn next">
+            <RouterLink v-if="seriesNav.next" :to="slugPath('videos', seriesNav.next.id, seriesNav.next.title)" class="ep-btn next">
               <span><small>الحلقة التالية</small><strong>{{ seriesNav.next.title }}</strong></span>
               <i class="ti ti-chevron-left" aria-hidden="true"></i>
             </RouterLink>
@@ -146,7 +172,7 @@ async function shareVideo() {
           <div class="list">
             <FeedItem v-for="r in related" :key="r.key" :item="r" :show-badge="false" />
           </div>
-          <RouterLink v-if="video.series" :to="`/series/${video.series.id}`" class="all">عرض السلسلة كاملة ←</RouterLink>
+          <RouterLink v-if="video.series" :to="slugPath('series', video.series.id, video.series.title)" class="all">عرض السلسلة كاملة ←</RouterLink>
         </aside>
       </div>
     </StateView>

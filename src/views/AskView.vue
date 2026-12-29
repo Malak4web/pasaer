@@ -1,13 +1,36 @@
 <script setup>
 import { ref, computed, watch } from 'vue'
 import { api } from '@/api'
+import { useFetch } from '@/composables/useFetch'
 import { useSiteStore } from '@/stores/site'
 import { useReaderStore } from '@/stores/reader'
-import { toArDigits } from '@/utils/format'
+import { useJsonLd } from '@/utils/usePageTitle'
+import { date as formatDate, toArDigits } from '@/utils/format'
 
 const store = useSiteStore()
 const reader = useReaderStore()
 const topics = computed(() => store.topics)
+
+const publicQs = useFetch(() => api.publicQuestions())
+const fatwas = computed(() => publicQs.data.value?.data || [])
+
+useJsonLd(() => {
+  if (!fatwas.value.length) return null
+  const speakerName = store.site.speaker ? `الشيخ ${store.site.speaker}` : store.site.name || 'بصائر'
+  return {
+    '@type': 'FAQPage',
+    mainEntity: fatwas.value.map((f) => ({
+      '@type': 'Question',
+      name: f.question,
+      acceptedAnswer: {
+        '@type': 'Answer',
+        text: f.answer,
+        dateCreated: f.answeredAt || undefined,
+        author: { '@type': 'Person', name: speakerName },
+      },
+    })),
+  }
+}, 'basaer-ld-faq')
 
 const kind = ref('question')
 const topic = ref('')
@@ -167,6 +190,27 @@ async function submit() {
         </div>
       </form>
     </template>
+
+    <!-- أرشيف الأسئلة والفتاوى العامة المجابة (مفتوح للجميع ومحركات الإجابة AEO) -->
+    <section v-if="fatwas.length" class="faq-archive" aria-labelledby="faq-archive-title">
+      <div class="faq-head">
+        <h2 id="faq-archive-title">أسئلة وفتاوى مجابة</h2>
+        <p>إجابات علمية مختارة من الشيخ {{ store.site.speaker || 'محمود الأزهري' }} نُشرت لتعميم الفائدة مع حفظ خصوصية السائلين.</p>
+      </div>
+      <div class="faq-list">
+        <article v-for="f in fatwas" :key="f.id" class="faq-card">
+          <div class="faq-meta">
+            <RouterLink v-if="f.topic" :to="`/topics/${f.topic.slug}`" class="faq-topic">{{ f.topic.name }}</RouterLink>
+            <span v-if="f.answeredAt" class="faq-date">{{ formatDate(f.answeredAt) }}</span>
+          </div>
+          <h3 class="faq-q">{{ f.question }}</h3>
+          <div class="faq-a">
+            <strong>إجابة الشيخ:</strong>
+            <p>{{ f.answer }}</p>
+          </div>
+        </article>
+      </div>
+    </section>
   </div>
 </template>
 
@@ -409,4 +453,42 @@ async function submit() {
   .kind-row { grid-template-columns: 1fr; }
   .btn-submit, .btn-outline { width: 100%; }
 }
+
+.faq-archive {
+  margin-top: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.faq-head h2 { margin: 0 0 4px; font-size: 20px; color: var(--text); }
+.faq-head p { margin: 0; font-size: 13.5px; color: var(--text-3); }
+.faq-list { display: flex; flex-direction: column; gap: 12px; }
+.faq-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 20px 22px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.faq-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.faq-topic {
+  font-size: 12px; font-weight: 600; color: var(--primary);
+  background: var(--primary-soft); padding: 2px 10px; border-radius: 999px;
+}
+.faq-date { font-size: 12px; color: var(--text-3); }
+.faq-q { margin: 0; font-size: 16px; line-height: 1.65; color: var(--text); font-weight: 700; }
+.faq-a {
+  background: var(--surface);
+  border-inline-start: 3px solid var(--primary);
+  border-radius: 12px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.faq-a strong { font-size: 13px; color: var(--primary); }
+.faq-a p { margin: 0; font-size: 14.5px; line-height: 1.85; color: var(--text-2); white-space: pre-line; }
 </style>

@@ -1,26 +1,52 @@
 <script setup>
-import { computed } from 'vue'
-import { useRoute } from 'vue-router'
+import { computed, watch } from 'vue'
+import { useRoute, useRouter } from 'vue-router'
 import { api } from '@/api'
+import { slugPath } from '@/utils/slug'
 import { useFetch } from '@/composables/useFetch'
 import { usePlayerStore } from '@/stores/player'
 import { useVideoStore } from '@/stores/videos'
 import { useSavedStore } from '@/stores/saved'
-import { usePageTitle } from '@/utils/usePageTitle'
+import { useSiteStore } from '@/stores/site'
+import { usePageTitle, useJsonLd, useBreadcrumbJsonLd } from '@/utils/usePageTitle'
 import { toArDigits } from '@/utils/format'
 import FeedItem from '@/components/FeedItem.vue'
 import StateView from '@/components/StateView.vue'
 
 const route = useRoute()
+const router = useRouter()
+const site = useSiteStore()
 const player = usePlayerStore()
 const vs = useVideoStore()
 const saved = useSavedStore()
 const { data, loading, error, reload } = useFetch(() => api.series(route.params.id))
 const s = computed(() => data.value?.series)
+watch(s, (val) => {
+  if (!val?.id || !val?.title) return
+  const expected = slugPath('series', val.id, val.title)
+  if (decodeURIComponent(route.path) !== expected) router.replace(expected)
+})
 const items = computed(() => data.value?.items || [])
 const audioQueue = computed(() => items.value.filter((x) => x.type === 'audio'))
 const kindLabel = { video: 'سلسلة مرئية', audio: 'سلسلة صوتية', text: 'سلسلة مكتوبة' }
 usePageTitle(() => s.value?.title, () => s.value?.description)
+useJsonLd(() => {
+  if (!s.value) return null
+  const origin = window.location.origin
+  return {
+    '@type': 'Course',
+    name: s.value.title,
+    description: s.value.description || `سلسلة علمية بعنوان ${s.value.title}`,
+    inLanguage: 'ar',
+    url: window.location.href,
+    provider: { '@type': 'Organization', name: site.site.name || 'بصائر', url: origin },
+    instructor: { '@type': 'Person', name: site.site.speaker ? `الشيخ ${site.site.speaker}` : site.site.name, url: `${origin}/about` },
+  }
+})
+useBreadcrumbJsonLd(() => s.value && [
+  { name: 'الدروس والسلاسل', url: '/lessons' },
+  { name: s.value.title },
+])
 
 function isDone(it) {
   if (it.type === 'video') return vs.isWatched(it.id)

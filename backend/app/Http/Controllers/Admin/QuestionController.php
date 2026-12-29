@@ -38,10 +38,12 @@ class QuestionController extends Controller
             'status' => ['required', 'in:' . implode(',', array_keys(Question::STATUSES))],
             'admin_note' => ['nullable', 'string', 'max:1000'],
             'answer' => ['nullable', 'string', 'max:5000'],
+            'is_public' => ['nullable', 'boolean'],
         ]);
 
         $answer = trim((string) ($data['answer'] ?? ''));
         $data['answer'] = $answer !== '' ? $answer : null;
+        $data['is_public'] = $request->boolean('is_public') && $data['answer'] !== null;
 
         if ($data['answer'] !== null) {
             if (in_array($data['status'], ['new', 'reviewed'], true)) {

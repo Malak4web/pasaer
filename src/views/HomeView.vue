@@ -9,6 +9,7 @@ import { useSavedStore } from '@/stores/saved'
 import { RADIO_STATIONS } from '@/data/muslimTools'
 import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { useJsonLd } from '@/utils/usePageTitle'
+import { slugPath } from '@/utils/slug'
 import { date as formatDate, clock, toArDigits } from '@/utils/format'
 import ContinueCard from '@/components/ContinueCard.vue'
 import VideoThumb from '@/components/VideoThumb.vue'
@@ -21,18 +22,43 @@ const store = useSiteStore()
 const quran = useQuranStore()
 const savedStore = useSavedStore()
 
-useJsonLd(() => ({
-  '@type': 'WebSite',
-  name: store.site.name || 'بصائر',
-  description: store.site.tagline || 'المنصة العلمية والدعوية للشيخ محمود الأزهري',
-  inLanguage: 'ar',
-  url: window.location.origin,
-  potentialAction: {
-    '@type': 'SearchAction',
-    target: `${window.location.origin}/search?q={search_term_string}`,
-    'query-input': 'required name=search_term_string',
-  },
-}), 'basaer-ld-site')
+useJsonLd(() => {
+  const origin = window.location.origin
+  const siteName = store.site.name || 'بصائر'
+  const speaker = store.site.speaker || 'محمود الأزهري'
+  const logo = `${origin}/og-cover.png`
+  const sameAs = store.site.youtubeChannelUrl ? [store.site.youtubeChannelUrl] : undefined
+  return {
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        name: siteName,
+        description: store.site.tagline || `المنصة العلمية والدعوية للشيخ ${speaker}`,
+        inLanguage: 'ar',
+        url: origin,
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: `${origin}/search?q={search_term_string}`,
+          'query-input': 'required name=search_term_string',
+        },
+      },
+      {
+        '@type': 'Organization',
+        name: siteName,
+        url: origin,
+        logo: { '@type': 'ImageObject', url: logo },
+        sameAs,
+      },
+      {
+        '@type': 'Person',
+        name: `الشيخ ${speaker}`,
+        jobTitle: 'عالم وداعية أزهري',
+        url: `${origin}/about`,
+        sameAs,
+      },
+    ],
+  }
+}, 'basaer-ld-site')
 
 const isMorning = computed(() => {
   const h = new Date().getHours()
@@ -115,20 +141,20 @@ async function shareDailyQuoteCard() {
       <!-- البطاقة الزمردية الرئيسية (الترحيب + فائدة اليوم) -->
       <div class="bento-main">
         <div class="bm-top">
-          <span class="bm-pill">
+          <h1 id="welcome-title" class="bm-pill bm-h1">
             <i class="ti ti-sparkles" aria-hidden="true"></i>
-            {{ greeting }} · الشيخ {{ store.site.speaker || 'محمود الأزهري' }}
-          </span>
+            {{ store.site.name || 'بصائر' }} · الشيخ {{ store.site.speaker || 'محمود الأزهري' }}
+          </h1>
           <span v-if="dailyQuote?.topic" class="bm-topic">{{ dailyQuote.topic.name }}</span>
         </div>
 
         <template v-if="dailyQuote">
-          <span class="bm-kicker">فائدة اليوم</span>
-          <h1 id="welcome-title">{{ dailyQuote.title }}</h1>
+          <span class="bm-kicker">{{ greeting }} · فائدة اليوم</span>
+          <h2 class="bm-quote-title">{{ dailyQuote.title }}</h2>
           <p v-if="dailyQuote.excerpt" class="bm-lead">{{ dailyQuote.excerpt }}</p>
         </template>
         <template v-else>
-          <h1 id="welcome-title">{{ store.site.name || 'بصائر' }} — علمٌ نافع، وقلبٌ مطمئن</h1>
+          <h2 class="bm-quote-title">{{ store.site.name || 'بصائر' }} — علمٌ نافع، وقلبٌ مطمئن</h2>
           <p class="bm-lead">
             مساحتك الهادئة لمتابعة خطب ودروس وخواطر الشيخ، مع مصحف كامل بـ ٨ روايات، ومكتبة أزهرية وتراثية للبحث والقراءة الفورية.
           </p>
@@ -231,7 +257,7 @@ async function shareDailyQuoteCard() {
                 </span>
                 <i v-else class="ti ti-player-play"></i>
               </button>
-              <RouterLink :to="`/audio/${a.id}`" class="ar-info">
+              <RouterLink :to="slugPath('audio', a.id, a.title)" class="ar-info">
                 <strong>{{ a.title }}</strong>
                 <span>
                   <template v-if="a.topic">{{ a.topic.name }} · </template>
@@ -252,7 +278,7 @@ async function shareDailyQuoteCard() {
             <a
               v-for="p in latestPosts.slice(0, 3)"
               :key="p.id"
-              :href="`/posts/${p.id}`"
+              :href="slugPath('posts', p.id, p.title)"
               class="mini-post"
               @click.prevent="activePostId = p.id"
             >
@@ -274,7 +300,7 @@ async function shareDailyQuoteCard() {
           <RouterLink to="/videos">كل المرئيات ←</RouterLink>
         </div>
         <div class="videos-row">
-          <RouterLink v-for="v in latestVideos" :key="v.id" :to="`/videos/${v.id}`" class="v-card">
+          <RouterLink v-for="v in latestVideos" :key="v.id" :to="slugPath('videos', v.id, v.title)" class="v-card">
             <VideoThumb :video="v" />
             <div class="v-body">
               <h3>{{ v.title }}</h3>
@@ -294,7 +320,7 @@ async function shareDailyQuoteCard() {
           <RouterLink
             v-for="(b, idx) in featuredBooks"
             :key="b.id"
-            :to="`/books/${b.id}`"
+            :to="slugPath('books', b.id, b.title)"
             class="book-cover"
             :style="{ '--spine': SPINE_COLORS[idx % SPINE_COLORS.length] }"
           >
@@ -379,7 +405,11 @@ async function shareDailyQuoteCard() {
   color: #b7e6d6;
   margin-top: 6px;
 }
-.bento-main h1 {
+.bm-h1 {
+  margin: 0;
+  line-height: 1.4;
+}
+.bento-main .bm-quote-title {
   font-size: clamp(22px, 2.4vw, 27px);
   line-height: 1.4;
   color: #ffffff;

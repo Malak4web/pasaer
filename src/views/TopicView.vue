@@ -3,7 +3,7 @@ import { computed, ref } from 'vue'
 import { useRoute } from 'vue-router'
 import { api } from '@/api'
 import { useFetch } from '@/composables/useFetch'
-import { usePageTitle } from '@/utils/usePageTitle'
+import { usePageTitle, useJsonLd, useBreadcrumbJsonLd } from '@/utils/usePageTitle'
 import { toArDigits } from '@/utils/format'
 import FeedItem from '@/components/FeedItem.vue'
 import SeriesCard from '@/components/SeriesCard.vue'
@@ -32,7 +32,18 @@ async function more() {
 }
 
 const audioQueue = computed(() => items.value.filter((x) => x.type === 'audio'))
-usePageTitle(() => topic.value?.name)
+usePageTitle(
+  () => topic.value?.name,
+  () => (topic.value ? `جميع الدروس والصوتيات والمرئيات والمنشورات في موضوع ${topic.value.name} على منصة بصائر.` : '')
+)
+useJsonLd(() => topic.value && ({
+  '@type': 'CollectionPage',
+  name: topic.value.name,
+  description: `جميع المواد العلمية في موضوع ${topic.value.name}`,
+  inLanguage: 'ar',
+  url: window.location.href,
+}))
+useBreadcrumbJsonLd(() => topic.value && [{ name: topic.value.name }])
 </script>
 
 <template>
