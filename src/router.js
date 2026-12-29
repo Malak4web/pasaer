@@ -18,6 +18,7 @@ const routes = [
   { path: '/tools', name: 'tools', component: () => import('./views/ToolsView.vue'), meta: { title: 'أدوات المسلم وإذاعة القرآن' } },
   { path: '/saved', name: 'saved', component: () => import('./views/SavedView.vue'), meta: { title: 'محفوظاتي ومكتبتي' } },
   { path: '/notebook', name: 'notebook', component: () => import('./views/NotebookView.vue'), meta: { title: 'دفتر طالب العلم' } },
+  { path: '/account', name: 'account', component: () => import('./views/AccountView.vue'), meta: { title: 'حسابي الشخصي' } },
   { path: '/ask', name: 'ask', component: () => import('./views/AskView.vue'), meta: { title: 'اسأل الشيخ' } },
   { path: '/topics/:id', name: 'topic', component: () => import('./views/TopicView.vue') },
   { path: '/search', name: 'search', component: () => import('./views/SearchView.vue'), meta: { title: 'البحث' } },

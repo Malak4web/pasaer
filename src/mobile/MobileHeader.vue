@@ -28,6 +28,7 @@ const TITLE_MAP = {
   tools: 'أدوات المسلم',
   saved: 'محفوظاتي',
   notebook: 'دفتر طالب العلم',
+  account: 'حسابي الشخصي',
   ask: 'اسأل الشيخ',
   video: 'مشاهدة المقطع',
   'audio-item': 'تفاصيل الصوتية',

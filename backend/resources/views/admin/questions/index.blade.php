@@ -40,7 +40,10 @@
                         @if ($q->topic)
                             <span class="badge" style="background:var(--surface)">{{ $q->topic->name }}</span>
                         @endif
-                        <strong>{{ $q->name ?: 'زائر' }}</strong>
+                        <strong>{{ $q->reader?->name ?: ($q->name ?: 'زائر') }}</strong>
+                        @if ($q->reader)
+                            <span class="badge" style="background:var(--primary-soft);color:var(--primary)" dir="ltr">{{ $q->reader->phone }}</span>
+                        @endif
                         <span class="muted" style="font-size:13px">{{ $q->created_at->diffForHumans() }}</span>
                     </div>
                     <x-delete-form :action="route('admin.questions.destroy', $q)" confirm="هل تريد حذف هذا السؤال؟" />
@@ -48,15 +51,30 @@
 
                 <p style="margin:0;white-space:pre-line;line-height:1.8;font-size:15px">{{ $q->body }}</p>
 
-                <form method="POST" action="{{ route('admin.questions.update', $q) }}" style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;border-top:1px solid var(--border);padding-top:12px">
+                <form method="POST" action="{{ route('admin.questions.update', $q) }}" style="display:flex;flex-direction:column;gap:10px;border-top:1px solid var(--border);padding-top:12px">
                     @csrf @method('PUT')
-                    <select name="status" style="width:auto;min-width:150px">
-                        @foreach ($statuses as $k => $lbl)
-                            <option value="{{ $k }}" @selected($q->status === $k)>{{ $lbl }}</option>
-                        @endforeach
-                    </select>
-                    <input type="text" name="admin_note" value="{{ $q->admin_note }}" placeholder="ملاحظة داخلية للفريق (اختياري)..." style="flex:1;min-width:200px">
-                    <button class="btn btn-secondary btn-sm"><i class="ti ti-check" aria-hidden="true"></i> حفظ</button>
+                    <div>
+                        <label style="display:block;font-size:13px;font-weight:600;margin-bottom:6px;color:var(--primary)">
+                            <i class="ti ti-message-check" aria-hidden="true"></i>
+                            رد الشيخ (يظهر مباشرةً في الحساب الشخصي للسائل)
+                            @if ($q->answered_at)
+                                <span class="muted" style="font-weight:400;margin-inline-start:6px">
+                                    · أُجيب {{ $q->answered_at->diffForHumans() }}
+                                    {{ $q->answer_read_at ? '· قرأه السائل' : '· لم يقرأه السائل بعد' }}
+                                </span>
+                            @endif
+                        </label>
+                        <textarea name="answer" rows="3" placeholder="اكتب رد الشيخ هنا ليصل مباشرةً إلى حساب السائل الشخصي..." style="width:100%;resize:vertical">{{ $q->answer }}</textarea>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
+                        <select name="status" style="width:auto;min-width:150px">
+                            @foreach ($statuses as $k => $lbl)
+                                <option value="{{ $k }}" @selected($q->status === $k)>{{ $lbl }}</option>
+                            @endforeach
+                        </select>
+                        <input type="text" name="admin_note" value="{{ $q->admin_note }}" placeholder="ملاحظة داخلية للفريق (لا تظهر للسائل)..." style="flex:1;min-width:200px">
+                        <button class="btn btn-primary btn-sm"><i class="ti ti-send" aria-hidden="true"></i> حفظ وإرسال الرد</button>
+                    </div>
                 </form>
             </article>
         @endforeach

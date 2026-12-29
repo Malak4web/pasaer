@@ -4,6 +4,7 @@ import { useRoute } from 'vue-router'
 import { useSiteStore } from '@/stores/site'
 import { usePlayerStore } from '@/stores/player'
 import { useSavedStore } from '@/stores/saved'
+import { useReaderStore } from '@/stores/reader'
 import { useStudyNotesStore } from '@/stores/studyNotes'
 import { useVideoStore } from '@/stores/videos'
 import { useQuranStore } from '@/stores/quran'
@@ -16,6 +17,7 @@ const route = useRoute()
 const store = useSiteStore()
 const player = usePlayerStore()
 const saved = useSavedStore()
+const reader = useReaderStore()
 const studyNotes = useStudyNotesStore()
 const vs = useVideoStore()
 const quran = useQuranStore()
@@ -87,6 +89,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
       <RouterLink to="/saved" class="icon-btn" title="محفوظاتي" aria-label="محفوظاتي">
         <i class="ti ti-bookmark" aria-hidden="true"></i>
         <span v-if="totalSaved > 0" class="cnt-badge">{{ toArDigits(totalSaved) }}</span>
+      </RouterLink>
+
+      <RouterLink to="/account" class="icon-btn" :title="reader.isLoggedIn ? 'حسابي الشخصي' : 'تسجيل الدخول'" aria-label="حسابي الشخصي">
+        <i class="ti ti-user-circle" aria-hidden="true"></i>
+        <span v-if="reader.unreadReplies > 0" class="cnt-badge alert">{{ toArDigits(reader.unreadReplies) }}</span>
       </RouterLink>
 
       <button
@@ -234,6 +241,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onGlobalKey))
   font-weight: 700;
   display: grid;
   place-items: center;
+}
+
+.cnt-badge.alert {
+  background: #dc2626;
+  color: #ffffff;
 }
 
 @media (max-width: 900px) {

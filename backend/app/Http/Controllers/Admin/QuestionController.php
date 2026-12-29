@@ -10,7 +10,7 @@ class QuestionController extends Controller
 {
     public function index(Request $request)
     {
-        $q = Question::with('topic')->latest();
+        $q = Question::with(['topic', 'reader'])->latest();
 
         if ($request->filled('status') && array_key_exists($request->status, Question::STATUSES)) {
             $q->where('status', $request->status);
@@ -37,11 +37,27 @@ class QuestionController extends Controller
         $data = $request->validate([
             'status' => ['required', 'in:' . implode(',', array_keys(Question::STATUSES))],
             'admin_note' => ['nullable', 'string', 'max:1000'],
+            'answer' => ['nullable', 'string', 'max:5000'],
         ]);
+
+        $answer = trim((string) ($data['answer'] ?? ''));
+        $data['answer'] = $answer !== '' ? $answer : null;
+
+        if ($data['answer'] !== null) {
+            if (in_array($data['status'], ['new', 'reviewed'], true)) {
+                $data['status'] = 'answered';
+            }
+            if ($question->answer !== $data['answer']) {
+                $data['answered_at'] = now();
+                $data['answer_read_at'] = null;
+            }
+        }
 
         $question->update($data);
 
-        return back()->with('success', 'تم تحديث حالة السؤال.');
+        return back()->with('success', $data['answer'] !== null
+            ? 'تم حفظ رد الشيخ وإرساله إلى حساب السائل الشخصي.'
+            : 'تم تحديث حالة السؤال.');
     }
 
     public function destroy(Question $question)

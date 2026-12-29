@@ -435,9 +435,16 @@ class PublicController extends Controller
         ];
     }
 
-    /** استقبال سؤال أو اقتراح موضوع من الزوار (يُراجع في لوحة التحكم) */
+    /** استقبال سؤال أو اقتراح موضوع من الأعضاء المسجلين (يُراجع ويُجاب عنه في لوحة التحكم) */
     public function submitQuestion(Request $request)
     {
+        $reader = ReaderController::resolveFromRequest($request);
+        if (! $reader) {
+            return response()->json([
+                'message' => 'يرجى تسجيل الدخول أو إنشاء حساب أولًا لإرسال سؤالك ومتابعة رد الشيخ في حسابك الشخصي.',
+            ], 401);
+        }
+
         $data = $request->validate([
             'name' => ['nullable', 'string', 'max:100'],
             'topic' => ['nullable', 'string', 'max:100'],
@@ -449,15 +456,19 @@ class PublicController extends Controller
             ? Topic::where('slug', $data['topic'])->value('id')
             : null;
 
-        Question::create([
-            'name' => trim((string) ($data['name'] ?? '')) ?: null,
+        $question = Question::create([
+            'reader_id' => $reader->id,
+            'name' => trim((string) ($data['name'] ?? '')) ?: $reader->name,
             'topic_id' => $topicId,
             'kind' => $data['kind'] ?? 'question',
             'body' => trim($data['body']),
             'status' => 'new',
         ]);
 
-        return response()->json(['message' => 'شكرًا لك، تم استلام رسالتك بنجاح وستتم مراجعتها قريبًا.'], 201);
+        return response()->json([
+            'message' => 'شكرًا لك، تم استلام رسالتك بنجاح وسيصلك رد الشيخ مباشرةً في حسابك الشخصي.',
+            'question_id' => $question->id,
+        ], 201);
     }
 
     /** دمج وبث نطاق آيات محدد كملف MP3 واحد مباشر بدون أي تخزين على السيرفر */

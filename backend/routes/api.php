@@ -43,6 +43,12 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::post('reader/login', [R::class, 'login'])->middleware('throttle:15,1');
     Route::get('reader/me', [R::class, 'me']);
     Route::post('reader/logout', [R::class, 'logout']);
+    Route::post('reader/logout-others', [R::class, 'logoutOthers']);
+    Route::put('reader/profile', [R::class, 'updateProfile']);
+    Route::put('reader/password', [R::class, 'updatePassword']);
+    Route::get('reader/questions', [R::class, 'questions']);
+    Route::post('reader/questions/{id}/read', [R::class, 'markQuestionRead'])->whereNumber('id');
+    Route::delete('reader/questions/{id}', [R::class, 'deleteQuestion'])->whereNumber('id');
     Route::post('reader/notes/bulk', [R::class, 'bulkSync']);
     Route::put('reader/notes/{clientId}', [R::class, 'upsertNote']);
     Route::delete('reader/notes/{clientId}', [R::class, 'deleteNote']);

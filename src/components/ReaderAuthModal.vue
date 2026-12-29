@@ -68,9 +68,9 @@ async function submit() {
           </button>
 
           <div class="ra-head">
-            <span class="ra-ico"><i class="ti ti-notebook"></i></span>
-            <h2>دفتر طالب العلم</h2>
-            <p>سجّل في ثوانٍ لحفظ ملاحظاتك وربطها بمواضع الكتب ومزامنتها على كل أجهزتك.</p>
+            <span class="ra-ico"><i class="ti" :class="reader.authPromptMeta.icon || 'ti-user-circle'"></i></span>
+            <h2>{{ reader.authPromptMeta.title || 'حسابك الشخصي في بصائر' }}</h2>
+            <p>{{ reader.authPromptMeta.subtitle }}</p>
           </div>
 
           <div class="ra-seg" role="tablist">
@@ -126,7 +126,7 @@ async function submit() {
             <button type="submit" class="ra-submit" :disabled="busy">
               <i class="ti" :class="reader.authTab === 'register' ? 'ti-user-plus' : 'ti-login'"></i>
               <span>
-                {{ busy ? 'جاري التنفيذ...' : (reader.authTab === 'register' ? 'إنشاء حساب وفتح الدفتر' : 'دخول وفتح الدفتر') }}
+                {{ busy ? 'جاري التنفيذ...' : (reader.authTab === 'register' ? 'إنشاء الحساب والمتابعة' : 'تسجيل الدخول والمتابعة') }}
               </span>
             </button>
           </form>

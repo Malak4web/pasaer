@@ -105,20 +105,27 @@ function logoutReader() {
           <span v-else-if="item.to === '/saved' && totalSaved > 0" class="ni-badge">
             {{ toArDigits(totalSaved) }}
           </span>
+          <span v-else-if="item.to === '/ask' && reader.unreadReplies > 0" class="ni-badge alert">
+            {{ toArDigits(reader.unreadReplies) }} رد
+          </span>
         </RouterLink>
       </nav>
     </div>
 
     <!-- حساب طالب العلم (تسجيل / تسجيل دخول) -->
     <div class="group">
-      <span class="group-label">حساب طالب العلم</span>
+      <span class="group-label">حسابي الشخصي</span>
 
       <div v-if="reader.isLoggedIn" class="sb-account">
-        <RouterLink to="/notebook" class="sba-user">
-          <span class="sba-avatar">{{ (reader.user.name || 'ق').slice(0, 1) }}</span>
+        <RouterLink to="/account" class="sba-user">
+          <span class="sba-avatar">
+            {{ (reader.user.name || 'ق').slice(0, 1) }}
+            <i v-if="reader.unreadReplies > 0" class="sba-dot" aria-hidden="true"></i>
+          </span>
           <span class="sba-info">
             <strong>{{ reader.user.name }}</strong>
-            <small dir="ltr">{{ reader.user.phone }}</small>
+            <small v-if="reader.unreadReplies > 0" class="sba-reply-hint">لديك {{ toArDigits(reader.unreadReplies) }} رد جديد من الشيخ</small>
+            <small v-else dir="ltr">{{ reader.user.phone }}</small>
           </span>
         </RouterLink>
         <button type="button" class="sba-logout" title="تسجيل الخروج" aria-label="تسجيل الخروج" @click="logoutReader">
@@ -354,7 +361,12 @@ function logoutReader() {
   align-items: center;
   gap: 9px;
 }
+.ni-badge.alert {
+  background: #dc2626;
+  color: #ffffff;
+}
 .sba-avatar {
+  position: relative;
   width: 34px;
   height: 34px;
   border-radius: 10px;
@@ -375,6 +387,17 @@ function logoutReader() {
 }
 .sba-info strong { font-size: 13px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sba-info small { font-size: 11px; color: var(--text-3); text-align: right; }
+.sba-info small.sba-reply-hint { color: var(--primary); font-weight: 700; }
+.sba-dot {
+  position: absolute;
+  top: -3px;
+  inset-inline-end: -3px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #dc2626;
+  border: 2px solid var(--surface);
+}
 .sba-logout {
   width: 32px;
   height: 32px;

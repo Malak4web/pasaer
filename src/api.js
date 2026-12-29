@@ -76,13 +76,19 @@ export const api = {
   libraryPage: (id, pg) => request(`/library/books/${id}/page/${pg}`),
   librarySearchBook: (id, q) => request(`/library/books/${id}/search`, { params: { q } }),
 
-  submitQuestion: (body) => request('/questions', { method: 'POST', body }),
+  submitQuestion: (body, token) => request('/questions', { method: 'POST', body, token }),
 
-  // حسابات القراء ودفتر طالب العلم
+  // حسابات القراء، الأسئلة والردود، ودفتر طالب العلم
   readerRegister: (body) => request('/reader/register', { method: 'POST', body }),
   readerLogin: (body) => request('/reader/login', { method: 'POST', body }),
   readerMe: (token) => request('/reader/me', { token }),
   readerLogout: (token) => request('/reader/logout', { method: 'POST', token }),
+  readerLogoutOthers: (token) => request('/reader/logout-others', { method: 'POST', token }),
+  readerUpdateProfile: (token, body) => request('/reader/profile', { method: 'PUT', token, body }),
+  readerUpdatePassword: (token, body) => request('/reader/password', { method: 'PUT', token, body }),
+  readerQuestions: (token) => request('/reader/questions', { token }),
+  readerMarkQuestionRead: (token, id) => request(`/reader/questions/${id}/read`, { method: 'POST', token }),
+  readerDeleteQuestion: (token, id) => request(`/reader/questions/${id}`, { method: 'DELETE', token }),
   readerBulkSyncNotes: (token, notes) => request('/reader/notes/bulk', { method: 'POST', token, body: { notes } }),
   readerUpsertNote: (token, clientId, note) => request(`/reader/notes/${encodeURIComponent(clientId)}`, { method: 'PUT', token, body: note }),
   readerDeleteNote: (token, clientId) => request(`/reader/notes/${encodeURIComponent(clientId)}`, { method: 'DELETE', token }),

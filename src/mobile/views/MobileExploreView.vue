@@ -126,15 +126,18 @@ function toggleRadio() {
     <!-- 4. Reader Account (Register / Login) -->
     <section class="me-sec">
       <div class="m-sec-head">
-        <h2>حساب طالب العلم</h2>
+        <h2>حسابي الشخصي</h2>
       </div>
 
       <div v-if="reader.isLoggedIn" class="me-acc-card">
-        <RouterLink to="/notebook" class="mea-user">
+        <RouterLink to="/account" class="mea-user">
           <span class="mea-avatar">{{ (reader.user.name || 'ق').slice(0, 1) }}</span>
           <div class="mea-txt">
             <strong>{{ reader.user.name }}</strong>
-            <small dir="ltr" style="text-align:right">{{ reader.user.phone }} · {{ toArDigits(studyNotes.notes.length) }} ملاحظة</small>
+            <small v-if="reader.unreadReplies > 0" style="color:var(--primary);font-weight:700">
+              لديك {{ toArDigits(reader.unreadReplies) }} رد جديد من الشيخ · اضغط لفتح حسابك
+            </small>
+            <small v-else dir="ltr" style="text-align:right">{{ reader.user.phone }} · {{ toArDigits(studyNotes.notes.length) }} ملاحظة</small>
           </div>
         </RouterLink>
         <button type="button" class="mea-logout" aria-label="تسجيل الخروج" @click="reader.logout(() => studyNotes.clearOnLogout())">

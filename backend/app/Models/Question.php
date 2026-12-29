@@ -19,7 +19,31 @@ class Question extends Model
         'suggestion' => 'اقتراح موضوع',
     ];
 
-    protected $fillable = ['name', 'topic_id', 'kind', 'body', 'status', 'admin_note'];
+    protected $fillable = [
+        'reader_id',
+        'name',
+        'topic_id',
+        'kind',
+        'body',
+        'status',
+        'admin_note',
+        'answer',
+        'answered_at',
+        'answer_read_at',
+    ];
+
+    protected function casts(): array
+    {
+        return [
+            'answered_at' => 'datetime',
+            'answer_read_at' => 'datetime',
+        ];
+    }
+
+    public function reader(): BelongsTo
+    {
+        return $this->belongsTo(Reader::class);
+    }
 
     public function topic(): BelongsTo
     {

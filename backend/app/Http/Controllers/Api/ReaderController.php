@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api;
 
 use App\Http\Controllers\Controller;
+use App\Models\Question;
 use App\Models\Reader;
 use App\Models\StudyNote;
 use Illuminate\Http\JsonResponse;
@@ -35,7 +36,7 @@ class ReaderController extends Controller
         return $plain;
     }
 
-    private function resolveReader(Request $request): ?Reader
+    public static function resolveFromRequest(Request $request): ?Reader
     {
         $bearer = $request->bearerToken();
         if (!$bearer) return null;
@@ -48,12 +49,54 @@ class ReaderController extends Controller
         return Reader::find($row->reader_id);
     }
 
+    private function resolveReader(Request $request): ?Reader
+    {
+        return self::resolveFromRequest($request);
+    }
+
     private function readerPayload(Reader $reader): array
     {
+        $unreadReplies = $reader->questions()
+            ->whereNotNull('answer')
+            ->where('answer', '!=', '')
+            ->whereNull('answer_read_at')
+            ->count();
+
+        $sessionsCount = DB::table('reader_tokens')
+            ->where('reader_id', $reader->id)
+            ->count();
+
         return [
             'id' => $reader->id,
             'name' => $reader->name,
             'phone' => $reader->phone,
+            'city' => $reader->city ?? '',
+            'bio' => $reader->bio ?? '',
+            'daily_quran_goal' => (int) ($reader->daily_quran_goal ?: 5),
+            'preferences' => $reader->preferences ?? [],
+            'created_at' => $reader->created_at?->toIso8601String(),
+            'last_login_at' => $reader->last_login_at?->toIso8601String(),
+            'questions_count' => $reader->questions()->count(),
+            'unread_replies_count' => $unreadReplies,
+            'sessions_count' => $sessionsCount,
+        ];
+    }
+
+    private function formatQuestion(Question $q): array
+    {
+        return [
+            'id' => $q->id,
+            'kind' => $q->kind,
+            'kind_label' => Question::KINDS[$q->kind] ?? $q->kind,
+            'topic' => $q->topic ? ['slug' => $q->topic->slug, 'name' => $q->topic->name] : null,
+            'body' => $q->body,
+            'status' => $q->status,
+            'status_label' => Question::STATUSES[$q->status] ?? $q->status,
+            'answer' => $q->answer,
+            'answered_at' => $q->answered_at?->toIso8601String(),
+            'answer_read_at' => $q->answer_read_at?->toIso8601String(),
+            'is_unread_reply' => filled($q->answer) && $q->answer_read_at === null,
+            'created_at' => $q->created_at?->toIso8601String(),
         ];
     }
 
@@ -135,6 +178,143 @@ class ReaderController extends Controller
         if ($bearer) {
             DB::table('reader_tokens')->where('token_hash', hash('sha256', $bearer))->delete();
         }
+        return response()->json(['ok' => true]);
+    }
+
+    public function logoutOthers(Request $request): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $currentHash = hash('sha256', (string) $request->bearerToken());
+        $deleted = DB::table('reader_tokens')
+            ->where('reader_id', $reader->id)
+            ->where('token_hash', '!=', $currentHash)
+            ->delete();
+
+        return response()->json([
+            'ok' => true,
+            'revoked' => $deleted,
+            'reader' => $this->readerPayload($reader->fresh()),
+            'message' => $deleted > 0
+                ? 'تم تسجيل الخروج من جميع الأجهزة الأخرى بنجاح.'
+                : 'لا توجد جلسات أخرى نشطة على حسابك.',
+        ]);
+    }
+
+    public function updateProfile(Request $request): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $data = $request->validate([
+            'name' => ['required', 'string', 'min:2', 'max:120'],
+            'city' => ['nullable', 'string', 'max:100'],
+            'bio' => ['nullable', 'string', 'max:300'],
+            'daily_quran_goal' => ['nullable', 'integer', 'min:1', 'max:604'],
+            'preferences' => ['nullable', 'array'],
+        ], [
+            'name.required' => 'الاسم مطلوب.',
+            'name.min' => 'الاسم يجب أن يكون حرفين على الأقل.',
+        ]);
+
+        $reader->update([
+            'name' => trim($data['name']),
+            'city' => isset($data['city']) ? (trim($data['city']) ?: null) : $reader->city,
+            'bio' => isset($data['bio']) ? (trim($data['bio']) ?: null) : $reader->bio,
+            'daily_quran_goal' => $data['daily_quran_goal'] ?? $reader->daily_quran_goal ?? 5,
+            'preferences' => array_key_exists('preferences', $data) ? $data['preferences'] : $reader->preferences,
+        ]);
+
+        return response()->json([
+            'reader' => $this->readerPayload($reader->fresh()),
+            'message' => 'تم حفظ بيانات ملفك الشخصي بنجاح.',
+        ]);
+    }
+
+    public function updatePassword(Request $request): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $data = $request->validate([
+            'current_password' => ['required', 'string'],
+            'new_password' => ['required', 'string', 'min:6', 'max:100', 'confirmed'],
+        ], [
+            'current_password.required' => 'أدخل كلمة المرور الحالية.',
+            'new_password.required' => 'أدخل كلمة المرور الجديدة.',
+            'new_password.min' => 'كلمة المرور الجديدة يجب أن تكون ٦ أحرف على الأقل.',
+            'new_password.confirmed' => 'تأكيد كلمة المرور الجديدة غير متطابق.',
+        ]);
+
+        if (!Hash::check($data['current_password'], $reader->password)) {
+            return response()->json(['message' => 'كلمة المرور الحالية غير صحيحة.'], 422);
+        }
+
+        $reader->update(['password' => $data['new_password']]);
+
+        return response()->json(['message' => 'تم تغيير كلمة المرور بنجاح.']);
+    }
+
+    public function questions(Request $request): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $items = $reader->questions()->with('topic')->get();
+
+        return response()->json([
+            'questions' => $items->map(fn (Question $q) => $this->formatQuestion($q))->values(),
+            'unread_replies_count' => $items->filter(fn (Question $q) => filled($q->answer) && $q->answer_read_at === null)->count(),
+        ]);
+    }
+
+    public function markQuestionRead(Request $request, int $id): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $question = $reader->questions()->with('topic')->whereKey($id)->firstOrFail();
+        if (filled($question->answer) && $question->answer_read_at === null) {
+            $question->update(['answer_read_at' => now()]);
+        }
+
+        $unread = $reader->questions()
+            ->whereNotNull('answer')
+            ->where('answer', '!=', '')
+            ->whereNull('answer_read_at')
+            ->count();
+
+        return response()->json([
+            'question' => $this->formatQuestion($question->fresh('topic')),
+            'unread_replies_count' => $unread,
+        ]);
+    }
+
+    public function deleteQuestion(Request $request, int $id): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $question = $reader->questions()->whereKey($id)->firstOrFail();
+        if (filled($question->answer)) {
+            return response()->json(['message' => 'لا يمكن حذف سؤال تمت الإجابة عنه بالفعل.'], 422);
+        }
+
+        $question->delete();
+
         return response()->json(['ok' => true]);
     }
 
