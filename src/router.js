@@ -21,6 +21,15 @@ const routes = [
     },
   },
   {
+    path: '/privacy',
+    name: 'privacy',
+    component: () => import('./views/PrivacyView.vue'),
+    meta: {
+      title: 'سياسة الخصوصية وحذف الحساب',
+      description: 'سياسة الخصوصية وحماية البيانات وآلية حذف الحساب في منصة وتطبيق بصائر.',
+    },
+  },
+  {
     path: '/videos',
     name: 'videos',
     component: () => import('./views/VideosView.vue'),
