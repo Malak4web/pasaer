@@ -173,6 +173,14 @@ jobs:
               RewriteEngine On
               RewriteBase /
 
+              # Force non-www + HTTPS (301 permanent redirect) to prevent www/non-www duplicate content
+              RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+              RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L,NE]
+
+              RewriteCond %{HTTPS} !=on
+              RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+              RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [R=301,L,NE]
+
               # Handle Authorization & X-XSRF-Token Headers
               RewriteCond %{HTTP:Authorization} .
               RewriteRule .* - [E=HTTP_AUTHORIZATION:%{HTTP:Authorization}]
