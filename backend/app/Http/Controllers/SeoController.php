@@ -232,6 +232,9 @@ class SeoController extends Controller
                 foreach (Lesson::published()->latest('published_at')->cursor() as $l) {
                     $urls[] = ['loc' => $this->frontendUrl(Arabic::slugPath('lessons', $l->id, $l->title)), 'lastmod' => $l->updated_at?->toAtomString(), 'priority' => '0.8'];
                 }
+                if (empty($urls)) {
+                    $urls[] = ['loc' => $this->frontendUrl('lessons'), 'priority' => '0.9', 'changefreq' => 'weekly'];
+                }
             } elseif ($section === 'posts') {
                 foreach (Post::published()->latest('published_at')->cursor() as $p) {
                     $urls[] = ['loc' => $this->frontendUrl(Arabic::slugPath('posts', $p->id, $p->title)), 'lastmod' => $p->updated_at?->toAtomString(), 'priority' => '0.7'];
