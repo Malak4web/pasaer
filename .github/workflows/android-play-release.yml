@@ -49,16 +49,21 @@ jobs:
           flutter analyze
           flutter test
 
-      - name: Build Signed Release AAB & APK
+      - name: Build Signed Release AAB
         working-directory: mobile
         run: |
+          cat <<EOF > android/gradle.properties
+          org.gradle.jvmargs=-Xmx4G -XX:MaxMetaspaceSize=1G -XX:+HeapDumpOnOutOfMemoryError
+          org.gradle.parallel=true
+          org.gradle.workers.max=4
+          android.useAndroidX=true
+          android.newDsl=false
+          android.builtInKotlin=false
+          EOF
           flutter build appbundle --release --dart-define=API_URL=${{ inputs.api_url || 'https://pasaer.com' }}
-          flutter build apk --release --split-per-abi --dart-define=API_URL=${{ inputs.api_url || 'https://pasaer.com' }}
 
       - name: Upload Play Store AAB Artifact
         uses: actions/upload-artifact@v4
         with:
           name: basaer-google-play-aab
-          path: |
-            mobile/build/app/outputs/bundle/release/app-release.aab
-            mobile/build/app/outputs/flutter-apk/app-arm64-v8a-release.apk
+          path: mobile/build/app/outputs/bundle/release/app-release.aab
