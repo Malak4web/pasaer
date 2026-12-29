@@ -474,6 +474,7 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
         child: OrnateMushafFrame(
           preset: preset,
           ornate: _design.ornateFrame,
+          pageNumber: pageNumber,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -560,27 +561,10 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (startsAtVerse1) ...[
-                      Container(
-                        margin: const EdgeInsets.only(top: 6, bottom: 10),
-                        padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 14),
-                        decoration: BoxDecoration(
-                          color: preset.bannerBg,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: preset.ornament.withValues(alpha: 0.55),
-                            width: _design.ornateFrame ? 1.4 : 1.0,
-                          ),
-                        ),
-                        child: Text(
-                          'سورة ${QuranData.surahNames[block.surah]}',
-                          textAlign: TextAlign.center,
-                          style: AppTheme.readingStyle(
-                            context,
-                            fontSize: 20,
-                            fontWeight: FontWeight.w700,
-                            color: preset.ornament,
-                          ),
-                        ),
+                      MushafSurahCartouche(
+                        surahName: QuranData.surahNames[block.surah],
+                        preset: preset,
+                        ornate: _design.ornateFrame,
                       ),
                       if (block.surah != 1 && block.surah != 9)
                         Padding(
@@ -608,28 +592,30 @@ class _QuranScreenState extends ConsumerState<QuranScreen> {
                 );
               }),
 
-              // تذييل الصفحة
-              const SizedBox(height: 14),
-              Center(
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-                  decoration: BoxDecoration(
-                    color: preset.bannerBg,
-                    borderRadius: BorderRadius.circular(999),
-                    border: Border.all(
-                      color: preset.ornament.withValues(alpha: 0.3),
+              // تذييل الصفحة في الوضع البسيط (في الوضع المزخرف يظهر الرقم مدمجًا داخل البرواز)
+              if (!_design.ornateFrame) ...[
+                const SizedBox(height: 14),
+                Center(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+                    decoration: BoxDecoration(
+                      color: preset.bannerBg,
+                      borderRadius: BorderRadius.circular(999),
+                      border: Border.all(
+                        color: preset.ornament.withValues(alpha: 0.3),
+                      ),
                     ),
-                  ),
-                  child: Text(
-                    'صفحة ${ArabicUtils.toArabicDigits(pageNumber)} من ٦٠٤',
-                    style: TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w700,
-                      color: preset.ornament,
+                    child: Text(
+                      'صفحة ${ArabicUtils.toArabicDigits(pageNumber)} من ٦٠٤',
+                      style: TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w700,
+                        color: preset.ornament,
+                      ),
                     ),
                   ),
                 ),
-              ),
+              ],
             ],
           ),
         ),

@@ -1653,15 +1653,35 @@ onBeforeUnmount(() => {
 .mushaf-sheet.theme-amber { background: #f3e7d0; color: #2a1e12; border-color: #cfb07c; }
 .mushaf-sheet.theme-dark { background: #101916; color: #e9f0ec; border-color: #273530; }
 .mushaf-sheet.ornate-frame {
-  border: 2px solid rgba(166, 124, 55, 0.72);
-  box-shadow: inset 0 0 0 5px transparent, inset 0 0 0 6.5px rgba(38, 96, 79, 0.38), var(--shadow-md);
+  position: relative;
+  border-radius: 12px;
+  border: 2px solid #b08436;
+  outline: 6px solid rgba(176, 132, 54, 0.14);
+  outline-offset: -8px;
+  box-shadow:
+    inset 0 0 0 8px rgba(244, 232, 205, 0.55),
+    inset 0 0 0 9.5px rgba(30, 91, 72, 0.65),
+    inset 0 0 0 12px transparent,
+    inset 0 0 0 13px rgba(176, 132, 54, 0.45),
+    inset -14px 0 22px -14px rgba(0, 0, 0, 0.16),
+    var(--shadow-md);
+}
+.mushaf-sheet.theme-dark.ornate-frame {
+  box-shadow:
+    inset 0 0 0 8px rgba(25, 40, 34, 0.85),
+    inset 0 0 0 9.5px rgba(123, 192, 170, 0.55),
+    inset 0 0 0 12px transparent,
+    inset 0 0 0 13px rgba(203, 176, 122, 0.4),
+    var(--shadow-md);
 }
 
 .mushaf-block { display: flex; flex-direction: column; gap: 12px; }
 .surah-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 18px; border-radius: 14px;
-  background: rgba(166, 124, 55, 0.12); border: 1.5px solid rgba(166, 124, 55, 0.42);
+  padding: 10px 22px; border-radius: 10px;
+  background: linear-gradient(90deg, rgba(176, 132, 54, 0.18), rgba(253, 248, 236, 0.7), rgba(176, 132, 54, 0.18));
+  border: 1.5px solid rgba(176, 132, 54, 0.72);
+  box-shadow: inset 0 0 0 3px transparent, inset 0 0 0 4px rgba(30, 91, 72, 0.35);
 }
 .surah-banner h2 { font-family: var(--quran-font, 'UthmanicHafs'), var(--font-quote); font-size: 25px; margin: 0; color: var(--primary); }
 .s-meta { font-size: 13px; opacity: .75; font-weight: 500; }
