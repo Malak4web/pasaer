@@ -23,6 +23,9 @@ import {
   normalizeAr
 } from '@/data/quran'
 
+// تفعيل/إخفاء ميزة التسميع بالذكاء الاصطناعي والبحث الصوتي (مخفية مؤقتًا لحين ضبط الدقة)
+const TARTEEL_ENABLED = false
+
 // كاش دائم في الذاكرة لتقليب كل الـ ٦٠٤ صفحة والروايات في ٠ مللي ثانية
 let cachedInfo = null
 const riwayahCache = new Map()
@@ -1105,6 +1108,7 @@ onBeforeUnmount(() => {
 
       <div class="bar-acts">
         <button
+          v-if="TARTEEL_ENABLED"
           type="button"
           class="icon-pill"
           :class="{ on: tarteel.enabled.value }"
@@ -1164,7 +1168,7 @@ onBeforeUnmount(() => {
     <div v-if="riwayahSwitching" class="subtle-banner">جاري التبديل إلى الرواية المختارة...</div>
 
     <TarteelDock
-      v-if="tarteel.enabled.value && !initLoading && !initError"
+      v-if="TARTEEL_ENABLED && tarteel.enabled.value && !initLoading && !initError"
       :tarteel="tarteel"
       :current-page="currentPage"
       @play-ayah-key="playAyahByKey"
@@ -1528,8 +1532,9 @@ onBeforeUnmount(() => {
 
           <template v-else-if="indexTab === 'search'">
             <div class="voice-search-row">
-              <input v-model="quranQuery" type="search" class="d-input" placeholder="اكتب أو انطق جزءًا من أي آية..." />
+              <input v-model="quranQuery" type="search" class="d-input" :placeholder="TARTEEL_ENABLED ? 'اكتب أو انطق جزءًا من أي آية...' : 'اكتب كلمة للبحث الفوري في كامل القرآن...'" />
               <button
+                v-if="TARTEEL_ENABLED"
                 type="button"
                 class="vs-mic-btn"
                 :class="{ active: voiceSearching }"
