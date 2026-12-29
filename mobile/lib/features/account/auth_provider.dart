@@ -105,6 +105,13 @@ class AuthController extends StateNotifier<AuthState> {
     await _api.tokenStorage.clear();
     state = const AuthState();
   }
+
+  /// حذف حساب القارئ نهائيًا (شرط متجر Google Play)
+  Future<void> deleteAccount() async {
+    await _api.delete('/reader/account');
+    await _api.tokenStorage.clear();
+    state = const AuthState();
+  }
 }
 
 final authControllerProvider =

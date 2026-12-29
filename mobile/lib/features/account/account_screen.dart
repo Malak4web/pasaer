@@ -158,6 +158,44 @@ class _AccountScreenState extends ConsumerState<AccountScreen> {
                   icon: Icon(Icons.logout_rounded, color: c.dangerText),
                   label: Text('تسجيل الخروج', style: TextStyle(color: c.dangerText)),
                 ),
+                const SizedBox(height: 8),
+                TextButton.icon(
+                  onPressed: () async {
+                    final confirm = await showDialog<bool>(
+                      context: context,
+                      builder: (ctx) => AlertDialog(
+                        title: const Text('حذف الحساب نهائيًا'),
+                        content: const Text(
+                          'سيتم حذف حسابك وملاحظاتك السحابية وجلساتك من بصائر نهائيًا ولا يمكن التراجع. هل أنت متأكد؟',
+                        ),
+                        actions: [
+                          TextButton(
+                            onPressed: () => Navigator.pop(ctx, false),
+                            child: const Text('إلغاء'),
+                          ),
+                          FilledButton(
+                            style: FilledButton.styleFrom(backgroundColor: c.dangerText),
+                            onPressed: () => Navigator.pop(ctx, true),
+                            child: const Text('حذف الحساب'),
+                          ),
+                        ],
+                      ),
+                    );
+                    if (confirm == true) {
+                      try {
+                        await ref.read(authControllerProvider.notifier).deleteAccount();
+                      } catch (e) {
+                        if (context.mounted) {
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            SnackBar(content: Text(e.toString())),
+                          );
+                        }
+                      }
+                    }
+                  },
+                  icon: Icon(Icons.delete_forever_outlined, color: c.text3, size: 19),
+                  label: Text('حذف الحساب نهائيًا', style: TextStyle(color: c.text3)),
+                ),
               ],
             )
           : ListView(

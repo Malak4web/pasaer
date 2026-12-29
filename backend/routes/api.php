@@ -48,6 +48,7 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::post('reader/logout-others', [R::class, 'logoutOthers']);
     Route::put('reader/profile', [R::class, 'updateProfile']);
     Route::put('reader/password', [R::class, 'updatePassword']);
+    Route::delete('reader/account', [R::class, 'deleteAccount']);
     Route::get('reader/questions', [R::class, 'questions']);
     Route::post('reader/questions/{id}/read', [R::class, 'markQuestionRead'])->whereNumber('id');
     Route::delete('reader/questions/{id}', [R::class, 'deleteQuestion'])->whereNumber('id');

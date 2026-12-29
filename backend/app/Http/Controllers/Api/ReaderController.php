@@ -387,4 +387,18 @@ class ReaderController extends Controller
 
         return response()->json(['ok' => true]);
     }
+
+    public function deleteAccount(Request $request): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        DB::table('reader_tokens')->where('reader_id', $reader->id)->delete();
+        StudyNote::where('reader_id', $reader->id)->delete();
+        $reader->delete();
+
+        return response()->json(['ok' => true]);
+    }
 }
