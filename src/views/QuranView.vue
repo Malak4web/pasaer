@@ -105,6 +105,11 @@ function buildMetadata(info) {
   pagesMeta.value = pMap
 }
 
+const activeRiwayahFont = computed(() => {
+  const found = READING_RIWAYAT.find((r) => r.id === qs.prefs.riwayahId)
+  return found?.font || 'UthmanicHafs'
+})
+
 async function ensureRiwayahLoaded(riwayahId) {
   if (riwayahCache.has(riwayahId)) {
     activeRiwayahMap.value = riwayahCache.get(riwayahId)
@@ -112,12 +117,26 @@ async function ensureRiwayahLoaded(riwayahId) {
   }
   riwayahSwitching.value = true
   try {
-    const res = await fetch(`${QURAN_CDN}/editions/${riwayahId}.min.json`)
-    if (!res.ok) throw new Error('HTTP ' + res.status)
-    const json = await res.json()
     const map = new Map()
-    for (const v of json.quran || []) {
-      map.set(`${v.chapter}:${v.verse}`, v.text)
+    if (riwayahId === 'ara-quranuthmanihaf') {
+      // البيانات الرسمية لمجمع الملك فهد (hafsData_v18.json) المطابقة لخط UthmanicHafs1Ver18
+      const res = await fetch('https://cdn.jsdelivr.net/gh/thetruetruth/quran-data-kfgqpc@main/hafs/data/hafsData_v18.json')
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      const list = await res.json()
+      const trailingNum = /[\u00A0\s]*[٠-٩0-9]+$/
+      for (const v of list || []) {
+        const s = Number(v.sora || v.sura_no || 0)
+        const a = Number(v.aya_no || 0)
+        const t = String(v.aya_text || '').replace(trailingNum, '').trim()
+        if (s > 0 && a > 0 && t) map.set(`${s}:${a}`, t)
+      }
+    } else {
+      const res = await fetch(`${QURAN_CDN}/editions/${riwayahId}.min.json`)
+      if (!res.ok) throw new Error('HTTP ' + res.status)
+      const json = await res.json()
+      for (const v of json.quran || []) {
+        map.set(`${v.chapter}:${v.verse}`, v.text)
+      }
     }
     riwayahCache.set(riwayahId, map)
     activeRiwayahMap.value = map
@@ -1049,7 +1068,8 @@ onBeforeUnmount(() => {
     <article
       v-else
       class="mushaf-sheet"
-      :class="`theme-${qs.prefs.theme}`"
+      :class="[`theme-${qs.prefs.theme}`, { 'ornate-frame': qs.prefs.ornateFrame !== false }]"
+      :style="{ '--quran-font': `'${activeRiwayahFont}', 'UthmanicHafs', serif` }"
       @touchstart.passive="onTouchStart"
       @touchend.passive="onTouchEnd"
     >
@@ -1395,11 +1415,22 @@ onBeforeUnmount(() => {
           </div>
 
           <div class="s-group">
-            <label>لون الصفحة</label>
-            <div class="seg full">
-              <button :class="{ on: qs.prefs.theme === 'light' }" @click="qs.prefs.theme = 'light'">أبيض</button>
-              <button :class="{ on: qs.prefs.theme === 'paper' }" @click="qs.prefs.theme = 'paper'">ورقي دافئ</button>
+            <label>تصميم ولون الصفحة</label>
+            <div class="seg full" style="flex-wrap:wrap">
+              <button :class="{ on: qs.prefs.theme === 'paper' }" @click="qs.prefs.theme = 'paper'">مصحف المدينة</button>
+              <button :class="{ on: qs.prefs.theme === 'azhari' }" @click="qs.prefs.theme = 'azhari'">أزهري</button>
+              <button :class="{ on: qs.prefs.theme === 'light' }" @click="qs.prefs.theme = 'light'">أبيض نقي</button>
+              <button :class="{ on: qs.prefs.theme === 'amber' }" @click="qs.prefs.theme = 'amber'">عنبر دافئ</button>
               <button :class="{ on: qs.prefs.theme === 'dark' }" @click="qs.prefs.theme = 'dark'">ليلي مريح</button>
+            </div>
+          </div>
+
+          <div class="s-group">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px">
+              <label>إطار وزخرفة المصحف الكلاسيكية</label>
+              <button type="button" class="pill-btn" :class="{ on: qs.prefs.ornateFrame !== false }" @click="qs.prefs.ornateFrame = qs.prefs.ornateFrame === false">
+                {{ qs.prefs.ornateFrame !== false ? 'مُفعّل' : 'مخفي' }}
+              </button>
             </div>
           </div>
 
@@ -1617,20 +1648,26 @@ onBeforeUnmount(() => {
   overflow-anchor: none;
 }
 .mushaf-sheet.theme-light { background: #ffffff; color: #1b2420; }
-.mushaf-sheet.theme-paper { background: #fbf6ea; color: #2b2113; border-color: #e9dec5; }
-.mushaf-sheet.theme-dark { background: #141c19; color: #e8eee9; border-color: #273530; }
+.mushaf-sheet.theme-paper { background: #fbf6e9; color: #1d1812; border-color: #d8c398; }
+.mushaf-sheet.theme-azhari { background: #f2f7f4; color: #122620; border-color: #a8cfc0; }
+.mushaf-sheet.theme-amber { background: #f3e7d0; color: #2a1e12; border-color: #cfb07c; }
+.mushaf-sheet.theme-dark { background: #101916; color: #e9f0ec; border-color: #273530; }
+.mushaf-sheet.ornate-frame {
+  border: 2px solid rgba(166, 124, 55, 0.72);
+  box-shadow: inset 0 0 0 5px transparent, inset 0 0 0 6.5px rgba(38, 96, 79, 0.38), var(--shadow-md);
+}
 
 .mushaf-block { display: flex; flex-direction: column; gap: 12px; }
 .surah-banner {
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
   padding: 10px 18px; border-radius: 14px;
-  background: rgba(38, 96, 79, 0.08); border: 1px solid rgba(38, 96, 79, 0.2);
+  background: rgba(166, 124, 55, 0.12); border: 1.5px solid rgba(166, 124, 55, 0.42);
 }
-.surah-banner h2 { font-family: 'Amiri Quran', var(--font-quote); font-size: 25px; margin: 0; color: var(--primary); }
+.surah-banner h2 { font-family: var(--quran-font, 'UthmanicHafs'), var(--font-quote); font-size: 25px; margin: 0; color: var(--primary); }
 .s-meta { font-size: 13px; opacity: .75; font-weight: 500; }
-.basmala { text-align: center; font-family: 'Amiri Quran', var(--font-quote); font-size: 28px; margin: 0; color: var(--primary); }
+.basmala { text-align: center; font-family: var(--quran-font, 'UthmanicHafs'), var(--font-quote); font-size: 28px; margin: 0; color: var(--primary); }
 
-.mushaf-flow { font-family: 'Amiri Quran', var(--font-quote); line-height: 2.35; text-align: justify; text-align-last: center; }
+.mushaf-flow { font-family: var(--quran-font, 'UthmanicHafs'), var(--font-quote); line-height: 2.35; text-align: justify; text-align-last: center; }
 .ayah-inline { cursor: pointer; border-radius: 8px; padding: 2px 3px; transition: background .12s ease; }
 .ayah-inline:hover { background: rgba(38, 96, 79, 0.09); }
 .ayah-inline.active { background: rgba(38, 96, 79, 0.22); }
@@ -1808,7 +1845,7 @@ onBeforeUnmount(() => {
 .vc-acts { display: flex; gap: 4px; }
 .vc-btn { width: 38px; height: 38px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; opacity: .85; }
 .vc-btn:hover, .vc-btn.on { background: var(--primary); color: var(--on-primary); opacity: 1; }
-.vc-text { font-family: 'Amiri Quran', var(--font-quote); line-height: 2.2; margin: 0; }
+.vc-text { font-family: var(--quran-font, 'UthmanicHafs'), var(--font-quote); line-height: 2.2; margin: 0; }
 .vc-tafsirs {
   display: flex;
   flex-direction: column;
@@ -1888,7 +1925,7 @@ onBeforeUnmount(() => {
   background: var(--primary-soft); color: var(--primary);
   display: grid; place-items: center; font-weight: 700; font-size: 13.5px;
 }
-.res-text { font-family: 'Amiri Quran', var(--font-quote); font-size: 20px; line-height: 1.8; margin: 0; }
+.res-text { font-family: var(--quran-font, 'UthmanicHafs'), var(--font-quote); font-size: 20px; line-height: 1.8; margin: 0; }
 
 .s-group { display: flex; flex-direction: column; gap: 6px; }
 .s-group label { font-size: 13.5px; font-weight: 600; color: var(--text-2); }

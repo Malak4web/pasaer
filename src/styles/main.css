@@ -1,3 +1,12 @@
+@font-face { font-family: 'UthmanicHafs'; src: url('/fonts/UthmanicHafs.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KfgqpcWarsh'; src: url('/fonts/Kfgqpc_warsh.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KfgqpcQaloon'; src: url('/fonts/Kfgqpc_qaloon.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KfgqpcShouba'; src: url('/fonts/Kfgqpc_shouba.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KfgqpcDoori'; src: url('/fonts/Kfgqpc_doori.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KfgqpcSoosi'; src: url('/fonts/Kfgqpc_soosi.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KfgqpcBazzi'; src: url('/fonts/Kfgqpc_bazzi.ttf') format('truetype'); font-display: swap; }
+@font-face { font-family: 'KfgqpcQumbul'; src: url('/fonts/Kfgqpc_qumbul.ttf') format('truetype'); font-display: swap; }
+
 :root {
   --bg: #f4f7f6;
   --card: #ffffff;

@@ -27,7 +27,8 @@ export const useQuranStore = defineStore('quran', () => {
     tafsirIds: ['ar.muyassar', 'ar.jalalayn'],
     tafsirCompare: false,
     viewMode: 'mushaf', // 'mushaf' | 'verses'
-    theme: 'paper', // 'light' | 'paper' | 'dark'
+    theme: 'paper', // 'light' | 'paper' | 'azhari' | 'amber' | 'dark'
+    ornateFrame: true,
     fontSize: 28,
     showTafsir: false,
     repeatCount: 1, // 1 | 3 | 5 | 0 (infinite)

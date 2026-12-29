@@ -4,7 +4,9 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Question;
+use App\Services\FcmService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 class QuestionController extends Controller
 {
@@ -55,7 +57,21 @@ class QuestionController extends Controller
             }
         }
 
+        $isNewOrUpdatedAnswer = $data['answer'] !== null && $question->answer !== $data['answer'];
+
         $question->update($data);
+
+        if ($isNewOrUpdatedAnswer && $question->reader_id) {
+            app(FcmService::class)->sendToReader(
+                (int) $question->reader_id,
+                'وصل ردّ الشيخ على سؤالك',
+                Str::limit($data['answer'], 110),
+                [
+                    'type' => 'question_reply',
+                    'question_id' => (string) $question->id,
+                ]
+            );
+        }
 
         return back()->with('success', $data['answer'] !== null
             ? 'تم حفظ رد الشيخ وإرساله إلى حساب السائل الشخصي.'

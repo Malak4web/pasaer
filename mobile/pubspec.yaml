@@ -1,0 +1,82 @@
+name: basaer_app
+description: "بصائر — المنصة العلمية والدعوية للشيخ محمود الأزهري"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.6.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # State & Routing
+  flutter_riverpod: ^2.6.1
+  go_router: ^14.6.2
+
+  # Networking & Storage
+  dio: ^5.7.0
+  flutter_secure_storage: ^9.2.2
+  shared_preferences: ^2.3.3
+  sqflite: ^2.4.1
+  path: ^1.9.0
+  path_provider: ^2.1.5
+
+  # Audio & Video
+  just_audio: ^0.9.42
+  audio_service: ^0.18.15
+  audio_session: ^0.1.21
+  youtube_player_iframe: ^5.2.0
+
+  # Firebase & Notifications
+  firebase_core: ^3.8.1
+  firebase_messaging: ^15.1.6
+  flutter_local_notifications: ^18.0.1
+
+  # Muslim Tools (Offline Prayer Times, Qibla, Location)
+  adhan: ^2.0.0+1
+  geolocator: ^13.0.2
+  flutter_compass: ^0.8.1
+
+  # UI & UX
+  google_fonts: ^6.2.1
+  cached_network_image: ^3.4.1
+  shimmer: ^3.0.0
+  share_plus: ^10.1.3
+  url_launcher: ^6.3.1
+  intl: ^0.20.2
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    - family: UthmanicHafs
+      fonts:
+        - asset: assets/fonts/UthmanicHafs.ttf
+    - family: KfgqpcWarsh
+      fonts:
+        - asset: assets/fonts/Kfgqpc_warsh.ttf
+    - family: KfgqpcQaloon
+      fonts:
+        - asset: assets/fonts/Kfgqpc_qaloon.ttf
+    - family: KfgqpcShouba
+      fonts:
+        - asset: assets/fonts/Kfgqpc_shouba.ttf
+    - family: KfgqpcDoori
+      fonts:
+        - asset: assets/fonts/Kfgqpc_doori.ttf
+    - family: KfgqpcSoosi
+      fonts:
+        - asset: assets/fonts/Kfgqpc_soosi.ttf
+    - family: KfgqpcBazzi
+      fonts:
+        - asset: assets/fonts/Kfgqpc_bazzi.ttf
+    - family: KfgqpcQumbul
+      fonts:
+        - asset: assets/fonts/Kfgqpc_qumbul.ttf

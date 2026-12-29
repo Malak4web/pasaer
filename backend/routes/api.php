@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Api\DeviceTokenController as D;
 use App\Http\Controllers\Api\LibraryController as L;
 use App\Http\Controllers\Api\PublicController as P;
 use App\Http\Controllers\Api\ReaderController as R;
@@ -53,4 +54,8 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::post('reader/notes/bulk', [R::class, 'bulkSync']);
     Route::put('reader/notes/{clientId}', [R::class, 'upsertNote']);
     Route::delete('reader/notes/{clientId}', [R::class, 'deleteNote']);
+
+    // تسجيل أجهزة تطبيق الموبايل لإشعارات Firebase Cloud Messaging
+    Route::post('devices/token', [D::class, 'store'])->middleware('throttle:30,1');
+    Route::delete('devices/token', [D::class, 'destroy'])->middleware('throttle:30,1');
 });

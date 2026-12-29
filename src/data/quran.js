@@ -2,14 +2,14 @@ export const QURAN_CDN = 'https://cdn.jsdelivr.net/gh/fawazahmed0/quran-api@1'
 
 // ٨ روايات معتمدة لقراءة المصحف كاملًا (٦٠٤ صفحة بدون أي تحميل بين الصفحات)
 export const READING_RIWAYAT = [
-  { id: 'ara-quranuthmanihaf', name: 'حفص عن عاصم', short: 'حفص' },
-  { id: 'ara-quranwarsh', name: 'ورش عن نافع', short: 'ورش' },
-  { id: 'ara-quranqaloon', name: 'قالون عن نافع', short: 'قالون' },
-  { id: 'ara-quranshouba', name: 'شعبة عن عاصم', short: 'شعبة' },
-  { id: 'ara-qurandoori', name: 'الدوري عن أبي عمرو', short: 'الدوري' },
-  { id: 'ara-quransoosi', name: 'السوسي عن أبي عمرو', short: 'السوسي' },
-  { id: 'ara-quranbazzi', name: 'البزي عن ابن كثير', short: 'البزي' },
-  { id: 'ara-quranqumbul', name: 'قنبل عن ابن كثير', short: 'قنبل' }
+  { id: 'ara-quranuthmanihaf', name: 'حفص عن عاصم', short: 'حفص', font: 'UthmanicHafs' },
+  { id: 'ara-quranwarsh', name: 'ورش عن نافع', short: 'ورش', font: 'KfgqpcWarsh' },
+  { id: 'ara-quranqaloon', name: 'قالون عن نافع', short: 'قالون', font: 'KfgqpcQaloon' },
+  { id: 'ara-quranshouba', name: 'شعبة عن عاصم', short: 'شعبة', font: 'KfgqpcShouba' },
+  { id: 'ara-qurandoori', name: 'الدوري عن أبي عمرو', short: 'الدوري', font: 'KfgqpcDoori' },
+  { id: 'ara-quransoosi', name: 'السوسي عن أبي عمرو', short: 'السوسي', font: 'KfgqpcSoosi' },
+  { id: 'ara-quranbazzi', name: 'البزي عن ابن كثير', short: 'البزي', font: 'KfgqpcBazzi' },
+  { id: 'ara-quranqumbul', name: 'قنبل عن ابن كثير', short: 'قنبل', font: 'KfgqpcQumbul' }
 ]
 
 export const QURAN_RECITERS = [
