@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Question;
 use App\Models\Reader;
 use App\Models\StudyNote;
+use App\Models\TarteelSession;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -388,6 +389,129 @@ class ReaderController extends Controller
         return response()->json(['ok' => true]);
     }
 
+    public function tarteelSessions(Request $request): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        return response()->json([
+            'sessions' => $reader->tarteelSessions()->limit(50)->get()->map->toFrontend()->values(),
+        ]);
+    }
+
+    private function sanitizeTarteelMistakes(mixed $raw): array
+    {
+        if (!is_array($raw)) return [];
+        $out = [];
+        foreach (array_slice($raw, 0, 80) as $m) {
+            if (!is_array($m)) continue;
+            $out[] = [
+                'type' => in_array($m['type'] ?? '', ['missed', 'wrong'], true) ? $m['type'] : 'wrong',
+                'ayahKey' => substr((string) ($m['ayahKey'] ?? ''), 0, 20),
+                'surahName' => substr((string) ($m['surahName'] ?? ''), 0, 80),
+                'numberInSurah' => (int) ($m['numberInSurah'] ?? 0),
+                'expected' => substr((string) ($m['expected'] ?? ''), 0, 80),
+                'heard' => substr((string) ($m['heard'] ?? ''), 0, 80),
+            ];
+        }
+        return $out;
+    }
+
+    public function upsertTarteelSession(Request $request, string $clientId): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $cid = substr(trim($clientId), 0, 64);
+        if ($cid === '') {
+            return response()->json(['message' => 'معرّف الجلسة غير صالح.'], 422);
+        }
+
+        $data = $request->validate([
+            'page' => ['required', 'integer', 'min:1', 'max:604'],
+            'surahName' => ['nullable', 'string', 'max:120'],
+            'accuracy' => ['required', 'integer', 'min:0', 'max:100'],
+            'correct' => ['nullable', 'integer', 'min:0', 'max:2000'],
+            'mistakes' => ['nullable', 'integer', 'min:0', 'max:2000'],
+            'peeks' => ['nullable', 'integer', 'min:0', 'max:2000'],
+            'engine' => ['nullable', 'string', 'max:24'],
+            'mistakesList' => ['nullable', 'array'],
+            'at' => ['nullable', 'integer'],
+        ]);
+
+        $session = TarteelSession::updateOrCreate(
+            ['reader_id' => $reader->id, 'client_id' => $cid],
+            [
+                'page' => (int) $data['page'],
+                'surah_name' => trim((string) ($data['surahName'] ?? '')) ?: null,
+                'accuracy' => (int) $data['accuracy'],
+                'correct_count' => (int) ($data['correct'] ?? 0),
+                'mistakes_count' => (int) ($data['mistakes'] ?? 0),
+                'peeks_count' => (int) ($data['peeks'] ?? 0),
+                'engine' => in_array($data['engine'] ?? '', ['tarteel', 'webspeech'], true) ? $data['engine'] : 'webspeech',
+                'mistakes' => $this->sanitizeTarteelMistakes($data['mistakesList'] ?? []),
+                'recorded_at_ms' => (int) ($data['at'] ?? round(microtime(true) * 1000)),
+            ]
+        );
+
+        return response()->json(['session' => $session->toFrontend()]);
+    }
+
+    public function bulkSyncTarteelSessions(Request $request): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        $items = $request->input('sessions', []);
+        if (is_array($items)) {
+            foreach (array_slice($items, 0, 50) as $item) {
+                if (!is_array($item)) continue;
+                $cid = substr(trim((string) ($item['id'] ?? '')), 0, 64);
+                $page = (int) ($item['page'] ?? 0);
+                if ($cid === '' || $page < 1 || $page > 604) continue;
+
+                TarteelSession::updateOrCreate(
+                    ['reader_id' => $reader->id, 'client_id' => $cid],
+                    [
+                        'page' => $page,
+                        'surah_name' => trim((string) ($item['surahName'] ?? '')) ?: null,
+                        'accuracy' => max(0, min(100, (int) ($item['accuracy'] ?? 100))),
+                        'correct_count' => max(0, (int) ($item['correct'] ?? 0)),
+                        'mistakes_count' => max(0, (int) ($item['mistakes'] ?? 0)),
+                        'peeks_count' => max(0, (int) ($item['peeks'] ?? 0)),
+                        'engine' => in_array($item['engine'] ?? '', ['tarteel', 'webspeech'], true) ? $item['engine'] : 'webspeech',
+                        'mistakes' => $this->sanitizeTarteelMistakes($item['mistakesList'] ?? []),
+                        'recorded_at_ms' => (int) ($item['at'] ?? round(microtime(true) * 1000)),
+                    ]
+                );
+            }
+        }
+
+        return response()->json([
+            'sessions' => $reader->tarteelSessions()->limit(50)->get()->map->toFrontend()->values(),
+        ]);
+    }
+
+    public function deleteTarteelSession(Request $request, string $clientId): JsonResponse
+    {
+        $reader = $this->resolveReader($request);
+        if (!$reader) {
+            return response()->json(['message' => 'يرجى تسجيل الدخول أولًا.'], 401);
+        }
+
+        TarteelSession::where('reader_id', $reader->id)
+            ->where('client_id', substr($clientId, 0, 64))
+            ->delete();
+
+        return response()->json(['ok' => true]);
+    }
+
     public function deleteAccount(Request $request): JsonResponse
     {
         $reader = $this->resolveReader($request);
@@ -397,6 +521,7 @@ class ReaderController extends Controller
 
         DB::table('reader_tokens')->where('reader_id', $reader->id)->delete();
         StudyNote::where('reader_id', $reader->id)->delete();
+        TarteelSession::where('reader_id', $reader->id)->delete();
         $reader->delete();
 
         return response()->json(['ok' => true]);

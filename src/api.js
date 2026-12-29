@@ -95,4 +95,10 @@ export const api = {
   readerBulkSyncNotes: (token, notes) => request('/reader/notes/bulk', { method: 'POST', token, body: { notes } }),
   readerUpsertNote: (token, clientId, note) => request(`/reader/notes/${encodeURIComponent(clientId)}`, { method: 'PUT', token, body: note }),
   readerDeleteNote: (token, clientId) => request(`/reader/notes/${encodeURIComponent(clientId)}`, { method: 'DELETE', token }),
+
+  // سجل التسميع والحفظ السحابي (ترتيل)
+  readerTarteelSessions: (token) => request('/reader/tarteel/sessions', { token }),
+  readerBulkSyncTarteelSessions: (token, sessions) => request('/reader/tarteel/sessions/bulk', { method: 'POST', token, body: { sessions } }),
+  readerUpsertTarteelSession: (token, clientId, session) => request(`/reader/tarteel/sessions/${encodeURIComponent(clientId)}`, { method: 'PUT', token, body: session }),
+  readerDeleteTarteelSession: (token, clientId) => request(`/reader/tarteel/sessions/${encodeURIComponent(clientId)}`, { method: 'DELETE', token }),
 }

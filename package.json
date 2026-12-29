@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@huggingface/transformers": "^4.4.0",
     "@tabler/icons-webfont": "^3.31.0",
     "pinia": "^3.0.3",
     "vue": "^3.5.16",

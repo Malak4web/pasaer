@@ -8,6 +8,9 @@ import { shareOrDownloadQuoteCard } from '@/utils/quoteCard'
 import { usePageTitle, useBreadcrumbJsonLd } from '@/utils/usePageTitle'
 import { extractId, slugPath } from '@/utils/slug'
 import { toArDigits } from '@/utils/format'
+import { useTarteelRecitation } from '@/composables/useTarteelRecitation'
+import { normalizeQuranText, isWordMatch } from '@/utils/quranMatcher'
+import TarteelDock from '@/components/TarteelDock.vue'
 import {
   QURAN_CDN,
   READING_RIWAYAT,
@@ -297,6 +300,25 @@ const pageSurahs = computed(() => {
   }
   return names
 })
+
+// وضع التسميع والحفظ (ترتيل AI + التعرف الفوري)
+const tarteel = useTarteelRecitation(pageAyahs, currentPage)
+
+function toggleTarteelMode() {
+  if (!tarteel.enabled.value) {
+    stopRecitation()
+    selectedAyahKey.value = null
+  }
+  tarteel.toggleMode()
+}
+
+function playAyahByKey(key) {
+  const idx = pageAyahs.value.findIndex((a) => a.key === key)
+  if (idx >= 0) {
+    tarteel.stopListening()
+    playAyahAt(idx)
+  }
+}
 
 const pageJuz = computed(() => pageAyahs.value[0]?.juz || 1)
 
@@ -645,23 +667,94 @@ function downloadAyahRangeText() {
 
 const dlSurahNumbers = computed(() => QURAN_JUZS.find((x) => x.juz === dlJuz.value)?.surahs || [1])
 
-/* ==================== 5. البحث الفوري (<10ms) ==================== */
+/* ==================== 5. البحث الفوري والصوتي (<10ms) ==================== */
 const quranQuery = ref('')
+const voiceSearching = ref(false)
+const voiceSearchErr = ref('')
+let voiceSearchRec = null
+
+function stopVoiceSearch() {
+  voiceSearching.value = false
+  if (voiceSearchRec) {
+    try { voiceSearchRec.stop() } catch {}
+    voiceSearchRec = null
+  }
+}
+
+function toggleVoiceSearch() {
+  if (voiceSearching.value) {
+    stopVoiceSearch()
+    return
+  }
+  voiceSearchErr.value = ''
+  const SpeechRec = typeof window !== 'undefined' && (window.SpeechRecognition || window.webkitSpeechRecognition)
+  if (!SpeechRec) {
+    voiceSearchErr.value = 'البحث الصوتي يتطلب متصفح Chrome أو Edge أو Safari.'
+    return
+  }
+  try {
+    tarteel.stopListening()
+    stopRecitation()
+    voiceSearchRec = new SpeechRec()
+    voiceSearchRec.lang = 'ar-SA'
+    voiceSearchRec.continuous = false
+    voiceSearchRec.interimResults = true
+    voiceSearchRec.onstart = () => { voiceSearching.value = true }
+    voiceSearchRec.onresult = (ev) => {
+      let txt = ''
+      for (let i = 0; i < ev.results.length; i++) txt += ev.results[i][0]?.transcript || ''
+      if (txt.trim()) quranQuery.value = txt.trim()
+    }
+    voiceSearchRec.onerror = (e) => {
+      if (e.error === 'not-allowed') voiceSearchErr.value = 'يرجى السماح بالوصول إلى الميكروفون.'
+      else if (e.error !== 'no-speech' && e.error !== 'aborted') voiceSearchErr.value = 'تعذّر التقاط الصوت، حاول مجددًا.'
+      voiceSearching.value = false
+    }
+    voiceSearchRec.onend = () => { voiceSearching.value = false; voiceSearchRec = null }
+    voiceSearchRec.start()
+  } catch {
+    voiceSearchErr.value = 'تعذّر تشغيل البحث الصوتي.'
+    voiceSearching.value = false
+  }
+}
+
 const searchResults = computed(() => {
-  const q = normalizeAr(quranQuery.value)
-  if (q.length < 2) return []
+  const qNorm = normalizeQuranText(quranQuery.value)
+  if (qNorm.length < 2) return []
   const rMap = activeRiwayahMap.value
-  const out = []
-  for (let p = 1; p <= 604 && out.length < 50; p++) {
+  const exact = []
+
+  for (let p = 1; p <= 604 && exact.length < 50; p++) {
     for (const m of pagesMeta.value[p] || []) {
       const txt = rMap.get(m.key) || ''
-      if (normalizeAr(txt).includes(q)) {
-        out.push({ ...m, page: p, text: txt })
-        if (out.length >= 50) break
+      if (normalizeQuranText(txt).includes(qNorm)) {
+        exact.push({ ...m, page: p, text: txt })
+        if (exact.length >= 50) break
       }
     }
   }
-  return out
+  if (exact.length) return exact
+
+  // مطابقة ذكية مرنة (مفيدة للبحث الصوتي عند اختلاف كلمة أو حرف واحد)
+  const qWords = qNorm.split(' ').filter((w) => w.length >= 2)
+  if (qWords.length < 2) return []
+  const scored = []
+  for (let p = 1; p <= 604; p++) {
+    for (const m of pagesMeta.value[p] || []) {
+      const txt = rMap.get(m.key) || ''
+      const aWords = normalizeQuranText(txt).split(' ')
+      let hits = 0
+      for (const qw of qWords) {
+        if (aWords.some((aw) => isWordMatch(qw, aw))) hits += 1
+      }
+      const ratio = hits / qWords.length
+      if (ratio >= 0.6) {
+        scored.push({ ...m, page: p, text: txt, _score: ratio })
+      }
+    }
+  }
+  scored.sort((a, b) => b._score - a._score)
+  return scored.slice(0, 30)
 })
 
 function onKey(e) {
@@ -958,6 +1051,7 @@ onMounted(async () => {
 })
 onBeforeUnmount(() => {
   stopRecitation()
+  stopVoiceSearch()
   onPopoverPointerUp()
   window.removeEventListener('keydown', onKey)
   window.removeEventListener('resize', onWindowResizePopover)
@@ -1013,6 +1107,17 @@ onBeforeUnmount(() => {
         <button
           type="button"
           class="icon-pill"
+          :class="{ on: tarteel.enabled.value }"
+          :title="tarteel.enabled.value ? 'إنهاء وضع التسميع والحفظ' : 'وضع التسميع والحفظ (ترتيل AI)'"
+          @click="toggleTarteelMode"
+        >
+          <i class="ti ti-microphone"></i>
+          <span class="hide-xs">تسميع</span>
+        </button>
+
+        <button
+          type="button"
+          class="icon-pill"
           :class="{ on: isReciting }"
           :title="isReciting ? 'إيقاف التلاوة' : 'استماع للصفحة'"
           @click="toggleRecitation"
@@ -1058,6 +1163,15 @@ onBeforeUnmount(() => {
 
     <div v-if="riwayahSwitching" class="subtle-banner">جاري التبديل إلى الرواية المختارة...</div>
 
+    <TarteelDock
+      v-if="tarteel.enabled.value && !initLoading && !initError"
+      :tarteel="tarteel"
+      :current-page="currentPage"
+      @play-ayah-key="playAyahByKey"
+      @next-page="goToPage(currentPage + 1)"
+      @jump-page="(pg, key) => goToPage(pg, key || null)"
+    />
+
     <!-- ورقة المصحف (90% من الشاشة — هادئة وفورية بدون أي زحمة) -->
     <div v-if="initLoading" class="empty">جاري تجهيز المصحف للمرة الأولى (بعدها التقليب فوري بدون تحميل)...</div>
     <div v-else-if="initError" class="empty">
@@ -1084,7 +1198,7 @@ onBeforeUnmount(() => {
             بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
           </p>
 
-          <div class="mushaf-flow" :style="{ fontSize: qs.prefs.fontSize + 'px' }">
+          <div class="mushaf-flow" :class="{ 'tarteel-active': tarteel.enabled.value }" :style="{ fontSize: qs.prefs.fontSize + 'px' }">
             <span
               v-for="a in block.items"
               :id="`ayah-${a.key}`"
@@ -1092,12 +1206,26 @@ onBeforeUnmount(() => {
               class="ayah-inline"
               :class="{
                 active: playingAyahIdx === a.pageIdx,
-                selected: selectedAyahKey === a.key,
+                selected: !tarteel.enabled.value && selectedAyahKey === a.key,
                 marked: qs.isBookmarked(a.surahNumber, a.numberInSurah)
               }"
-              @click="selectedAyahKey = selectedAyahKey === a.key ? null : a.key"
+              @click="!tarteel.enabled.value && (selectedAyahKey = selectedAyahKey === a.key ? null : a.key)"
             >
-              {{ a.text }}
+              <template v-if="tarteel.enabled.value">
+                <template v-for="tok in (tarteel.tokensByAyah.value.get(a.key) || [])" :key="tok.id">
+                  <span
+                    class="t-word"
+                    :class="[
+                      tarteel.isWordVisible(tok) ? 't-vis' : 't-hidden',
+                      tarteel.wordStates.value[tok.idx] ? `t-${tarteel.wordStates.value[tok.idx]}` : '',
+                      { 't-cursor': tarteel.cursor.value === tok.idx }
+                    ]"
+                    :title="tarteel.isWordVisible(tok) ? 'اضغط للبدء من هذه الكلمة' : 'اضغط للتلميح وكشف الكلمة'"
+                    @click.stop="tarteel.onClickWord(tok.idx)"
+                  >{{ tok.raw }}</span>{{ ' ' }}
+                </template>
+              </template>
+              <template v-else>{{ a.text }}</template>
               <span class="ayah-end">﴿{{ toArDigits(a.numberInSurah) }}﴾</span>
             </span>
           </div>
@@ -1315,7 +1443,23 @@ onBeforeUnmount(() => {
               <button type="button" class="vc-btn" aria-label="نسخ الآية" @click="copyAyah(a)"><i class="ti ti-copy"></i></button>
             </div>
           </div>
-          <p class="vc-text" :style="{ fontSize: qs.prefs.fontSize + 'px' }">{{ a.text }} <span class="ayah-end">﴿{{ toArDigits(a.numberInSurah) }}﴾</span></p>
+          <p class="vc-text" :style="{ fontSize: qs.prefs.fontSize + 'px' }">
+            <template v-if="tarteel.enabled.value">
+              <template v-for="tok in (tarteel.tokensByAyah.value.get(a.key) || [])" :key="tok.id">
+                <span
+                  class="t-word"
+                  :class="[
+                    tarteel.isWordVisible(tok) ? 't-vis' : 't-hidden',
+                    tarteel.wordStates.value[tok.idx] ? `t-${tarteel.wordStates.value[tok.idx]}` : '',
+                    { 't-cursor': tarteel.cursor.value === tok.idx }
+                  ]"
+                  @click.stop="tarteel.onClickWord(tok.idx)"
+                >{{ tok.raw }}</span>{{ ' ' }}
+              </template>
+            </template>
+            <template v-else>{{ a.text }}</template>
+            <span class="ayah-end">﴿{{ toArDigits(a.numberInSurah) }}﴾</span>
+          </p>
           <div v-if="qs.prefs.showTafsir && a.tafsirs.length" class="vc-tafsirs" :class="{ multi: a.tafsirs.length > 1 }">
             <div v-for="tf in a.tafsirs" :key="tf.id" class="vc-tafsir-item">
               <span class="vc-taf-lbl">{{ tf.name }}</span>
@@ -1383,7 +1527,21 @@ onBeforeUnmount(() => {
           </div>
 
           <template v-else-if="indexTab === 'search'">
-            <input v-model="quranQuery" type="search" class="d-input" placeholder="اكتب كلمة للبحث الفوري في كامل القرآن..." />
+            <div class="voice-search-row">
+              <input v-model="quranQuery" type="search" class="d-input" placeholder="اكتب أو انطق جزءًا من أي آية..." />
+              <button
+                type="button"
+                class="vs-mic-btn"
+                :class="{ active: voiceSearching }"
+                :title="voiceSearching ? 'إيقاف البحث الصوتي' : 'ابحث بصوتك في كامل القرآن'"
+                :aria-label="voiceSearching ? 'إيقاف البحث الصوتي' : 'بحث صوتي'"
+                @click="toggleVoiceSearch"
+              >
+                <i class="ti" :class="voiceSearching ? 'ti-player-stop-filled' : 'ti-microphone'"></i>
+              </button>
+            </div>
+            <p v-if="voiceSearching" class="vs-hint"><i class="ti ti-wave-sine"></i> تكلّم بجزء من الآية الآن...</p>
+            <p v-else-if="voiceSearchErr" class="vs-err">{{ voiceSearchErr }}</p>
             <div class="d-list">
               <button v-for="m in searchResults" :key="m.key" type="button" class="d-row col" @click="goToPage(m.page, m.key)">
                 <p class="res-text">{{ m.text }}</p>
@@ -1921,6 +2079,19 @@ onBeforeUnmount(() => {
 }
 .d-body { padding: 16px 20px calc(26px + env(safe-area-inset-bottom)); overflow-y: auto; display: flex; flex-direction: column; gap: 14px; }
 .jump-row { display: flex; gap: 8px; }
+.voice-search-row { display: flex; gap: 8px; align-items: center; }
+.vs-mic-btn {
+  width: 42px; height: 42px; border-radius: 10px; flex-shrink: 0;
+  display: grid; place-items: center; font-size: 20px;
+  background: var(--primary-soft); color: var(--primary);
+  border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+  transition: background 0.15s ease, color 0.15s ease;
+}
+.vs-mic-btn:hover { background: var(--primary); color: var(--on-primary); }
+.vs-mic-btn.active { background: #b91c1c; border-color: #b91c1c; color: #fff; animation: vs-pulse 1.2s infinite; }
+@keyframes vs-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(185, 28, 28, 0.35); } 50% { box-shadow: 0 0 0 8px rgba(185, 28, 28, 0); } }
+.vs-hint { margin: 0; font-size: 12.5px; color: var(--primary); display: flex; align-items: center; gap: 6px; }
+.vs-err { margin: 0; font-size: 12.5px; color: #b91c1c; }
 .d-input {
   width: 100%; height: 42px; padding: 0 12px; border-radius: 10px;
   border: 1px solid var(--border-strong); background: var(--bg); color: var(--text);
@@ -1966,6 +2137,53 @@ onBeforeUnmount(() => {
 .fade-enter-from, .fade-leave-to { opacity: 0; }
 .slide-up-enter-active, .slide-up-leave-active { transition: transform .25s var(--ease); }
 .slide-up-enter-from, .slide-up-leave-to { transform: translateY(100%); }
+
+/* كلمات وضع التسميع والحفظ (ترتيل) */
+.t-word {
+  display: inline;
+  border-radius: 6px;
+  padding: 0 3px;
+  cursor: pointer;
+  transition: color 0.18s ease, background 0.18s ease, box-shadow 0.18s ease;
+}
+.t-word.t-hidden {
+  color: transparent;
+  background: rgba(128, 128, 128, 0.16);
+  user-select: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.t-word.t-hidden:hover {
+  background: rgba(128, 128, 128, 0.28);
+}
+.t-word.t-cursor {
+  box-shadow: inset 0 -2.5px 0 var(--primary);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
+}
+.t-word.t-correct {
+  color: inherit;
+  background: rgba(21, 128, 61, 0.1);
+}
+.t-word.t-missed {
+  color: #b45309;
+  background: rgba(217, 119, 6, 0.16);
+  text-decoration: underline wavy rgba(180, 83, 9, 0.65);
+  text-underline-offset: 6px;
+}
+.t-word.t-wrong {
+  color: #b91c1c;
+  background: rgba(220, 38, 38, 0.15);
+  text-decoration: underline wavy rgba(185, 28, 28, 0.7);
+  text-underline-offset: 6px;
+}
+.t-word.t-peeked {
+  color: inherit;
+  background: rgba(217, 119, 6, 0.12);
+  border-bottom: 1.5px dotted rgba(180, 83, 9, 0.6);
+}
+.theme-dark .t-word.t-missed { color: #fbbf24; background: rgba(251, 191, 36, 0.16); }
+.theme-dark .t-word.t-wrong { color: #f87171; background: rgba(248, 113, 113, 0.16); }
+.theme-dark .t-word.t-correct { background: rgba(74, 222, 128, 0.14); }
 
 @media (max-width: 640px) {
   .mushaf-sheet { padding: 18px 14px; border-radius: 16px; }

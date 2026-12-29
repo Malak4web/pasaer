@@ -39,4 +39,9 @@ class Reader extends Model
     {
         return $this->hasMany(Question::class)->latest();
     }
+
+    public function tarteelSessions(): HasMany
+    {
+        return $this->hasMany(TarteelSession::class)->orderByDesc('recorded_at_ms');
+    }
 }

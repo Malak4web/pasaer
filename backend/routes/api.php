@@ -56,6 +56,12 @@ Route::middleware('throttle:120,1')->group(function () {
     Route::put('reader/notes/{clientId}', [R::class, 'upsertNote']);
     Route::delete('reader/notes/{clientId}', [R::class, 'deleteNote']);
 
+    // سجل التسميع والحفظ السحابي (ترتيل)
+    Route::get('reader/tarteel/sessions', [R::class, 'tarteelSessions']);
+    Route::post('reader/tarteel/sessions/bulk', [R::class, 'bulkSyncTarteelSessions']);
+    Route::put('reader/tarteel/sessions/{clientId}', [R::class, 'upsertTarteelSession']);
+    Route::delete('reader/tarteel/sessions/{clientId}', [R::class, 'deleteTarteelSession']);
+
     // تسجيل أجهزة تطبيق الموبايل لإشعارات Firebase Cloud Messaging
     Route::post('devices/token', [D::class, 'store'])->middleware('throttle:30,1');
     Route::delete('devices/token', [D::class, 'destroy'])->middleware('throttle:30,1');
