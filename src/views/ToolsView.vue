@@ -274,7 +274,7 @@ function resetTasbihAll() {
 /* ==================== 6. حاسبة الزكاة ==================== */
 const zakat = ref({
   currency: 'ج.م',
-  gold24Price: 4600,
+  gold24Price: '',
   cash: 0,
   gold24: 0,
   gold21: 0,
@@ -504,8 +504,8 @@ onBeforeUnmount(() => clearInterval(timer))
                 <option value="$">دولار ($)</option>
               </select>
             </label>
-            <label>سعر جرام الذهب عيار ٢٤ اليوم
-              <input v-model.number="zakat.gold24Price" type="number" min="0" step="10" class="input">
+            <label>أدخل سعر جرام الذهب عيار ٢٤ في دولتك
+              <input v-model.number="zakat.gold24Price" type="number" min="0" step="any" placeholder="أدخل سعر الجرام..." class="input">
             </label>
           </div>
           <label>النقد والمدخرات البنكية ({{ zakat.currency }})
@@ -533,10 +533,13 @@ onBeforeUnmount(() => clearInterval(timer))
         </div>
 
         <div class="zakat-result">
-          <div class="zr-row"><span>قيمة النصاب (٨٥ جرام ذهب عيار ٢٤)</span><strong>{{ fmtMoney(zakatCalc.nisab) }}</strong></div>
+          <div class="zr-row"><span>قيمة النصاب (٨٥ جرام ذهب عيار ٢٤)</span><strong>{{ zakatCalc.nisab > 0 ? fmtMoney(zakatCalc.nisab) : '—' }}</strong></div>
           <div class="zr-row"><span>صافي المال الخاضع للزكاة</span><strong>{{ fmtMoney(zakatCalc.net) }}</strong></div>
           <div class="zr-verdict" :class="{ ok: zakatCalc.eligible }">
-            <template v-if="zakatCalc.eligible">
+            <template v-if="zakatCalc.nisab <= 0">
+              <span>أدخل سعر جرام الذهب عيار ٢٤ في دولتك لحساب النصاب والزكاة.</span>
+            </template>
+            <template v-else-if="zakatCalc.eligible">
               <span>تجب الزكاة (٢.٥٪) بعد مرور الحول:</span>
               <strong>{{ fmtMoney(zakatCalc.due) }}</strong>
             </template>
