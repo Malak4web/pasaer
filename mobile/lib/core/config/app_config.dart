@@ -3,10 +3,10 @@ class AppConfig {
   AppConfig._();
 
   /// يمكن تمرير رابط السيرفر وقت البناء عبر:
-  /// flutter run --dart-define=API_URL=https://basaer.example.com
+  /// flutter run --dart-define=API_URL=https://pasaer.com
   static const String apiOrigin = String.fromEnvironment(
     'API_URL',
-    defaultValue: 'http://10.0.2.2:8000',
+    defaultValue: 'https://pasaer.com',
   );
 
   static String get apiBaseUrl => '${apiOrigin.replaceAll(RegExp(r'/+$'), '')}/api';
