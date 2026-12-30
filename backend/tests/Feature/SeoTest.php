@@ -77,4 +77,12 @@ class SeoTest extends TestCase
         $response->assertOk();
         $response->assertJsonStructure(['data', 'meta' => ['page', 'lastPage', 'total']]);
     }
+
+    public function test_podcast_rss_returns_valid_xml(): void
+    {
+        $response = $this->get('/podcast.xml');
+
+        $response->assertOk();
+        $response->assertSee('<rss version="2.0"', false);
+    }
 }

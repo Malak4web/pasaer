@@ -380,11 +380,11 @@ class SeoController extends Controller
             ->latest('published_at')
             ->take(100)
             ->get()
-            ->filter(fn (Audio $a) => ! empty($a->streamUrl()));
+            ->filter(fn (Audio $a) => ! empty($a->srcUrl()));
 
         $itemsXml = '';
         foreach ($audios as $a) {
-            $audioUrl = $a->streamUrl();
+            $audioUrl = $a->srcUrl();
             if ($audioUrl && str_starts_with($audioUrl, '/')) {
                 $audioUrl = url($audioUrl);
             }
@@ -749,7 +749,7 @@ class SeoController extends Controller
                         'inLanguage' => 'ar',
                         'datePublished' => $item->published_at?->toIso8601String(),
                         'duration' => $this->isoDuration($item->duration),
-                        'contentUrl' => $item->streamUrl() ?: null,
+                        'contentUrl' => $item->srcUrl() ?: null,
                         'encodingFormat' => 'audio/mpeg',
                         'author' => $personSchema,
                         'publisher' => $orgSchema,
