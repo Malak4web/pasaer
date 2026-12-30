@@ -17,6 +17,9 @@ use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
 
+// التحقق من جلسة المدير للواجهة الأمامية (لتفعيل الميزات التجريبية للمدير فقط)
+Route::get('api/admin-session', [AuthController::class, 'sessionStatus'])->middleware('throttle:60,1');
+
 // النمو والانتشار: robots.txt، خريطة الموقع المقسّمة، llms.txt، البودكاست RSS، ومعاينات المشاركة Open Graph
 Route::get('robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
 Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');

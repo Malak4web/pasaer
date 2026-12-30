@@ -83,4 +83,15 @@ class AuthController extends Controller
 
         return back()->with('success', 'تم تحديث بيانات حسابك.');
     }
+
+    public function sessionStatus(Request $request)
+    {
+        $user = Auth::guard('web')->user();
+
+        return response()
+            ->json([
+                'is_admin' => (bool) ($user && $user->isAdmin() && $user->is_active),
+            ])
+            ->header('Cache-Control', 'no-store, private');
+    }
 }
