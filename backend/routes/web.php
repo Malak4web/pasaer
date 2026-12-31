@@ -12,31 +12,12 @@ use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\TopicController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\Admin\VideoController;
-use App\Http\Controllers\SeoController;
 use Illuminate\Support\Facades\Route;
 
 Route::redirect('/', '/admin');
 
 // التحقق من جلسة المدير للواجهة الأمامية (لتفعيل الميزات التجريبية للمدير فقط)
 Route::get('api/admin-session', [AuthController::class, 'sessionStatus'])->middleware('throttle:60,1');
-
-// النمو والانتشار: robots.txt، خريطة الموقع المقسّمة، llms.txt، البودكاست RSS، ومعاينات المشاركة Open Graph
-Route::get('robots.txt', [SeoController::class, 'robots'])->name('seo.robots');
-Route::get('sitemap.xml', [SeoController::class, 'sitemap'])->name('seo.sitemap');
-Route::get('sitemap-{section}.xml', [SeoController::class, 'sitemapSection'])
-    ->whereIn('section', ['pages', 'videos', 'audios', 'lessons', 'posts', 'books'])
-    ->name('seo.sitemap.section');
-Route::get('llms.txt', [SeoController::class, 'llms'])->name('seo.llms');
-Route::get('podcast.xml', [SeoController::class, 'podcast'])->name('seo.podcast');
-Route::get('share/{type}/{id}', [SeoController::class, 'share'])
-    ->whereIn('type', ['posts', 'lessons', 'videos', 'audio', 'series'])
-    ->whereNumber('id')
-    ->name('seo.share');
-
-// حقن Meta + JSON-LD + HTML دلالي من السيرفر لصفحات الواجهة (SEO / AEO / GEO)
-Route::get('{spaPath}', [SeoController::class, 'spa'])
-    ->where('spaPath', '^(posts|lessons|videos|audio|series|books|topics|quran|tools|ask|about|explore)(/.*)?$')
-    ->name('seo.spa');
 
 Route::prefix('admin')->name('admin.')->group(function () {
     Route::middleware('guest')->group(function () {

@@ -150,7 +150,7 @@ const routes = [
     path: '/explore',
     name: 'explore',
     component: () => import('./views/HomeView.vue'),
-    meta: { title: 'استكشف بصائر', noindex: true, canonicalPath: '/' },
+    meta: { title: 'استكشف بصائر', noindex: true, noCanonical: true },
   },
   {
     path: '/:pathMatch(.*)*',

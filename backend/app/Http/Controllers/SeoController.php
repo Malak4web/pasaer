@@ -57,7 +57,7 @@ class SeoController extends Controller
     {
         $base = rtrim((string) config('app.frontend_url', config('app.url')), '/');
 
-        return $base . ($path !== '' ? '/' . ltrim($path, '/') : '');
+        return $base . '/' . ltrim($path, '/');
     }
 
     private function defaultOgImage(): string
@@ -153,7 +153,10 @@ class SeoController extends Controller
             ]
         );
 
-        return response(implode("\n", $lines), 200, ['Content-Type' => 'text/plain; charset=UTF-8']);
+        return response(implode("\n", $lines), 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=1800, s-maxage=3600',
+        ]);
     }
 
     /** GET /sitemap.xml — فهرس خرائط الموقع المقسّم (Sitemap Index) */
@@ -183,7 +186,10 @@ class SeoController extends Controller
             return $out;
         });
 
-        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return response($xml, 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=1800, s-maxage=3600',
+        ]);
     }
 
     /** GET /sitemap-{section}.xml — خرائط فرعية بلا حد 500 عنصر */
@@ -268,7 +274,10 @@ class SeoController extends Controller
             return $out;
         });
 
-        return response($xml, 200, ['Content-Type' => 'application/xml; charset=UTF-8']);
+        return response($xml, 200, [
+            'Content-Type' => 'application/xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=1800, s-maxage=3600',
+        ]);
     }
 
     /** GET /llms.txt — ملف GEO لتعريف نماذج الذكاء الاصطناعي التوليدي بالمنصة ومحتواها */
@@ -362,7 +371,10 @@ class SeoController extends Controller
             return implode("\n", $lines);
         });
 
-        return response($md, 200, ['Content-Type' => 'text/markdown; charset=UTF-8']);
+        return response($md, 200, [
+            'Content-Type' => 'text/markdown; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=1800, s-maxage=3600',
+        ]);
     }
 
     /** GET /podcast.xml — تغذية بودكاست متوافقة مع Apple Podcasts و Spotify */
@@ -425,7 +437,10 @@ class SeoController extends Controller
         $xml .= "  </channel>\n";
         $xml .= '</rss>';
 
-        return response($xml, 200, ['Content-Type' => 'application/rss+xml; charset=UTF-8']);
+        return response($xml, 200, [
+            'Content-Type' => 'application/rss+xml; charset=UTF-8',
+            'Cache-Control' => 'public, max-age=1800, s-maxage=3600',
+        ]);
     }
 
     /** GET /share/{type}/{id} — صفحة بوسوم Open Graph لمعاينات واتساب وفيسبوك وتيليجرام + توجيه تلقائي للواجهة */
@@ -480,7 +495,7 @@ class SeoController extends Controller
 
         $targetUrl = $this->frontendUrl($targetPath);
 
-        return view('share', [
+        return response()->view('share', [
             'siteName' => $siteName,
             'title' => $title,
             'description' => $desc,
@@ -488,7 +503,7 @@ class SeoController extends Controller
             'ogType' => $ogType,
             'targetUrl' => $targetUrl,
             'canonicalUrl' => $targetUrl,
-        ]);
+        ])->header('Cache-Control', 'public, max-age=300, s-maxage=600');
     }
 
     /**
@@ -516,7 +531,7 @@ class SeoController extends Controller
                 $qs = $request->getQueryString();
                 $target = $this->frontendUrl($canonicalPath) . ($qs ? "?{$qs}" : '');
 
-                return redirect($target, 301);
+                return redirect($target, 301)->header('Cache-Control', 'public, max-age=3600, s-maxage=3600');
             }
 
             return null;
@@ -569,6 +584,7 @@ class SeoController extends Controller
             $meta['status'] = 404;
             $meta['title'] = "الصفحة غير موجودة · {$siteName}";
             $meta['description'] = 'الصفحة المطلوبة غير موجودة أو تم نقلها.';
+            $meta['canonical'] = null;
             $meta['robots'] = 'noindex, nofollow';
             $meta['html'] = '<main><h1>الصفحة غير موجودة</h1><p>ربما تغيّر الرابط أو حُذف المحتوى.</p></main>';
         };
@@ -982,7 +998,7 @@ class SeoController extends Controller
 
             case 'explore':
                 $meta['robots'] = 'noindex, follow';
-                $meta['canonical'] = $origin;
+                $meta['canonical'] = null;
                 break;
 
             default:
@@ -990,8 +1006,13 @@ class SeoController extends Controller
                 break;
         }
 
+        $cacheControl = $meta['status'] === 404
+            ? 'no-cache, no-store, must-revalidate'
+            : 'public, max-age=60, s-maxage=120';
+
         return response($this->injectIntoIndexHtml($meta), $meta['status'], [
             'Content-Type' => 'text/html; charset=UTF-8',
+            'Cache-Control' => $cacheControl,
         ]);
     }
 
@@ -1018,7 +1039,7 @@ class SeoController extends Controller
 
         $title = e($meta['title']);
         $desc = e($meta['description']);
-        $canonical = e($meta['canonical']);
+        $canonical = $meta['canonical'] ? e($meta['canonical']) : null;
         $robots = e($meta['robots']);
         $ogType = e($meta['og_type']);
         $image = e($meta['image']);
@@ -1038,12 +1059,18 @@ class SeoController extends Controller
         $html = $replaceOrAppendMeta($html, '/<meta\s+property="og:type"[^>]*>/i', "<meta property=\"og:type\" content=\"{$ogType}\" />");
         $html = $replaceOrAppendMeta($html, '/<meta\s+property="og:title"[^>]*>/i', "<meta property=\"og:title\" content=\"{$title}\" />");
         $html = $replaceOrAppendMeta($html, '/<meta\s+property="og:description"[^>]*>/i', "<meta property=\"og:description\" content=\"{$desc}\" />");
-        $html = $replaceOrAppendMeta($html, '/<meta\s+property="og:url"[^>]*>/i', "<meta property=\"og:url\" content=\"{$canonical}\" />");
         $html = $replaceOrAppendMeta($html, '/<meta\s+property="og:image"[^>]*>/i', "<meta property=\"og:image\" content=\"{$image}\" />");
         $html = $replaceOrAppendMeta($html, '/<meta\s+name="twitter:title"[^>]*>/i', "<meta name=\"twitter:title\" content=\"{$title}\" />");
         $html = $replaceOrAppendMeta($html, '/<meta\s+name="twitter:description"[^>]*>/i', "<meta name=\"twitter:description\" content=\"{$desc}\" />");
         $html = $replaceOrAppendMeta($html, '/<meta\s+name="twitter:image"[^>]*>/i', "<meta name=\"twitter:image\" content=\"{$image}\" />");
-        $html = $replaceOrAppendMeta($html, '/<link\s+rel="canonical"[^>]*>/i', "<link rel=\"canonical\" href=\"{$canonical}\" />");
+
+        if ($canonical !== null) {
+            $html = $replaceOrAppendMeta($html, '/<meta\s+property="og:url"[^>]*>/i', "<meta property=\"og:url\" content=\"{$canonical}\" />");
+            $html = $replaceOrAppendMeta($html, '/<link\s+rel="canonical"[^>]*>/i', "<link rel=\"canonical\" href=\"{$canonical}\" />");
+        } else {
+            $html = preg_replace('/\s*<meta\s+property="og:url"[^>]*>\s*/i', "\n", $html) ?? $html;
+            $html = preg_replace('/\s*<link\s+rel="canonical"[^>]*>\s*/i', "\n", $html) ?? $html;
+        }
 
         if (! empty($meta['schemas'])) {
             $scripts = '';

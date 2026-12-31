@@ -52,6 +52,8 @@ class SeoTest extends TestCase
 
         $response->assertStatus(404);
         $response->assertSee('noindex, nofollow', false);
+        $response->assertDontSee('rel="canonical"', false);
+        $this->assertStringContainsString('no-store', (string) $response->headers->get('Cache-Control'));
     }
 
     public function test_ssr_spa_injects_meta_and_schema_for_about_and_surah(): void
@@ -60,6 +62,8 @@ class SeoTest extends TestCase
         $about->assertOk();
         $about->assertSee('AboutPage', false);
         $about->assertSee('BreadcrumbList', false);
+        $about->assertCookieMissing('basaer-session');
+        $this->assertStringContainsString('public', (string) $about->headers->get('Cache-Control'));
 
         // Bare surah ID redirects 301 to slugged URL
         $redir = $this->get('/quran/2');
@@ -68,6 +72,17 @@ class SeoTest extends TestCase
         $surah = $this->get('/quran/2-سورة-البقرة');
         $surah->assertOk();
         $surah->assertSee('سورة البقرة', false);
+    }
+
+    public function test_seo_endpoints_are_stateless_and_cacheable(): void
+    {
+        foreach (['/robots.txt', '/sitemap.xml', '/llms.txt', '/podcast.xml'] as $path) {
+            $res = $this->get($path);
+            $res->assertOk();
+            $res->assertCookieMissing('basaer-session');
+            $res->assertCookieMissing('XSRF-TOKEN');
+            $this->assertStringContainsString('public', (string) $res->headers->get('Cache-Control'));
+        }
     }
 
     public function test_public_questions_api_endpoint_works(): void
