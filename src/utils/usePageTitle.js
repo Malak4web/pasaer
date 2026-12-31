@@ -74,6 +74,10 @@ export function useJsonLd(getSchema, scriptId = 'basaer-ld-page') {
       el.id = scriptId
       document.head.appendChild(el)
     }
+    // منع تكرار مخططات JSON-LD المحقونة من السيرفر بعد تفعيل الواجهة
+    if (scriptId === 'basaer-ld-page' || scriptId === 'basaer-ld-breadcrumb') {
+      document.querySelectorAll('script[id^="basaer-ssr-ld-"]').forEach((n) => n.remove())
+    }
     const payload = schema['@context'] ? schema : { '@context': 'https://schema.org', ...schema }
     el.textContent = JSON.stringify(payload)
   })

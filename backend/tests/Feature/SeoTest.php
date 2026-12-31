@@ -65,9 +65,12 @@ class SeoTest extends TestCase
         $about->assertCookieMissing('basaer-session');
         $this->assertStringContainsString('public', (string) $about->headers->get('Cache-Control'));
 
-        // Bare surah ID redirects 301 to slugged URL
+        // Bare surah ID redirects 301 to RFC-compliant percent-encoded slugged URL
         $redir = $this->get('/quran/2');
         $redir->assertStatus(301);
+        $location = (string) $redir->headers->get('Location');
+        $this->assertMatchesRegularExpression('/^[\x20-\x7E]+$/', $location);
+        $this->assertStringContainsString('/quran/2-', $location);
 
         $surah = $this->get('/quran/2-سورة-البقرة');
         $surah->assertOk();

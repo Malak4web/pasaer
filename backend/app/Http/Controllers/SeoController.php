@@ -529,7 +529,8 @@ class SeoController extends Controller
         $maybeRedirect = function (string $canonicalPath) use ($path, $request): ?RedirectResponse {
             if ($path !== $canonicalPath) {
                 $qs = $request->getQueryString();
-                $target = $this->frontendUrl($canonicalPath) . ($qs ? "?{$qs}" : '');
+                $encodedPath = implode('/', array_map('rawurlencode', explode('/', ltrim($canonicalPath, '/'))));
+                $target = $this->frontendUrl($encodedPath) . ($qs ? "?{$qs}" : '');
 
                 return redirect($target, 301)->header('Cache-Control', 'public, max-age=3600, s-maxage=3600');
             }
